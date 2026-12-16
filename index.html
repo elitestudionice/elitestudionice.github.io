@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elite Studio · Réserver</title>
+<meta name="claude:search" content="Page de réservation d'un studio de coaching sportif : séances à deux, séances solo, séance d'essai, packs de séances et abonnement mensuel, avec des boutons pour réserver un créneau ou payer en ligne. Fond noir anthracite, logo rond, cartes blanches sobres. Comparable à une appli de réservation de salle de sport.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Elite Studio">
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141414;--card:#1f1f1f;--line:#2e2e2e;--ink:#f5f2ee;--mute:#a9a39b;--acc:#d9a56b;--acc2:#f0c590}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 18px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--acc);color:#1a130b;font-weight:700;text-decoration:none;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:44px 0 34px;text-align:center;background:radial-gradient(circle at 50% 0,#2a2117 0,var(--bg) 70%)}
+.hero img{width:150px;height:150px;border-radius:50%;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.hero h1{font-size:40px;line-height:1.05;margin:18px 0 6px;font-weight:800}
+.hero p{color:var(--mute);margin:0 auto 22px;max-width:30em}
+.hero .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:460px;margin:0 auto}
+.addr{font-size:14px;color:var(--mute);margin-top:16px}
+</style>
+<header class="hero"><div class="wrap">
+ <img src="logo.jpg" alt="Elite Studio" width="150" height="150">
+ <h1>Elite Studio</h1>
+ <p>Coaching d'1 h avec Marjorie, en solo ou à deux maximum : renforcement, remise en forme, préparation Hyrox.</p>
+ <div class="row"><a class="btn" href="#seances">Réserver</a><a class="btn ghost" href="#packs">Packs &amp; abonnement</a></div>
+ <div class="addr">2 Rue Lascaris, 06300 Nice</div>
+</div></header>
+
+<style>
+section{padding:30px 0}
+.list{display:grid;gap:12px}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.offer b{font-size:19px}
+.offer .price{font-size:22px;font-weight:800;color:var(--acc2);text-align:right}
+.offer p{grid-column:1/-1;margin:0;color:var(--mute);font-size:15px}
+.offer .btn{grid-column:1/-1;margin-top:8px}
+.tag{display:inline-block;font-size:13px;background:#3a2c1c;color:var(--acc2);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+</style>
+<section id="seances"><div class="wrap">
+ <h2>Réserver une séance</h2>
+ <p class="sub">Choisis ta formule, puis ton jour et ton heure. Tu paies en ligne en réservant.</p>
+ <div class="list" id="seances-list"></div>
+</div></section>
+
+<section id="pack-resa" style="padding-top:0"><div class="wrap">
+ <div class="offer" style="border-color:var(--acc)">
+  <b>J'ai déjà un pack ou l'abonnement</b><span class="price">Inclus</span>
+  <p>Réserve ici tes séances sans repayer : elles sont décomptées de ton pack, et tu reçois par e-mail le nombre de séances qu'il te reste.</p>
+  <a class="btn" href="https://cal.com/elitestudionice/seance-pack-abonnees">Réserver avec mon pack</a>
+ </div>
+</div></section>
+
+<section id="packs" style="background:#1a1714"><div class="wrap">
+ <h2>Packs &amp; abonnement</h2>
+ <p class="sub">Paiement sécurisé par carte, Apple Pay ou Google Pay. Après l'achat, réserve avec « Réserver avec mon pack ».</p>
+ <div class="list" id="packs-list"></div>
+</div></section>
+
+<style>
+.how ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.how li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--acc);color:#1a130b;display:grid;place-items:center;font-weight:800}
+footer{padding:30px 0 50px;color:var(--mute);font-size:15px;text-align:center}
+</style>
+<section class="how"><div class="wrap">
+ <h2>Comment ça marche</h2>
+ <ol>
+  <li><span><b>Choisis ta formule</b> : à deux, solo, essai, ou avec ton pack.</span></li>
+  <li><span><b>Choisis ton jour et ton heure</b> : tu vois les places restantes.</span></li>
+  <li><span><b>Paie et reçois ta confirmation</b> par e-mail, avec un lien pour annuler ou déplacer (gratuit jusqu'à 24 h avant).</span></li>
+  <li><span><b>Rappel automatique</b> par e-mail 24 h avant ta séance.</span></li>
+ </ol>
+</div></section>
+
+<footer><div class="wrap">
+ Une question ? Écris-moi sur WhatsApp : <a href="https://wa.me/33631705284">06 31 70 52 84</a><br>
+ <b>Installe l'appli Elite Studio</b> sur ton téléphone :<br>
+ iPhone : Safari → bouton Partager → « Sur l'écran d'accueil ».<br>
+ Android : Chrome → menu ⋮ → « Installer l'application ».
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=o=>`<div class="offer"><b>${esc(o.t)}${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}</b><span class="price">${esc(o.p)}</span><p>${esc(o.d)}</p><a class="btn${o.ghost?' ghost':''}" href="${o.u}">${esc(o.b)}</a></div>`;
+const S=[
+ {t:'Séance à deux',p:'50 €',d:'1 h de coaching, 2 personnes maximum sur le créneau.',b:'Choisir mon créneau',u:'https://cal.com/elitestudionice/seance-individuelle'},
+ {t:'Séance solo',p:'50 €',d:'Le créneau est rien que pour toi : personne d\'autre ne peut le réserver.',b:'Choisir mon créneau',u:'https://cal.com/elitestudionice/seance-solo'},
+ {t:'Séance d\'essai',p:'25 €',d:'Ta toute première séance : on fait connaissance et le point sur tes objectifs.',tag:'Nouvelles clientes',b:'Réserver mon essai',u:'https://cal.com/elitestudionice/seance-d-essai'}
+];
+const P=[
+ {t:'Pack 5 séances',p:'250 €',d:'5 séances d\'1 h, à deux ou en solo. Idéal pour démarrer.',b:'Acheter le pack 5',u:'https://buy.stripe.com/3cIbJ12VA0JlfQc7sIdAk02'},
+ {t:'Pack 10 séances',p:'450 €',d:'10 séances d\'1 h, à deux ou en solo. Soit 45 € la séance.',tag:'+2 offertes en décembre',b:'Acheter le pack 10',u:'https://buy.stripe.com/3cI14n53I63FbzW28odAk00'},
+ {t:'Pack 20 séances',p:'750 €',d:'20 séances d\'1 h, à deux ou en solo. Soit 37,50 € la séance.',tag:'+3 offertes en décembre',b:'Acheter le pack 20',u:'https://buy.stripe.com/00w6oHao21Np33qbIYdAk01'},
+ {t:'Abonnement illimité',p:'350 €/mois',d:'Séances illimitées, autant que tu veux. Prélèvement automatique chaque mois, sans rien faire.',tag:'Le plus avantageux',b:'Je m\'abonne',u:'https://buy.stripe.com/00wfZhao263FavS14kdAk03'}
+];
+document.getElementById('seances-list').innerHTML=S.map(card).join('');
+document.getElementById('packs-list').innerHTML=P.map(card).join('');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
