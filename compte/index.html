@@ -279,7 +279,7 @@ async function accueilView(){
  const proch = seances?.[0]?.debut;
  const B = (href, ic, t, sub, extra = '') => `<a class="bub" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
  app.innerHTML = `<section class="hero">
-  <div class="brand"><b>ELITE</b><label class="avatar" id="av" for="avf" style="width:52px;height:52px;font-size:20px" title="Ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden></div>
+  <div class="brand"><span class="pill2">TRAINING</span><label class="avatar" id="av" for="avf" style="width:52px;height:52px;font-size:20px" title="Ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden></div>
   <h1>Move with purpose.</h1>
   <p>Bonjour ${esc(profil.prenom || '')} · Entraîne-toi. Sens-toi forte. Reste régulière.</p></section>
  ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#evolution">Faire mon bilan</a></div>` : ''}
