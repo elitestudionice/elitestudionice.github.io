@@ -90,7 +90,9 @@ const PACKS = [
  ['Pack 10 séances','450 €','https://buy.stripe.com/3cI14n53I63FbzW28odAk00'],
  ['Pack 20 séances','750 €','https://buy.stripe.com/00w6oHao21Np33qbIYdAk01'],
  ['Abonnement illimité','350 €/mois','https://buy.stripe.com/00wfZhao263FavS14kdAk03']];
-const OBJ = {perte_poids:'Perte de poids',prise_masse:'Prise de masse',course:'Objectif course',forme:'Remise en forme',autre:'Autre objectif'};
+const OBJ = {perte_poids:'Perte de poids',tonifier:'Me raffermir / tonifier',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Objectif course',hyrox:'Hyrox',force:'Gagner en force',mobilite:'Mobilité / bien-être',dos:'Soulager mon dos',autre:'Autre'};
+const objList = v => String(v || '').split(',').filter(Boolean);
+const objText = v => objList(v).map(k => OBJ[k] || k).join(' · ');
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -152,8 +154,8 @@ function profilForm(first){
   <div class="row2"><div class="f"><label for="pr">Prénom</label><input id="pr" required autocomplete="given-name" value="${esc(p.prenom)}"></div>
   <div class="f"><label for="no">Nom</label><input id="no" autocomplete="family-name" value="${esc(p.nom)}"></div></div>
   <div class="f"><label for="te">Téléphone</label><input id="te" type="tel" autocomplete="tel" value="${esc(p.telephone)}"></div>
-  <div class="f"><label id="lobj">Ton objectif</label><div class="chips" role="group" aria-labelledby="lobj">${Object.entries(OBJ).map(([k,l]) => `<button type="button" class="chip" data-obj="${k}" aria-pressed="${k===obj}">${l}</button>`).join('')}</div></div>
-  <div class="f"><label for="od">Précise ton objectif</label><input id="od" value="${esc(p.objectif_detail)}" placeholder="Ex. : perdre 6 kg avant l'été, semi-marathon en avril, Hyrox…"></div>
+  <div class="f"><label id="lobj">Tes objectifs <span class="note">(plusieurs choix possibles)</span></label><div class="chips" role="group" aria-labelledby="lobj">${Object.entries(OBJ).map(([k,l]) => `<button type="button" class="chip" data-obj="${k}" aria-pressed="${objList(obj).includes(k)}">${l}</button>`).join('')}</div></div>
+  <div class="f"><label for="od">Précise en quelques mots</label><input id="od" value="${esc(p.objectif_detail)}" placeholder="Ex. : perdre 6 kg avant l'été et me raffermir, semi-marathon en avril…"></div>
   <div class="row2"><div class="f"><label for="pd">Poids actuel (kg)</label><input id="pd" inputmode="decimal" value="${esc(p.poids_depart)}"></div>
   <div class="f"><label for="pc">Poids visé (kg)</label><input id="pc" inputmode="decimal" value="${esc(p.poids_cible)}" placeholder="facultatif"></div></div>
   <div class="row2"><div class="f"><label for="ta">Taille (cm)</label><input id="ta" inputmode="numeric" value="${esc(p.taille_cm)}"></div>
@@ -163,14 +165,14 @@ function profilForm(first){
   <button class="btn" type="submit">${first ? 'Commencer' : 'Enregistrer'}</button>
   ${first ? '' : '<button class="btn ghost" type="button" id="cancel" style="margin-top:10px">Annuler</button>'}
  </form>`;
- let choice = obj;
- app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { choice = b.dataset.obj; app.querySelectorAll('[data-obj]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+ const choix = new Set(objList(obj));
+ app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { const k = b.dataset.obj; choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute('aria-pressed', choix.has(k)); });
  if (!first) $('#cancel').onclick = () => go('compte');
  $('#fProf').onsubmit = async e => {
   e.preventDefault();
-  if (!choice) { toast('Choisis ton objectif.'); return; }
+  if (!choix.size) { toast('Choisis au moins un objectif.'); return; }
   const row = { id: user.id, email: user.email, prenom: $('#pr').value.trim(), nom: $('#no').value.trim(), telephone: $('#te').value.trim(),
-   objectif: choice, objectif_detail: $('#od').value.trim(), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
+   objectif: [...choix].join(','), objectif_detail: $('#od').value.trim(), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
    taille_cm: num($('#ta').value), date_objectif: $('#dob').value || null, consentement_sante: $('#cs').checked,
    consentement_date: profil?.consentement_date || new Date().toISOString() };
   const { error } = await sb.from('profils').upsert(row);
@@ -186,7 +188,7 @@ async function compteView(){
   sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
   sb.from('seances').select('*').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(10)]);
  const reste = solde?.seances_restantes ?? 0;
- app.innerHTML = `<h1>Bonjour ${esc(profil.prenom || '')}</h1><p class="sub">${esc(OBJ[profil.objectif] || '')}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
+ app.innerHTML = `<h1>Bonjour ${esc(profil.prenom || '')}</h1><p class="sub">${esc(objText(profil.objectif))}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
  <section class="card" aria-labelledby="hS"><h2 id="hS">Mes séances</h2>
   ${solde?.abonnee ? `<div class="big">Illimité</div><p class="muted">Abonnement mensuel actif</p>` :
    `<div class="big">${reste}</div><p class="muted">${reste > 1 ? 'séances restantes' : 'séance restante'} dans ton pack</p>`}
@@ -243,7 +245,7 @@ async function evolutionView(){
  const diete = (co || []).find(x => x.type === 'diete'), notes = (co || []).filter(x => x.type !== 'diete');
  const wk = monday(), bThis = (bil || []).find(b => b.semaine === wk);
 
- app.innerHTML = `<h1>Mon évolution</h1><p class="sub">${esc(OBJ[profil.objectif] || '')}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
+ app.innerHTML = `<h1>Mon évolution</h1><p class="sub">${esc(objText(profil.objectif))}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
 
  <section class="card" aria-labelledby="hO"><h2 id="hO">Mon objectif</h2>
   <div class="row2"><div><div class="note">Départ</div><b style="font-size:22px">${depart != null ? depart + ' kg' : '–'}</b></div><div><div class="note">Aujourd'hui</div><b style="font-size:22px">${actuel != null ? actuel + ' kg' : '–'}</b>${diff ? ` <span class="note">(${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg)</span>` : ''}</div></div>
