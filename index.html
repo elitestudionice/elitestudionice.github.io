@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elite Studio · Réserver</title>
+<title>Elite Studio · Coaching privé à Nice</title>
+<meta name="description" content="Elite Studio, studio de coaching privé à Nice (2 rue Lascaris) avec Marjorie : séances d'1 h en solo ou à 2 maximum, renforcement, remise en forme, préparation Hyrox, suivi dans l'appli.">
 <meta name="claude:search" content="Page de réservation d'un studio de coaching sportif : séance d'essai, séances solo, packs de séances et abonnement mensuel, avec des boutons pour réserver un créneau ou payer en ligne. Fond beige rosé, logo rond, cartes blanches sobres. Comparable à une appli de réservation de salle de sport.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon-32.png">
@@ -39,14 +40,66 @@ h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
 .hero .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:460px;margin:0 auto}
 .addr{font-size:14px;color:var(--mute);margin-top:16px}
 </style>
+<nav class="topnav" aria-label="Menu"><div class="wrap">
+ <a href="#" class="tn-logo"><img src="logo.jpg" alt="" width="34" height="34"><b>Elite Studio</b></a>
+ <span class="tn-links"><a href="#studio">Le studio</a><a href="#marjorie">Marjorie</a><a href="#seances">Formules</a></span>
+ <a class="btn tn-cta" href="compte/">Mon espace</a>
+</div></nav>
 <header class="hero"><div class="wrap">
  <img src="logo.jpg" alt="Elite Studio" width="150" height="150">
- <h1>Elite Studio</h1>
- <p>Coaching d'1 h avec Marjorie : renforcement, remise en forme, préparation Hyrox.</p>
- <div class="row"><a class="btn" href="#seances">Réserver</a><a class="btn ghost" href="#packs">Packs &amp; abonnement</a></div>
- <a class="btn ghost" href="compte/" style="max-width:460px;margin:10px auto 0">Mon espace : séances et suivi</a>
- <div class="addr">2 Rue Lascaris, 06300 Nice</div>
+ <p class="kicker">Studio de coaching privé · Nice</p>
+ <h1>Move with purpose.</h1>
+ <p>Des séances d'1 h avec Marjorie, en solo ou à deux maximum : renforcement, remise en forme, préparation Hyrox. Un vrai suivi, du premier jour à ton objectif.</p>
+ <div class="row"><a class="btn" href="#seances">Réserver ma séance d'essai</a><a class="btn ghost" href="#studio">Découvrir le studio</a></div>
+ <a class="btn ghost" href="compte/" style="max-width:460px;margin:10px auto 0">Déjà cliente ? Mon espace</a>
+ <div class="addr">2 Rue Lascaris, 06300 Nice · Lun–ven 7 h–21 h · Sam 8 h–14 h</div>
 </div></header>
+
+<style>
+.topnav{position:sticky;top:0;z-index:20;background:rgba(226,209,197,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(46,39,38,.08)}
+.topnav .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.tn-logo{display:flex;align-items:center;gap:8px;text-decoration:none}.tn-logo img{border-radius:50%}.tn-logo b{font-size:17px}
+.tn-links{display:flex;gap:16px;margin-left:auto;font-weight:600;font-size:15px}.tn-links a{text-decoration:none}
+.tn-cta{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+@media (max-width:560px){.tn-links{display:none}.tn-cta{margin-left:auto}}
+.kicker{font-size:13px!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)!important;margin:16px 0 4px!important}
+.hero h1{text-transform:uppercase;letter-spacing:-.01em}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+.fc{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 1px 2px rgba(46,39,38,.06)}
+.fc .i{width:44px;height:44px;border-radius:50%;background:#F1E4E0;display:grid;place-items:center;font-size:22px;margin-bottom:8px}
+.fc b{display:block;font-size:18px;margin-bottom:4px}.fc p{margin:0;color:var(--mute);font-size:15px}
+.about{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:start;background:var(--card);border-radius:26px;padding:22px;box-shadow:0 1px 2px rgba(46,39,38,.06)}
+@media (max-width:560px){.about{grid-template-columns:minmax(0,1fr)}}
+.about img{width:120px;height:120px;border-radius:50%}
+.about p{margin:0 0 10px}.about ul{margin:6px 0 12px;padding-left:20px}.about li{margin:3px 0}
+.dark{background:#2E2726;color:#fff;border-radius:26px;padding:24px;text-align:center}
+.dark h2{color:#fff}.dark p{color:#D8C8C1}.dark .btn{background:#fff;color:var(--acc)}
+</style>
+<section id="studio"><div class="wrap">
+ <h2>Le studio</h2>
+ <p class="sub">Un espace privé au cœur de Nice, pensé pour s'entraîner sérieusement, sans la foule d'une salle de sport.</p>
+ <div class="feat">
+  <div class="fc"><div class="i">🤍</div><b>Coaching sur mesure</b><p>Chaque séance d'1 h s'adapte à ton niveau, à ton objectif et à ta forme du jour.</p></div>
+  <div class="fc"><div class="i">👥</div><b>Solo ou à deux, jamais plus</b><p>Le créneau rien que pour toi, ou en tout petit comité avec ton pack : Marjorie reste à tes côtés tout le long.</p></div>
+  <div class="fc"><div class="i">🏋️‍♀️</div><b>Renforcement, remise en forme, Hyrox</b><p>Prise de muscle, perte de poids, cardio, mobilité ou préparation à une course : on construit ton programme ensemble.</p></div>
+  <div class="fc"><div class="i">📱</div><b>Ton suivi dans l'appli</b><p>Réservations, séances restantes, poids, bilans de la semaine, programmes et messages avec Marjorie, au même endroit.</p></div>
+ </div>
+</div></section>
+
+<section id="marjorie" style="padding-top:0"><div class="wrap">
+ <h2>Qui suis-je ?</h2>
+ <div class="about">
+  <img src="logo.jpg" alt="Elite Studio" width="120" height="120">
+  <div>
+   <p><b>Moi, c'est Marjorie</b>, coach sportive à Nice et fondatrice d'Elite Studio. J'accompagne surtout des femmes qui veulent se sentir fortes, bien dans leur corps et tenir leurs objectifs dans la durée.</p>
+   <p>Au studio, je propose :</p>
+   <ul><li>du coaching individuel et en petit groupe ;</li><li>la préparation Hyrox ;</li><li>un suivi nutritionnel ;</li><li>des séances de récupération et du massage sportif.</li></ul>
+   <p>Ma méthode : des séances exigeantes mais bienveillantes, un suivi régulier, et des résultats que tu vois semaine après semaine.</p>
+   <p style="margin:0"><a href="https://www.instagram.com/elite_studio_nice/" rel="noopener">@elite_studio_nice</a> · <a href="https://www.instagram.com/fitwithmarjorie/" rel="noopener">@fitwithmarjorie</a></p>
+  </div>
+ </div>
+</div></section>
 
 <style>
 section{padding:30px 0}
@@ -94,8 +147,14 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:15px;text-align:center}
  </ol>
 </div></section>
 
+<section style="padding-top:0"><div class="wrap"><div class="dark">
+ <h2>Prête à commencer ?</h2>
+ <p>Crée ton espace en 1 minute avec ton e-mail : tu réserves ta séance d'essai, puis tu retrouves tes séances, ton suivi et tes messages avec Marjorie.</p>
+ <a class="btn" href="compte/">Créer mon espace</a>
+</div></div></section>
+
 <footer><div class="wrap">
- Une question ? Écris-moi sur WhatsApp : <a href="https://wa.me/33631705284">06 31 70 52 84</a><br>
+ <b>Elite Studio</b> · 2 Rue Lascaris, 06300 Nice · <a href="https://maps.google.com/?q=2+Rue+Lascaris+06300+Nice">Itinéraire</a><br>Une question ? Écris-moi sur WhatsApp : <a href="https://wa.me/33631705284">06 31 70 52 84</a> · <a href="mailto:contact@elitestudionice.fr">contact@elitestudionice.fr</a><br><a href="confidentialite.html">Confidentialité</a><br><br>
  <b>Installe l'appli Elite Studio</b> sur ton téléphone :<br>
  iPhone : Safari → bouton Partager → « Sur l'écran d'accueil ».<br>
  Android : Chrome → menu ⋮ → « Installer l'application ».
