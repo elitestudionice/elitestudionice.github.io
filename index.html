@@ -105,7 +105,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:15px;text-align:center}
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const card=o=>`<div class="offer"${o.id?` id="o-${o.id}"`:''}><b>${esc(o.t)}${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}</b><span class="price">${esc(o.p)}</span><p>${esc(o.d)}</p><a class="btn${o.ghost?' ghost':''}" href="${o.u}">${esc(o.b)}</a></div>`;
+const card=o=>`<div class="offer"${o.id?` id="o-${o.id}"`:''}><b>${esc(o.t)}${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}</b><span class="price">${o.old?`<s style="font-size:15px;font-weight:600;color:var(--mute);margin-right:6px">${esc(o.old)}</s>`:''}${esc(o.p)}</span><p>${esc(o.d)}</p><a class="btn${o.ghost?' ghost':''}" href="${o.u}">${esc(o.b)}</a></div>`;
 const S=[
  {t:'Séance d\'essai',p:'25 €',d:'Ta toute première séance : on fait connaissance et le point sur tes objectifs. Une seule fois par personne.',tag:'Nouvelles clientes',b:'Réserver mon essai',u:'#essai',id:'essai'},
  {t:'Séance solo',p:'50 €',d:'Le créneau est rien que pour toi : personne d\'autre ne peut le réserver.',b:'Choisir mon créneau',u:'https://cal.com/elitestudionice/seance-solo'}
@@ -117,6 +117,10 @@ const P=[
  {t:'Abonnement illimité',p:'350 €/mois',d:'Séances illimitées, autant que tu veux. Prélèvement automatique chaque mois, sans rien faire.',tag:'Le plus avantageux',b:'Je m\'abonne',u:'https://buy.stripe.com/00wfZhao263FavS14kdAk03'}
 ];
 document.getElementById('seances-list').innerHTML=S.map(card).join('');
+/* Offres datées : bonus de décembre jusqu'au 31/12, pack 10 à 400 € du 1er au 31 janvier 2027 */
+const NOW=new Date(), DEC=NOW<new Date(2027,0,1), JAN=!DEC&&NOW<new Date(2027,1,1);
+P.forEach(o=>{ if(!DEC&&/offertes en décembre/.test(o.tag||'')) delete o.tag; });
+if(JAN){const o=P[1];Object.assign(o,{old:'450 €',p:'400 €',d:'10 séances d\'1 h. Soit 40 € la séance.',tag:'Offre de lancement · janvier',u:'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04'});}
 document.getElementById('packs-list').innerHTML=P.map(card).join('');
 /* Séance d'essai : une seule fois par adresse e-mail */
 const ESSAI='https://cal.com/elitestudionice/seance-d-essai';

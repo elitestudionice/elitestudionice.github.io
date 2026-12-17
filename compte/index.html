@@ -123,6 +123,7 @@ const PACKS = [
  ['Pack 10 séances','450 €','https://buy.stripe.com/3cI14n53I63FbzW28odAk00'],
  ['Pack 20 séances','750 €','https://buy.stripe.com/00w6oHao21Np33qbIYdAk01'],
  ['Abonnement illimité','350 €/mois','https://buy.stripe.com/00wfZhao263FavS14kdAk03']];
+{ const N = new Date(); if (N >= new Date(2027, 0, 1) && N < new Date(2027, 1, 1)) PACKS[1] = ['Pack 10 séances · offre de lancement janvier', '400 € au lieu de 450 €', 'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04']; }
 const OBJ = {perte_poids:'Perte de poids',tonifier:'Me raffermir / tonifier',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Objectif course',hyrox:'Hyrox',force:'Gagner en force',mobilite:'Mobilité / bien-être',dos:'Soulager mon dos',autre:'Autre'};
 const objList = v => String(v || '').split(',').filter(Boolean);
 const objText = v => objList(v).map(k => OBJ[k] || k).join(' · ');
