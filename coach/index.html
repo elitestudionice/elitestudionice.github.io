@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elite Studio · Espace coach</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach Elite">
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141414;--card:#1f1f1f;--card2:#262420;--line:#2e2e2e;--ink:#f5f2ee;--mute:#a9a39b;--acc:#d9a56b;--acc2:#f0c590;--bad:#e58c7a;--ok:#7fc59a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom));overflow-x:clip}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;max-width:900px;margin:0 auto}
+header.top img{width:44px;height:44px;border-radius:50%}
+header.top b{display:block;font-size:18px;line-height:1.1}header.top small{color:var(--mute)}
+h1{font-size:28px;line-height:1.1;margin:10px 0 4px;font-weight:800}h2{font-size:19px;margin:0 0 10px;font-weight:800}h3{font-size:16px;margin:12px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px}.note{font-size:14px;color:var(--mute)}.muted{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--acc);color:#1a130b;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.small{min-height:38px;padding:0 12px;font-size:14px}.btn.full{width:100%}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px}.f{margin-bottom:12px}
+input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#181818;padding:10px 12px;font-size:16px}textarea{min-height:110px;resize:vertical}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;cursor:pointer;min-height:60px}.row:last-child{border-bottom:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;flex:none;color:var(--acc2)}
+.grow{flex:1}.grow small{display:block;color:var(--mute);font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;background:#2b2b2b}
+.pill.warn{background:#4a2420;color:#ffb3a5}.pill.acc{background:#3a2c1c;color:var(--acc2)}.pill.ok{background:#1f3527;color:#a6e0bb}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}.kpi b{display:block;font-size:26px;color:var(--acc2)}.kpi small{color:var(--mute);font-size:13px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.kv:last-child{border-bottom:0}
+.msg{white-space:pre-wrap}.reply{background:var(--card2);border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:8px}
+.bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#1a130b;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#222;display:block}.gallery figure{margin:0}.gallery figcaption{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0f0f0f;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);border-radius:14px;min-height:54px}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:#1d1b18}nav.tabs svg{width:22px;height:22px}
+.badge{position:absolute;top:4px;right:calc(50% - 24px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#1a130b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.chart{width:100%;height:auto;display:block}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+.hidden{display:none!important}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--acc2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><img src="../logo.jpg" alt="" width="44" height="44"><div><b>Elite Studio</b><small>Espace coach</small></div></header>
+<main class="wrap" id="app" aria-live="polite"><p class="muted">Chargement…</p></main>
+<nav class="tabs hidden" id="tabs" aria-label="Navigation">
+ <a href="#clientes" data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8"/></svg>Clientes</a>
+ <a href="#bilans" data-tab="bilans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Bilans<span class="badge hidden" id="bB"></span></a>
+ <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge hidden" id="bM"></span></a>
+ <a href="#attente" data-tab="attente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attente<span class="badge hidden" id="bA"></span></a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="../compte/config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const fDate = d => new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const fDT = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const today = () => new Date().toISOString().slice(0, 10);
+const monday = () => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+const num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const OBJ = {perte_poids:'Perte de poids',tonifier:'Raffermir',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Course',hyrox:'Hyrox',force:'Force',mobilite:'Mobilité',dos:'Dos',autre:'Autre'};
+const objText = v => String(v || '').split(',').filter(Boolean).map(k => OBJ[k] || k).join(' · ');
+const SC = [['energie','Énergie'],['sommeil','Sommeil'],['moral','Moral'],['faim','Faim']], FACES = ['😣','😕','😐','🙂','🤩'];
+const QS = {coeur:'Cœur / tension',douleur:'Douleur ou malaise à l\'effort',articulations:'Blessure / dos / articulations',operation:'Opération ou blessure < 12 mois',enceinte:'Enceinte ou post-partum < 6 mois',traitement:'Traitement médical',autre:'Autre contre-indication'};
+const HAB = [['eau','Eau'],['pas','Pas'],['sommeil','Sommeil'],['alimentation','Diète'],['etirements','Étirements']];
+const ini = p => ((p.prenom || p.email || '?')[0] + ((p.nom || '')[0] || '')).toUpperCase();
+const nom = p => [p.prenom, p.nom].filter(Boolean).join(' ') || p.email;
+
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+let user = null, P = [];
+
+function loginView(email = '', sent = false){
+ $('#tabs').classList.add('hidden');
+ app.innerHTML = `<h1>Espace coach</h1><p class="sub">Réservé à Marjorie.</p><div class="card">${!sent ? `
+  <form id="fL"><div class="f"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username email" required value="${esc(email)}"></div>
+  <div class="f"><label for="pw">Mot de passe <span class="note">(si tu en as créé un)</span></label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn full" type="submit">Me connecter</button><button class="btn ghost full" type="button" id="bc" style="margin-top:10px">Recevoir un code par e-mail</button></form>` : `
+  <form id="fC"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="cd">Code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" required></div><button class="btn full" type="submit">Me connecter</button></form>`}</div>`;
+ if (!sent) {
+  const code = async () => { const em = $('#em').value.trim().toLowerCase(); if (!$('#em').checkValidity()) return $('#em').reportValidity();
+   const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + '/coach/' } });
+   if (error) return toast("L'envoi n'a pas marché."); loginView(em, true); };
+  $('#bc').onclick = code;
+  $('#fL').onsubmit = async e => { e.preventDefault(); const em = $('#em').value.trim().toLowerCase(), pw = $('#pw').value;
+   if (!pw) return code(); const { error } = await sb.auth.signInWithPassword({ email: em, password: pw }); if (error) toast('E-mail ou mot de passe incorrect.'); };
+ } else $('#fC').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.verifyOtp({ email, token: $('#cd').value.trim(), type: 'email' }); if (error) toast('Code incorrect ou expiré.'); };
+}
+
+async function loadProfils(){ const { data } = await sb.from('profils').select('*').order('prenom'); P = data || []; }
+async function badges(){
+ const [m, b, a] = await Promise.all([
+  sb.from('messages').select('id', { count: 'exact', head: true }).eq('de', 'cliente').eq('lu', false),
+  sb.from('bilans').select('id', { count: 'exact', head: true }).eq('semaine', monday()).is('reponse', null),
+  sb.from('attente').select('id', { count: 'exact', head: true }).eq('statut', 'en_attente').gte('le', today())]);
+ [['#bM', m.count], ['#bB', b.count], ['#bA', a.count]].forEach(([s, n]) => { $(s).textContent = n || ''; $(s).classList.toggle('hidden', !n); });
+}
+
+/* ----- Clientes ----- */
+async function clientesView(){
+ await loadProfils();
+ const wk = monday();
+ const [{ data: bil }, { data: sol }, { data: msg }] = await Promise.all([
+  sb.from('bilans').select('user_id,semaine').eq('semaine', wk),
+  sb.from('soldes').select('*'),
+  sb.from('messages').select('user_id').eq('de', 'cliente').eq('lu', false)]);
+ const fait = new Set((bil || []).map(b => b.user_id)), solde = Object.fromEntries((sol || []).map(s => [s.email, s])), nonlus = new Set((msg || []).map(m => m.user_id));
+ const sans = P.filter(p => !fait.has(p.id));
+ app.innerHTML = `<h1>Mes clientes</h1><p class="sub">${P.length} cliente${P.length > 1 ? 's' : ''} inscrite${P.length > 1 ? 's' : ''} dans l'appli</p>
+ <div class="kpis"><div class="kpi"><small>Inscrites</small><b>${P.length}</b></div><div class="kpi"><small>Bilans cette semaine</small><b>${fait.size}</b></div><div class="kpi"><small>Alertes santé</small><b>${P.filter(p => p.sante?.alerte).length}</b></div><div class="kpi"><small>Messages non lus</small><b>${nonlus.size}</b></div></div>
+ ${sans.length ? `<div class="card"><h2>Bilan pas encore fait cette semaine</h2><p class="note">${sans.map(p => esc(nom(p))).join(', ')}</p><a class="btn ghost small" href="mailto:?bcc=${encodeURIComponent(sans.map(p => p.email).join(','))}&subject=${encodeURIComponent('Ton bilan de la semaine')}&body=${encodeURIComponent("Coucou ! Pense à remplir ton bilan de la semaine dans ton espace Elite Studio : https://elitestudionice.fr/compte/#evolution\n\nÀ très vite,\nMarjorie")}">Les relancer par e-mail</a></div>` : ''}
+ <div class="card">${P.length ? P.map(p => { const s = solde[p.email]; return `<button class="row" data-id="${p.id}"><span class="av">${esc(ini(p))}</span><span class="grow"><b>${esc(nom(p))}</b><small>${esc(objText(p.objectif))}</small>
+  ${p.sante?.alerte ? '<span class="pill warn">Santé à vérifier</span>' : ''}${!p.decharge ? '<span class="pill">Questionnaire à remplir</span>' : ''}${fait.has(p.id) ? '<span class="pill ok">Bilan fait</span>' : ''}${nonlus.has(p.id) ? '<span class="pill acc">Message</span>' : ''}</span>
+  <span class="note" style="text-align:right">${s?.abonnee ? 'Illimité' : (s ? s.seances_restantes + ' séance(s)' : 'Pack ?')}</span></button>`; }).join('') : '<p class="muted">Aucune cliente inscrite pour le moment. Partage le lien elitestudionice.fr/compte.</p>'}</div>`;
+ app.insertAdjacentHTML('beforeend', `<details class="card"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Mon mot de passe</summary><form id="fPw"><input type="email" autocomplete="username" value="${esc(user.email)}" hidden><div class="f"><label for="np">Nouveau mot de passe (8 caractères minimum)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn small" type="submit">Enregistrer</button> <button class="btn ghost small" type="button" id="out">Me déconnecter</button></form></details>`);
+ $('#fPw').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $('#np').value }); toast(error ? "Mot de passe refusé, choisis-en un plus long." : 'Mot de passe enregistré'); };
+ $('#out').onclick = () => sb.auth.signOut();
+ app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'c/' + b.dataset.id);
+}
+
+/* ----- Fiche cliente ----- */
+function chart(points, cible){
+ if (points.length < 2) return '<p class="muted">Pas assez de pesées pour une courbe.</p>';
+ const W = 600, H = 200, M = 30, ys = points.map(p => +p.poids).concat(cible ? [+cible] : []);
+ let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 2) { lo -= 1; hi += 1; }
+ const t0 = +new Date(points[0].le), t1 = +new Date(points.at(-1).le);
+ const X = t => M + (W - 2 * M) * ((+new Date(t) - t0) / Math.max(1, t1 - t0)), Y = v => H - M - (H - 2 * M) * ((v - lo) / (hi - lo));
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Poids de ${points[0].poids} à ${points.at(-1).poids} kg">${cible ? `<line x1="${M}" x2="${W-M}" y1="${Y(cible)}" y2="${Y(cible)}" stroke="#7fc59a" stroke-dasharray="6 6" stroke-width="2"/>` : ''}<path d="${points.map((p, i) => (i ? 'L' : 'M') + X(p.le) + ' ' + Y(p.poids)).join(' ')}" fill="none" stroke="#f0c590" stroke-width="4" stroke-linejoin="round"/>${points.map(p => `<circle cx="${X(p.le)}" cy="${Y(p.poids)}" r="4" fill="#141414" stroke="#f0c590" stroke-width="3"/>`).join('')}<text x="${M}" y="${H-6}" fill="#a9a39b" font-size="14">${esc(fDate(points[0].le))} · ${points[0].poids} kg</text><text x="${W-M}" y="${H-6}" fill="#a9a39b" font-size="14" text-anchor="end">${esc(fDate(points.at(-1).le))} · ${points.at(-1).poids} kg</text></svg>`;
+}
+async function ficheView(id){
+ if (!P.length) await loadProfils();
+ const p = P.find(x => x.id === id); if (!p) { app.innerHTML = '<p>Cliente introuvable.</p>'; return; }
+ const [{ data: pes }, { data: men }, { data: bil }, { data: ph }, { data: co }, { data: hab }, { data: sol }, { data: msg }] = await Promise.all([
+  sb.from('pesees').select('*').eq('user_id', id).order('le'),
+  sb.from('mensurations').select('*').eq('user_id', id).order('le', { ascending: false }).limit(6),
+  sb.from('bilans').select('*').eq('user_id', id).order('semaine', { ascending: false }).limit(10),
+  sb.from('photos').select('*').eq('user_id', id).order('le', { ascending: false }).limit(24),
+  sb.from('suivi_coach').select('*').eq('user_id', id).order('le', { ascending: false }).limit(30),
+  sb.from('habitudes').select('*').eq('user_id', id).gte('le', new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)).order('le', { ascending: false }),
+  sb.from('soldes').select('*').eq('email', p.email).maybeSingle(),
+  sb.from('messages').select('*').eq('user_id', id).order('cree_le').limit(200)]);
+ const sa = p.sante || {}, diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme');
+ const actuel = pes?.at(-1)?.poids;
+ app.innerHTML = `<a class="back" href="#clientes">‹ Mes clientes</a>
+ <h1>${esc(nom(p))}</h1><p class="sub">${esc(p.email)}${p.telephone ? ' · <a href="tel:' + esc(p.telephone) + '">' + esc(p.telephone) + '</a> · <a href="https://wa.me/' + esc(p.telephone.replace(/\D/g, '').replace(/^0/, '33')) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''}</p>
+ <div class="card"><h2>Objectif</h2><p><b>${esc(objText(p.objectif))}</b>${p.objectif_detail ? '<br>' + esc(p.objectif_detail) : ''}</p>
+  <div class="grid2"><div><span class="note">Départ</span><br><b>${p.poids_depart ?? '–'} kg</b></div><div><span class="note">Actuel / visé</span><br><b>${actuel ?? '–'} kg</b> → ${p.poids_cible ?? '–'} kg</div></div>
+  ${p.taille_cm ? `<p class="note">Taille ${p.taille_cm} cm${p.date_objectif ? ' · objectif le ' + esc(fDate(p.date_objectif)) : ''}</p>` : ''}</div>
+ <div class="card" ${sa.alerte ? 'style="border-color:var(--bad)"' : ''}><h2>Santé ${sa.alerte ? '<span class="pill warn">à vérifier</span>' : ''}</h2>
+  ${p.decharge ? `${Object.entries(QS).map(([k, l]) => `<div class="kv"><span>${l}</span><b style="color:${sa[k] === 'oui' ? 'var(--bad)' : 'var(--ok)'}">${sa[k] === 'oui' ? 'Oui' : 'Non'}</b></div>`).join('')}${sa.precisions ? `<p class="msg"><b>Précisions :</b> ${esc(sa.precisions)}</p>` : ''}${sa.urgence ? `<p class="note">Urgence : ${esc(sa.urgence)}</p>` : ''}<p class="note">Décharge signée le ${esc(fDate(String(p.decharge_le).slice(0, 10)))}</p>` : '<p class="muted">Questionnaire pas encore rempli.</p>'}</div>
+ <form class="card" id="fSol"><h2>Séances</h2><div class="grid2"><div class="f"><label for="sr">Séances restantes</label><input id="sr" type="number" min="0" value="${sol?.seances_restantes ?? 0}"></div><div class="f"><label for="ab">Abonnement illimité</label><select id="ab"><option value="0" ${sol?.abonnee ? '' : 'selected'}>Non</option><option value="1" ${sol?.abonnee ? 'selected' : ''}>Oui</option></select></div></div><button class="btn small" type="submit">Mettre à jour</button><p class="note">Ce qu'elle voit dans « Mon compte ».</p></form>
+ <div class="card"><h2>Bilans de la semaine</h2>${(bil || []).length ? bil.map(b => `<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k, l]) => b[k] ? l + ' ' + FACES[b[k] - 1] : '').filter(Boolean).join(' · ')}${b.entrainements != null ? ' · ' + b.entrainements + ' entraînement(s)' : ''}</span>${b.ressenti ? `<p class="msg" style="margin:6px 0">${esc(b.ressenti)}</p>` : ''}
+  <form data-rep="${b.id}"><label for="r${b.id}">Ta réponse</label><textarea id="r${b.id}" style="min-height:70px">${esc(b.reponse)}</textarea><button class="btn small" type="submit" style="margin-top:6px">${b.reponse ? 'Modifier ma réponse' : 'Répondre'}</button></form></div>`).join('') : '<p class="muted">Aucun bilan.</p>'}</div>
+ <div class="card"><h2>Habitudes (14 derniers jours)</h2>${(hab || []).length ? hab.map(h => `<div class="kv"><span>${esc(fDate(h.le))}</span><span>${HAB.map(([k, l]) => `<span class="pill ${h[k] ? 'ok' : ''}">${l}</span>`).join('')}</span></div>`).join('') : '<p class="muted">Rien de coché pour l\'instant.</p>'}</div>
+ <div class="card"><h2>Poids</h2>${chart(pes || [], p.poids_cible)}</div>
+ <div class="card"><h2>Mensurations</h2>${(men || []).length ? men.map(m => `<div class="kv"><span>${esc(fDate(m.le))}</span><span class="note">T ${m.taille ?? '–'} · H ${m.hanches ?? '–'} · P ${m.poitrine ?? '–'} · C ${m.cuisse ?? '–'} · B ${m.bras ?? '–'}</span></div>`).join('') : '<p class="muted">Aucune.</p>'}</div>
+ <div class="card"><h2>Photos</h2><div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted">Aucune photo.</p>'}</div></div>
+ <form class="card" id="fDi"><h2>Diète</h2><textarea id="dt" placeholder="Petit-déjeuner, déjeuner, collation, dîner…">${esc(diete?.texte)}</textarea><button class="btn small" type="submit" style="margin-top:8px">Enregistrer la diète</button>${diete ? `<p class="note">Dernière mise à jour le ${esc(fDate(diete.le))}</p>` : ''}</form>
+ <form class="card" id="fPr"><h2>Exercices à la maison</h2><textarea id="pt" placeholder="Ex. : 3 tours — 15 squats, 10 pompes genoux, 30 s gainage. Tu peux coller des liens de vidéos.">${esc(prog?.texte)}</textarea><button class="btn small" type="submit" style="margin-top:8px">Enregistrer le programme</button></form>
+ <form class="card" id="fNo"><h2>Ajouter une note pour elle</h2><textarea id="nt" style="min-height:70px"></textarea><button class="btn small" type="submit" style="margin-top:8px">Envoyer la note</button>
+  ${(co || []).filter(x => x.type === 'note').map(n => `<div class="kv"><span class="msg">${linkify(n.texte)}</span><span class="note">${esc(fDate(n.le))}</span></div>`).join('')}</form>
+ <div class="card"><h2>Messages</h2><div id="fil">${(msg || []).map(m => `<div class="bubble-msg ${m.de === 'coach' ? 'me' : 'co'}">${linkify(m.texte)}<small>${esc(fDT(m.cree_le))}</small></div>`).join('') || '<p class="muted">Aucun message.</p>'}</div>
+  <form id="fMs" style="margin-top:8px"><label for="mt">Ton message</label><textarea id="mt" style="min-height:70px" required></textarea><button class="btn small" type="submit" style="margin-top:6px">Envoyer</button></form></div>`;
+ if (ph?.length) { const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(x => x.chemin), 3600);
+  $('#gal').innerHTML = ph.map((x, i) => `<figure><a href="${esc(urls?.[i]?.signedUrl || '#')}" target="_blank" rel="noopener"><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(x.le))}" loading="lazy"></a><figcaption>${esc(fDate(x.le))}</figcaption></figure>`).join(''); }
+ if ((msg || []).some(m => m.de === 'cliente' && !m.lu)) { await sb.from('messages').update({ lu: true }).eq('user_id', id).eq('de', 'cliente').eq('lu', false); badges(); }
+ const again = () => ficheView(id);
+ $('#fSol').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('soldes').upsert({ email: p.email, seances_restantes: +$('#sr').value || 0, abonnee: $('#ab').value === '1', maj_le: new Date().toISOString() }); toast(error ? 'Erreur' : 'Séances mises à jour'); };
+ app.querySelectorAll('[data-rep]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('textarea').value.trim();
+  const { error } = await sb.from('bilans').update({ reponse: t || null, reponse_le: new Date().toISOString() }).eq('id', f.dataset.rep); toast(error ? 'Erreur' : 'Réponse envoyée'); badges(); });
+ const saveCo = async (type, texte, replace) => { if (!texte) return;
+  const ex = replace && (co || []).find(x => x.type === type);
+  const r = ex ? await sb.from('suivi_coach').update({ texte, le: today() }).eq('id', ex.id) : await sb.from('suivi_coach').insert({ user_id: id, type, texte, le: today() });
+  toast(r.error ? 'Erreur' : 'Enregistré'); again(); };
+ $('#fDi').onsubmit = e => { e.preventDefault(); saveCo('diete', $('#dt').value.trim(), true); };
+ $('#fPr').onsubmit = e => { e.preventDefault(); saveCo('programme', $('#pt').value.trim(), true); };
+ $('#fNo').onsubmit = e => { e.preventDefault(); saveCo('note', $('#nt').value.trim(), false); };
+ $('#fMs').onsubmit = async e => { e.preventDefault(); const t = $('#mt').value.trim(); if (!t) return;
+  const { error } = await sb.from('messages').insert({ user_id: id, de: 'coach', texte: t }); if (error) return toast("Message non envoyé"); again(); };
+}
+
+/* ----- Bilans de la semaine ----- */
+async function bilansView(){
+ if (!P.length) await loadProfils();
+ const { data } = await sb.from('bilans').select('*').gte('semaine', new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)).order('cree_le', { ascending: false });
+ const byId = Object.fromEntries(P.map(p => [p.id, p]));
+ app.innerHTML = `<h1>Bilans</h1><p class="sub">Les 3 dernières semaines. Ceux sans réponse sont en haut.</p>
+ <div class="card">${(data || []).length ? data.sort((a, b) => (!!a.reponse) - (!!b.reponse)).map(b => `<button class="row" data-id="${b.user_id}"><span class="av">${esc(ini(byId[b.user_id] || {}))}</span><span class="grow"><b>${esc(nom(byId[b.user_id] || { email: '?' }))}</b><small>Semaine du ${esc(fDate(b.semaine))} · ${SC.map(([k]) => b[k] ? FACES[b[k] - 1] : '').join(' ')}</small>${b.ressenti ? `<small class="msg">${esc(b.ressenti.slice(0, 140))}${b.ressenti.length > 140 ? '…' : ''}</small>` : ''}</span>${b.reponse ? '<span class="pill ok">Répondu</span>' : '<span class="pill acc">À répondre</span>'}</button>`).join('') : '<p class="muted">Aucun bilan pour le moment.</p>'}</div>`;
+ app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'c/' + b.dataset.id);
+}
+
+/* ----- Messages ----- */
+async function messagesView(){
+ if (!P.length) await loadProfils();
+ const { data } = await sb.from('messages').select('*').order('cree_le', { ascending: false }).limit(300);
+ const last = {}; (data || []).forEach(m => { if (!last[m.user_id]) last[m.user_id] = { m, n: 0 }; if (m.de === 'cliente' && !m.lu) last[m.user_id].n++; });
+ const byId = Object.fromEntries(P.map(p => [p.id, p]));
+ app.innerHTML = `<h1>Messages</h1><p class="sub">Les conversations avec tes clientes.</p><div class="card">${Object.keys(last).length ? Object.entries(last).map(([uid, { m, n }]) => `<button class="row" data-id="${uid}"><span class="av">${esc(ini(byId[uid] || {}))}</span><span class="grow"><b>${esc(nom(byId[uid] || { email: '?' }))}</b><small>${m.de === 'coach' ? 'Toi : ' : ''}${esc(m.texte.slice(0, 90))}</small></span>${n ? `<span class="pill acc">${n} nouveau${n > 1 ? 'x' : ''}</span>` : `<span class="note">${esc(fDT(m.cree_le))}</span>`}</button>`).join('') : '<p class="muted">Aucun message.</p>'}</div>`;
+ app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'c/' + b.dataset.id);
+}
+
+/* ----- Liste d'attente ----- */
+async function attenteView(){
+ if (!P.length) await loadProfils();
+ const { data } = await sb.from('attente').select('*').gte('le', today()).neq('statut', 'annule').order('le').order('heure');
+ const byId = Object.fromEntries(P.map(p => [p.id, p]));
+ app.innerHTML = `<h1>Liste d'attente</h1><p class="sub">Quand une place se libère, propose-la : la cliente reçoit un message dans son espace.</p><div class="card">${(data || []).length ? data.map(a => `<div class="kv"><span><b>${esc(fDate(a.le))} à ${esc(a.heure)}</b><br><span class="note">${esc(nom(byId[a.user_id] || { email: a.email }))}${a.statut === 'propose' ? ' · place proposée' : ''}</span></span><span><button class="btn small" data-prop="${a.id}" data-u="${a.user_id}" data-l="${a.le}" data-h="${esc(a.heure)}">Proposer la place</button> <button class="btn ghost small" data-x="${a.id}">Retirer</button></span></div>`).join('') : '<p class="muted">Personne en attente.</p>'}</div>`;
+ app.querySelectorAll('[data-prop]').forEach(b => b.onclick = async () => {
+  await sb.from('messages').insert({ user_id: b.dataset.u, de: 'coach', texte: `Bonne nouvelle : une place s'est libérée le ${fDate(b.dataset.l)} à ${b.dataset.h} ! Réserve-la vite ici : https://elitestudionice.fr/#seances` });
+  await sb.from('attente').update({ statut: 'propose' }).eq('id', b.dataset.prop); toast('Place proposée'); attenteView(); badges(); });
+ app.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { await sb.from('attente').update({ statut: 'annule' }).eq('id', b.dataset.x); attenteView(); badges(); });
+}
+
+async function route(){
+ if (!user) return;
+ const h = location.hash.slice(1) || 'clientes', tab = h.startsWith('c/') ? 'clientes' : h;
+ $('#tabs').classList.remove('hidden');
+ document.querySelectorAll('#tabs [data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+ badges();
+ try {
+  if (h.startsWith('c/')) await ficheView(h.slice(2));
+  else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else await clientesView();
+ } catch (e) { app.innerHTML = '<h1>Oups</h1><p class="sub">Chargement impossible. Vérifie ta connexion.</p>'; }
+ window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+sb.auth.onAuthStateChange(async (_e, s) => {
+ const u = s?.user || null; if (u?.id === user?.id && user) return; user = u;
+ if (!user) return loginView();
+ const { data } = await sb.from('coachs').select('email').limit(1);
+ if (!data?.length) { app.innerHTML = `<h1>Accès réservé</h1><p class="sub">Cet espace est réservé à la coach.</p><a class="btn" href="../compte/">Aller à mon espace cliente</a> <button class="btn ghost" id="out">Me déconnecter</button>`; $('#out').onclick = () => sb.auth.signOut(); return; }
+ route();
+});
+const { data: { session } } = await sb.auth.getSession(); if (!session) loginView();
+</script>
+</body>
+</html>

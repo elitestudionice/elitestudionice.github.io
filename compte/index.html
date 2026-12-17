@@ -47,10 +47,15 @@ textarea{min-height:90px;resize:vertical}
 .chip[aria-pressed="true"]{background:var(--acc);color:#1a130b;border-color:var(--acc)}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .scale .chip{padding:0;font-size:22px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0f0f0f;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0f0f0f;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);padding:6px 0;border-radius:14px;min-height:54px;justify-content:center}
 nav.tabs a[aria-current="page"]{color:var(--ink);background:#1d1b18}
 nav.tabs svg{width:22px;height:22px}
+nav.tabs a{position:relative}.badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#1a130b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#1a130b;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+.habit{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}.habit:last-child{border-bottom:0}.habit input{width:24px;min-height:24px;accent-color:var(--acc)}
+.alert{background:#3a2c1c;border:1px solid var(--acc);border-radius:16px;padding:14px;margin-bottom:14px}
+.reply{background:var(--card2);border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:8px}
 .prog{height:12px;border-radius:999px;background:#2b2b2b;overflow:hidden;margin:10px 0 6px}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px}
 .chart{width:100%;height:auto;display:block}
@@ -76,6 +81,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <nav class="tabs hidden" id="tabs" aria-label="Navigation">
  <a href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
  <a href="#compte" data-tab="compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Mon compte</a>
+ <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge hidden" id="unread"></span></a>
  <a href="#evolution" data-tab="evolution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Mon évolution</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -117,20 +123,29 @@ function loginView(email = '', sent = false){
  $('#tabs').classList.add('hidden');
  app.innerHTML = `<h1>Mon espace</h1><p class="sub">Tes séances, ton suivi et ton évolution, au même endroit.</p>
  <div class="card">${!sent ? `
-  <form id="fMail"><div class="f"><label for="em">Ton adresse e-mail</label><input id="em" type="email" autocomplete="email" inputmode="email" required value="${esc(email)}" placeholder="prenom@exemple.fr"></div>
-  <button class="btn" type="submit">Recevoir mon code</button></form>
-  <p class="note">Pas de mot de passe : on t'envoie un code à 6 chiffres par e-mail. Utilise la même adresse que pour tes réservations.</p>` : `
+  <form id="fMail"><div class="f"><label for="em">Ton adresse e-mail</label><input id="em" type="email" autocomplete="username email" inputmode="email" required value="${esc(email)}" placeholder="prenom@exemple.fr"></div>
+  <div class="f"><label for="pw">Ton mot de passe <span class="note">(si tu en as créé un)</span></label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn" type="submit" id="bPw">Me connecter</button>
+  <button class="btn ghost" type="button" id="bCode" style="margin-top:10px">Recevoir un code par e-mail</button></form>
+  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis crée ton mot de passe dans « Mon profil ». Utilise la même adresse que pour tes réservations.</p>` : `
   <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
   <button class="btn" type="submit">Me connecter</button></form>
   <p class="note">Tu ne le vois pas ? Regarde dans tes spams. <button class="btn ghost small" id="back" type="button">Changer d'adresse</button></p>`}
  </div>`;
- if (!sent) $('#fMail').onsubmit = async e => {
-  e.preventDefault(); const em = $('#em').value.trim().toLowerCase();
-  const b = e.submitter; b.disabled = true; b.textContent = 'Envoi…';
-  const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + '/compte/' } });
-  if (error) { b.disabled = false; b.textContent = 'Recevoir mon code'; toast("L'envoi n'a pas marché, réessaie dans une minute."); return; }
-  loginView(em, true);
- };
+ if (!sent) {
+  const sendCode = async () => { const em = $('#em').value.trim().toLowerCase(); if (!$('#em').checkValidity()) return $('#em').reportValidity();
+   const b = $('#bCode'); b.disabled = true; b.textContent = 'Envoi…';
+   const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + '/compte/' } });
+   if (error) { b.disabled = false; b.textContent = 'Recevoir un code par e-mail'; toast("L'envoi n'a pas marché, réessaie dans une minute."); return; }
+   loginView(em, true); };
+  $('#bCode').onclick = sendCode;
+  $('#fMail').onsubmit = async e => { e.preventDefault();
+   const em = $('#em').value.trim().toLowerCase(), pw = $('#pw').value;
+   if (!pw) return sendCode();
+   const b = $('#bPw'); b.disabled = true;
+   const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+   b.disabled = false; if (error) toast('E-mail ou mot de passe incorrect. Tu peux aussi recevoir un code.'); };
+ }
  else {
   $('#back').onclick = () => loginView(email);
   $('#fCode').onsubmit = async e => {
@@ -164,10 +179,18 @@ function profilForm(first){
   <span>J'accepte qu'Elite Studio conserve mon poids, mes mensurations, mes photos et mes bilans pour mon suivi. Seule Marjorie y a accès. <a href="../confidentialite.html">En savoir plus</a></span></label>
   <button class="btn" type="submit">${first ? 'Commencer' : 'Enregistrer'}</button>
   ${first ? '' : '<button class="btn ghost" type="button" id="cancel" style="margin-top:10px">Annuler</button>'}
- </form>`;
+ </form>
+ ${first ? '' : `<form id="fPw" class="card"><h2>Mon mot de passe</h2><p class="note">Pour te connecter sans attendre de code. 8 caractères minimum.</p>
+  <input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
+  <div class="f"><label for="np">Nouveau mot de passe</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
+  <button class="btn ghost" type="submit">Enregistrer mon mot de passe</button></form>`}`;
  const choix = new Set(objList(obj));
  app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { const k = b.dataset.obj; choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute('aria-pressed', choix.has(k)); });
- if (!first) $('#cancel').onclick = () => go('compte');
+ if (!first) { $('#cancel').onclick = () => go('compte');
+  $('#fPw').onsubmit = async e => { e.preventDefault();
+   const { error } = await sb.auth.updateUser({ password: $('#np').value });
+   if (error) return toast(/weak|short|least/i.test(error.message) ? 'Mot de passe trop simple, choisis-en un plus long.' : "Le mot de passe n'a pas pu être enregistré.");
+   toast('Mot de passe enregistré'); e.target.reset(); }; }
  $('#fProf').onsubmit = async e => {
   e.preventDefault();
   if (!choix.size) { toast('Choisis au moins un objectif.'); return; }
@@ -179,7 +202,7 @@ function profilForm(first){
   if (error) { toast("L'enregistrement n'a pas marché."); return; }
   if (first && row.poids_depart) await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: row.poids_depart, source: 'manuel' }, { onConflict: 'user_id,le,source' });
   profil = row; toast('Enregistré');
-  if (first) { location.href = '../#seances'; return; }
+  if (first) { santeForm(); return; }
   go('compte');
  };
 }
@@ -190,7 +213,10 @@ async function compteView(){
   sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
   sb.from('seances').select('*').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(10)]);
  const reste = solde?.seances_restantes ?? 0;
+ const { data: bw } = await sb.from('bilans').select('id').eq('user_id', user.id).eq('semaine', monday()).maybeSingle();
+ const jour = new Date().getDay(), bilanDu = !bw && (jour === 0 || jour === 1 || jour >= 5);
  app.innerHTML = `<h1>Bonjour ${esc(profil.prenom || '')}</h1><p class="sub">${esc(objText(profil.objectif))}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
+ ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#evolution">Faire mon bilan</a></div>` : ''}
  <section class="card" aria-labelledby="hS"><h2 id="hS">Mes séances</h2>
   ${solde?.abonnee ? `<div class="big">Illimité</div><p class="muted">Abonnement mensuel actif</p>` :
    `<div class="big">${reste}</div><p class="muted">${reste > 1 ? 'séances restantes' : 'séance restante'} dans ton pack</p>`}
@@ -199,7 +225,12 @@ async function compteView(){
  </section>
  <section class="card" aria-labelledby="hN"><h2 id="hN">Mes prochaines séances</h2>
   ${seances?.length ? seances.map(s => `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span></div>`).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
-  <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation (gratuit jusqu'à 24 h avant).</p>
+  <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation. <b>Gratuit jusqu'à 24 h avant</b> ; moins de 24 h avant ou absence, la séance est décomptée de ton pack.</p>
+ </section>
+ <section class="card" aria-labelledby="hA"><h2 id="hA">Créneau complet ?</h2>
+  <p class="note">Mets-toi sur liste d'attente : si une place se libère, Marjorie te prévient tout de suite.</p>
+  <form id="fA"><div class="row2"><div class="f"><label for="aj">Jour</label><input id="aj" type="date" required min="${today()}"></div><div class="f"><label for="ah">Heure</label><input id="ah" type="time" step="1800" required></div></div><button class="btn ghost" type="submit">Me mettre en liste d'attente</button></form>
+  <div id="mesAttentes"></div>
  </section>
  <section class="card" aria-labelledby="hP"><h2 id="hP">Racheter un pack</h2>
   ${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${u}">Acheter</a></div>`).join('')}
@@ -207,6 +238,13 @@ async function compteView(){
  </section>
  <div class="row2"><button class="btn ghost" id="edit">Mon profil</button><button class="btn ghost" id="out">Me déconnecter</button></div>`;
  $('#edit').onclick = () => profilForm(false);
+ const loadAtt = async () => { const { data } = await sb.from('attente').select('*').eq('user_id', user.id).gte('le', today()).order('le');
+  $('#mesAttentes').innerHTML = (data || []).length ? '<p class="note" style="margin-top:10px">Tes demandes :</p>' + data.map(a => `<div class="kv"><span>${esc(fDate(a.le))} à ${esc(a.heure)}<br><span class="note">${a.statut === 'propose' ? 'Une place s\'est libérée : regarde tes messages' : 'En attente'}</span></span><button class="btn ghost small" data-del="${a.id}">Retirer</button></div>`).join('') : '';
+  $('#mesAttentes').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('attente').delete().eq('id', b.dataset.del); loadAtt(); }); };
+ loadAtt();
+ $('#fA').onsubmit = async e => { e.preventDefault();
+  const { error } = await sb.from('attente').insert({ user_id: user.id, email: user.email, le: $('#aj').value, heure: $('#ah').value });
+  if (error) return toast("La demande n'a pas pu être enregistrée."); toast("C'est noté, tu es sur liste d'attente"); e.target.reset(); loadAtt(); };
  $('#out').onclick = async () => { await sb.auth.signOut(); location.hash = ''; };
 }
 
@@ -240,11 +278,16 @@ async function evolutionView(){
   sb.from('bilans').select('*').eq('user_id', user.id).order('semaine', { ascending: false }).limit(8),
   sb.from('photos').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(24),
   sb.from('suivi_coach').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(20)]);
+ const { data: hab } = await sb.from('habitudes').select('*').eq('user_id', user.id).gte('le', new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)).order('le', { ascending: false });
  const P = pes || [], depart = profil.poids_depart ?? P[0]?.poids, actuel = P.at(-1)?.poids ?? depart, cible = profil.poids_cible;
  let pct = null;
  if (depart != null && cible != null && actuel != null && +depart !== +cible) pct = Math.max(0, Math.min(100, Math.round(100 * (depart - actuel) / (depart - cible))));
  const diff = depart != null && actuel != null ? (actuel - depart) : null;
- const diete = (co || []).find(x => x.type === 'diete'), notes = (co || []).filter(x => x.type !== 'diete');
+ const diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme'), notes = (co || []).filter(x => x.type === 'note');
+ const H = hab || [], hToday = H.find(h => h.le === today()) || {};
+ const nbH = h => HAB.filter(([k]) => h[k]).length;
+ let serie = 0; { const byDay = Object.fromEntries(H.map(h => [h.le, h])); let d = new Date(); if (!(byDay[today()] && nbH(byDay[today()]) >= 3)) d.setDate(d.getDate() - 1);
+  for (;;) { const k = d.toISOString().slice(0, 10); if (byDay[k] && nbH(byDay[k]) >= 3) { serie++; d.setDate(d.getDate() - 1); } else break; } }
  const wk = monday(), bThis = (bil || []).find(b => b.semaine === wk);
 
  app.innerHTML = `<h1>Mon évolution</h1><p class="sub">${esc(objText(profil.objectif))}${profil.objectif_detail ? ' · ' + esc(profil.objectif_detail) : ''}</p>
@@ -253,6 +296,13 @@ async function evolutionView(){
   <div class="row2"><div><div class="note">Départ</div><b style="font-size:22px">${depart != null ? depart + ' kg' : '–'}</b></div><div><div class="note">Aujourd'hui</div><b style="font-size:22px">${actuel != null ? actuel + ' kg' : '–'}</b>${diff ? ` <span class="note">(${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg)</span>` : ''}</div></div>
   ${pct != null ? `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progression vers l'objectif"><i style="width:${pct}%"></i></div><p class="note">${pct} % du chemin vers ${cible} kg${profil.date_objectif ? ' · objectif le ' + esc(fDate(profil.date_objectif)) : ''}</p>` : ''}
  </section>
+
+ <section class="card" aria-labelledby="hH"><h2 id="hH">Mes habitudes du jour</h2>
+  <p class="note">${serie ? `🔥 <b>${serie} jour${serie > 1 ? 's' : ''} d'affilée</b> avec au moins 3 habitudes.` : 'Coche au moins 3 habitudes par jour pour lancer ta série.'}</p>
+  <div id="habs">${HAB.map(([k, l]) => `<label class="habit"><input type="checkbox" data-h="${k}" ${hToday[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+ </section>
+
+ ${prog ? `<section class="card" aria-labelledby="hX"><h2 id="hX">Mes exercices à la maison</h2><p class="note">De Marjorie, le ${esc(fDate(prog.le))}</p><div class="msg">${linkify(prog.texte)}</div></section>` : ''}
 
  <section class="card" aria-labelledby="hW"><h2 id="hW">Mon poids</h2>${chart(P, cible)}
   <form id="fW" class="row2" style="margin-top:12px;align-items:end"><div><label for="w">Poids du jour (kg)</label><input id="w" inputmode="decimal" required placeholder="ex. 64,2"></div><button class="btn" type="submit">Ajouter</button></form>
@@ -270,12 +320,13 @@ async function evolutionView(){
    <div class="f"><label for="rs">Comment je me sens, ce qui a été facile ou difficile</label><textarea id="rs">${esc(bThis?.ressenti)}</textarea></div>
    <button class="btn" type="submit">Envoyer mon bilan</button>
   </form>
-  ${(bil || []).filter(b => b.semaine !== wk).length ? `<details style="margin-top:8px"><summary>Mes bilans précédents</summary>${bil.filter(b => b.semaine !== wk).map(b => `<div class="kv"><span><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k,l]) => b[k] ? l + ' ' + FACES[b[k]-1] : '').filter(Boolean).join(' · ')}</span>${b.ressenti ? `<br><span class="msg">${esc(b.ressenti)}</span>` : ''}</span></div>`).join('')}</details>` : ''}
+  ${bThis?.reponse ? `<div class="reply"><b>Réponse de Marjorie</b><div class="msg">${esc(bThis.reponse)}</div></div>` : ''}
+  ${(bil || []).filter(b => b.semaine !== wk).length ? `<details style="margin-top:8px"><summary>Mes bilans précédents</summary>${bil.filter(b => b.semaine !== wk).map(b => `<div class="kv"><span><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k,l]) => b[k] ? l + ' ' + FACES[b[k]-1] : '').filter(Boolean).join(' · ')}</span>${b.ressenti ? `<br><span class="msg">${esc(b.ressenti)}</span>` : ''}${b.reponse ? `<div class="reply"><b>Marjorie :</b> <span class="msg">${esc(b.reponse)}</span></div>` : ''}</span></div>`).join('')}</details>` : ''}
  </section>
 
  <section class="card" aria-labelledby="hC"><h2 id="hC">De la part de Marjorie</h2>
   ${diete ? `<h3 style="margin:0 0 4px;font-size:16px">Ma diète <span class="note">· ${esc(fDate(diete.le))}</span></h3><p class="msg">${esc(diete.texte)}</p>` : '<p class="muted">Ta diète apparaîtra ici dès que Marjorie l\'aura préparée.</p>'}
-  ${notes.length ? notes.map(n => `<div class="kv"><span><span class="note">${esc(fDate(n.le))} · ${n.type === 'programme' ? 'Programme' : 'Note'}</span><br><span class="msg">${esc(n.texte)}</span></span></div>`).join('') : ''}
+  ${notes.length ? notes.map(n => `<div class="kv"><span><span class="note">${esc(fDate(n.le))} · Note</span><br><span class="msg">${linkify(n.texte)}</span></span></div>`).join('') : ''}
  </section>
 
  <section class="card" aria-labelledby="hM"><h2 id="hM">Mes mensurations (cm)</h2>
@@ -301,6 +352,9 @@ async function evolutionView(){
   const { error } = await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: v, source: 'manuel' }, { onConflict: 'user_id,le,source' });
   if (error) return toast("L'enregistrement n'a pas marché."); toast('Pesée ajoutée'); evolutionView(); };
  $('#csv').onchange = e => importRenpho(e.target.files[0]);
+ app.querySelectorAll('[data-h]').forEach(c => c.onchange = async () => { const row = { user_id: user.id, le: today() };
+  app.querySelectorAll('[data-h]').forEach(x => row[x.dataset.h] = x.checked);
+  const { error } = await sb.from('habitudes').upsert(row, { onConflict: 'user_id,le' }); if (error) toast("Pas enregistré, réessaie."); else if (HAB.filter(([k]) => row[k]).length === 3) toast('Bravo, journée validée !'); });
  const vals = {}; SC.forEach(([k]) => vals[k] = bThis?.[k] ?? null);
  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { vals[b.dataset.k] = +b.dataset.v;
   app.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
@@ -354,18 +408,75 @@ async function importRenpho(file){
  if (error) return toast("L'import n'a pas marché."); toast(rows.length + ' pesées importées'); evolutionView();
 }
 
+
+/* ---------- Questionnaire santé ---------- */
+const QS = [
+ ['coeur', "Un médecin t'a-t-il déjà dit que tu avais un problème cardiaque ou de tension ?"],
+ ['douleur', "Ressens-tu des douleurs à la poitrine, des vertiges ou des malaises à l'effort ?"],
+ ['articulations', "As-tu une blessure, une douleur au dos ou aux articulations en ce moment ?"],
+ ['operation', "As-tu été opérée ou blessée dans les 12 derniers mois ?"],
+ ['enceinte', "Es-tu enceinte ou as-tu accouché il y a moins de 6 mois ?"],
+ ['traitement', "Prends-tu un traitement médical qui peut gêner l'effort ?"],
+ ['autre', "Y a-t-il une autre raison pour laquelle tu devrais éviter certains exercices ?"]];
+function santeForm(){
+ $('#tabs').classList.add('hidden');
+ const sa = profil?.sante || {};
+ app.innerHTML = `<h1>Ta santé</h1><p class="sub">Dernière étape. Ces réponses restent entre toi et Marjorie et lui permettent d'adapter tes séances.</p>
+ <form id="fS" class="card">
+  ${QS.map(([k, q]) => `<div class="f"><label id="q_${k}" style="color:var(--ink)">${q}</label><div class="chips" role="radiogroup" aria-labelledby="q_${k}"><button type="button" class="chip" role="radio" data-q="${k}" data-v="non" aria-pressed="${sa[k] === 'non'}" aria-checked="${sa[k] === 'non'}">Non</button><button type="button" class="chip" role="radio" data-q="${k}" data-v="oui" aria-pressed="${sa[k] === 'oui'}" aria-checked="${sa[k] === 'oui'}">Oui</button></div></div>`).join('')}
+  <div class="f"><label for="sp">Si tu as répondu oui, précise (et indique si ton médecin est d'accord pour le sport)</label><textarea id="sp">${esc(sa.precisions)}</textarea></div>
+  <div class="f"><label for="urg">Personne à prévenir en cas d'urgence (nom et téléphone)</label><input id="urg" value="${esc(sa.urgence)}"></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="dc" style="width:22px;min-height:22px;margin-top:2px" ${profil?.decharge ? 'checked' : ''} required>
+  <span>Je certifie que ces réponses sont exactes, que je suis apte à pratiquer une activité sportive et que je préviendrai Marjorie de tout changement de mon état de santé. Je pratique sous ma responsabilité et je respecte les consignes données pendant les séances.</span></label>
+  <button class="btn" type="submit">Valider et réserver ma séance</button>
+ </form>`;
+ const rep = { ...sa };
+ app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { rep[b.dataset.q] = b.dataset.v;
+  app.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
+ $('#fS').onsubmit = async e => { e.preventDefault();
+  if (QS.some(([k]) => !rep[k])) return toast('Réponds à toutes les questions.');
+  const sante = { ...rep, precisions: $('#sp').value.trim(), urgence: $('#urg').value.trim(), alerte: QS.some(([k]) => rep[k] === 'oui') };
+  const { error } = await sb.from('profils').update({ sante, decharge: true, decharge_le: new Date().toISOString() }).eq('id', user.id);
+  if (error) return toast("L'enregistrement n'a pas marché.");
+  profil = { ...profil, sante, decharge: true };
+  location.href = '../#seances'; };
+}
+
+/* ---------- Habitudes ---------- */
+const HAB = [['eau', '💧 Boire 1,5 L d\'eau'], ['pas', '🚶 Marcher 8 000 pas'], ['sommeil', '😴 Dormir 7 h'], ['alimentation', '🥗 Respecter ma diète'], ['etirements', '🧘 10 min d\'étirements']];
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+/* ---------- Messages ---------- */
+async function majBadge(){
+ const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false);
+ const b = $('#unread'); b.textContent = count || ''; b.classList.toggle('hidden', !count);
+}
+async function messagesView(){
+ const { data } = await sb.from('messages').select('*').eq('user_id', user.id).order('cree_le').limit(200);
+ app.innerHTML = `<h1>Messages</h1><p class="sub">Écris à Marjorie : une question, une douleur, une séance à décaler…</p>
+ <section class="card" id="fil" aria-live="polite">${(data || []).length ? data.map(m => `<div class="bubble-msg ${m.de === 'cliente' ? 'me' : 'co'}">${linkify(m.texte)}<small>${m.de === 'coach' ? 'Marjorie · ' : ''}${esc(new Date(m.cree_le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div>`).join('') : '<p class="muted">Pas encore de message.</p>'}</section>
+ <form id="fMsg" class="card"><label for="mt">Ton message</label><textarea id="mt" required></textarea><button class="btn" type="submit" style="margin-top:10px">Envoyer</button></form>`;
+ if ((data || []).some(m => m.de === 'coach' && !m.lu)) { await sb.from('messages').update({ lu: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false); majBadge(); }
+ $('#fMsg').onsubmit = async e => { e.preventDefault(); const t = $('#mt').value.trim(); if (!t) return;
+  const { error } = await sb.from('messages').insert({ user_id: user.id, de: 'cliente', texte: t });
+  if (error) return toast("Le message n'est pas parti."); messagesView(); };
+ window.scrollTo(0, document.body.scrollHeight);
+}
+
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
 async function route(){
  if (!user) return;
  if (!profil?.objectif || !profil?.consentement_sante) return profilForm(true);
- const tab = location.hash.slice(1) === 'evolution' ? 'evolution' : 'compte';
+ if (!profil.decharge) return santeForm();
+ const h = location.hash.slice(1), tab = ['evolution', 'messages'].includes(h) ? h : 'compte';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
  $('#who').textContent = profil.prenom ? profil.prenom + ' · Mon espace' : 'Mon espace';
- try { tab === 'evolution' ? await evolutionView() : await compteView(); }
+ majBadge();
+ try { tab === 'evolution' ? await evolutionView() : tab === 'messages' ? await messagesView() : await compteView(); }
  catch (e) { app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
- window.scrollTo(0, 0);
+ if (tab !== 'messages') window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 sb.auth.onAuthStateChange(async (_e, session) => {
