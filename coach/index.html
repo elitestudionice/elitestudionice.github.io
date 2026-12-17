@@ -158,7 +158,7 @@ async function ficheView(id){
  const sa = p.sante || {}, diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme');
  const actuel = pes?.at(-1)?.poids;
  app.innerHTML = `<a class="back" href="#clientes">‹ Mes clientes</a>
- <h1>${esc(nom(p))}</h1><p class="sub">${esc(p.email)}${p.telephone ? ' · <a href="tel:' + esc(p.telephone) + '">' + esc(p.telephone) + '</a> · <a href="https://wa.me/' + esc(p.telephone.replace(/\D/g, '').replace(/^0/, '33')) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''}</p>
+ <div style="display:flex;align-items:center;gap:14px"><span id="avC" style="width:64px;height:64px;border-radius:50%;flex:none;background:#1d1b18 center/cover no-repeat;border:2px solid var(--acc);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--acc)">${esc((p.prenom || p.email || '?').charAt(0).toUpperCase())}</span><h1 style="margin:0">${esc(nom(p))}</h1></div><p class="sub">${esc(p.email)}${p.telephone ? ' · <a href="tel:' + esc(p.telephone) + '">' + esc(p.telephone) + '</a> · <a href="https://wa.me/' + esc(p.telephone.replace(/\D/g, '').replace(/^0/, '33')) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''}</p>
  <div class="card"><h2>Objectif</h2><p><b>${esc(objText(p.objectif))}</b>${p.objectif_detail ? '<br>' + esc(p.objectif_detail) : ''}</p>
   <div class="grid2"><div><span class="note">Départ</span><br><b>${p.poids_depart ?? '–'} kg</b></div><div><span class="note">Actuel / visé</span><br><b>${actuel ?? '–'} kg</b> → ${p.poids_cible ?? '–'} kg</div></div>
   ${p.taille_cm ? `<p class="note">Taille ${p.taille_cm} cm${p.date_objectif ? ' · objectif le ' + esc(fDate(p.date_objectif)) : ''}</p>` : ''}</div>
@@ -177,6 +177,7 @@ async function ficheView(id){
   ${(co || []).filter(x => x.type === 'note').map(n => `<div class="kv"><span class="msg">${linkify(n.texte)}</span><span class="note">${esc(fDate(n.le))}</span></div>`).join('')}</form>
  <div class="card"><h2>Messages</h2><div id="fil">${(msg || []).map(m => `<div class="bubble-msg ${m.de === 'coach' ? 'me' : 'co'}">${linkify(m.texte)}<small>${esc(fDT(m.cree_le))}</small></div>`).join('') || '<p class="muted">Aucun message.</p>'}</div>
   <form id="fMs" style="margin-top:8px"><label for="mt">Ton message</label><textarea id="mt" style="min-height:70px" required></textarea><button class="btn small" type="submit" style="margin-top:6px">Envoyer</button></form></div>`;
+ if (p.avatar) sb.storage.from('photos').createSignedUrl(p.avatar, 3600).then(({ data }) => { const el = document.getElementById('avC'); if (el && data?.signedUrl) { el.style.backgroundImage = `url("${data.signedUrl}")`; el.textContent = ''; } });
  if (ph?.length) { const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(x => x.chemin), 3600);
   $('#gal').innerHTML = ph.map((x, i) => `<figure><a href="${esc(urls?.[i]?.signedUrl || '#')}" target="_blank" rel="noopener"><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(x.le))}" loading="lazy"></a><figcaption>${esc(fDate(x.le))}</figcaption></figure>`).join(''); }
  if ((msg || []).some(m => m.de === 'cliente' && !m.lu)) { await sb.from('messages').update({ lu: true }).eq('user_id', id).eq('de', 'cliente').eq('lu', false); badges(); }
