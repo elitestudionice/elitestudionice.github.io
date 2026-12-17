@@ -296,13 +296,14 @@ async function route(){
  window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-sb.auth.onAuthStateChange(async (_e, s) => {
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => onSession(s), 0));
+async function onSession(s){
  const u = s?.user || null; if (u?.id === user?.id && user) return; user = u;
  if (!user) return loginView();
  const { data } = await sb.from('coachs').select('email').limit(1);
  if (!data?.length) { app.innerHTML = `<h1>Accès réservé</h1><p class="sub">Cet espace est réservé à la coach.</p><a class="btn" href="../../compte/">Aller à mon espace cliente</a> <button class="btn ghost" id="out">Me déconnecter</button>`; $('#out').onclick = () => sb.auth.signOut(); return; }
  ecouterMessages(); route();
-});
+}
 const { data: { session } } = await sb.auth.getSession(); if (!session) loginView();
 </script>
 </body>

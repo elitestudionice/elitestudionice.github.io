@@ -980,7 +980,7 @@ render();
   sb.channel('msgs-g').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},({new:m})=>{if(m.de==='cliente')toast('💬 Nouveau message d’une cliente · Suivi en ligne')}).subscribe();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  };
- sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)start();else{started=false;showLogin()}});
+ sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>{if(s?.user)start();else{started=false;showLogin()}},0)});
  const{data:{session}}=await sb.auth.getSession();if(!session)showLogin();
 })();
 }

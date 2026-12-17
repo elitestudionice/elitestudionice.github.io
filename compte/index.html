@@ -594,13 +594,14 @@ async function route(){
  if (tab !== 'messages') window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-sb.auth.onAuthStateChange(async (_e, session) => {
+sb.auth.onAuthStateChange((_e, session) => setTimeout(() => onSession(session), 0));
+async function onSession(session){
  const u = session?.user || null;
  if (u?.id === user?.id && profil) return;
  user = u;
  if (!user) { profil = null; loginView(); return; }
  await loadProfil(); route();
-});
+}
 const { data: { session } } = await sb.auth.getSession();
 if (!session) loginView();
 </script>
