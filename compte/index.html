@@ -272,7 +272,7 @@ async function accueilView(){
  const [{ data: solde }, { data: bw }, { data: seances }, { data: der }] = await Promise.all([
   sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
   sb.from('bilans').select('id').eq('user_id', user.id).eq('semaine', monday()).maybeSingle(),
-  sb.from('seances').select('debut').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(1),
+  sb.from('seances').select('id,debut').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(1),
   sb.from('pesees').select('poids').eq('user_id', user.id).order('le', { ascending: false }).limit(1)]);
  const reste = solde?.seances_restantes ?? 0;
  const jour = new Date().getDay(), bilanDu = !bw && (jour === 0 || jour === 1 || jour >= 5);
@@ -286,6 +286,7 @@ async function accueilView(){
   <p>Bonjour ${esc(profil.prenom || '')} · Entraîne-toi. Sens-toi forte. Reste régulière.</p></section>
  ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#evolution">Faire mon bilan</a></div>` : ''}
  <a class="focus" href="#reserver"><small>${proch ? 'Ta prochaine séance' : 'Ta prochaine séance'}</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
+ ${proch ? (new Date(proch).getTime() - Date.now() < 24 * 3600e3 ? '<p class="note" style="margin:-4px 0 12px;text-align:center">Moins de 24 h avant ta séance : pour annuler, écris à Marjorie.</p>' : `<button class="btn ghost" type="button" style="margin:-2px 0 14px" data-annul="${esc(seances[0].id)}" data-quand="${esc(fDT(proch))}">Annuler cette séance</button>`) : ''}
  <div class="stats"><div class="stat"><b>${solde?.abonnee ? '∞' : String(reste).padStart(2, '0')}</b><span>${solde?.abonnee ? 'Illimité' : 'Séances restantes'}</span></div>
   <div class="stat"><b>${prog != null ? prog + '%' : '–'}</b><span>Progression</span></div></div>
  <nav class="bubbles" aria-label="Mon espace">
