@@ -297,7 +297,9 @@ async function accueilView(){
   ${B('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
   ${B('#profil', '👤', 'Mon profil', 'Objectifs, photo, mot de passe')}
  </nav>
- <div class="signature">ELITE STUDIO · NICE</div>`;
+ <div class="signature">ELITE STUDIO · NICE</div>
+ <button class="btn ghost" type="button" id="outHome" style="margin-top:12px">Me déconnecter</button>`;
+ $('#outHome').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
  showAvatar($('#av'));
  $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
  majBadge();
