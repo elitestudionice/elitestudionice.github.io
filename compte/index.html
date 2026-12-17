@@ -316,7 +316,7 @@ async function reservationsView(){
   <a class="btn" href="${avecMoi(CAL_PACK)}" style="margin-top:8px">Réserver avec mon pack</a>
  </section>
  <section class="card" aria-labelledby="hN"><h2 id="hN">Mes prochaines séances</h2>
-  ${seances?.length ? seances.map(s => `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span></div>`).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
+  ${seances?.length ? seances.map(s => { const tard = new Date(s.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(s.id)}" data-quand="${esc(fDT(s.debut))}">Annuler</button>`}</div>`; }).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
   <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation. <b>Gratuit jusqu'à 24 h avant</b> ; moins de 24 h avant ou absence, la séance est décomptée de ton pack.</p>
  </section>
  <section class="card" aria-labelledby="hA"><h2 id="hA">Créneau complet ?</h2>
@@ -594,6 +594,17 @@ async function route(){
  if (tab !== 'messages') window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+app.addEventListener('click', async e => {
+ const b = e.target.closest('[data-annul]'); if (!b) return;
+ if (!confirm(`Annuler ta séance du ${b.dataset.quand} ?`)) return;
+ b.disabled = true; b.textContent = 'Annulation…';
+ try {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(CFG.url + '/functions/v1/annuler-seance', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ id: b.dataset.annul }) });
+  const j = await r.json(); toast(j.msg || 'Terminé');
+  if (j.ok) setTimeout(route, 1500); else { b.disabled = false; b.textContent = 'Annuler'; }
+ } catch (err) { b.disabled = false; b.textContent = 'Annuler'; toast("L'annulation n'a pas marché, réessaie."); }
+});
 sb.auth.onAuthStateChange((_e, session) => setTimeout(() => onSession(session), 0));
 async function onSession(session){
  const u = session?.user || null;
