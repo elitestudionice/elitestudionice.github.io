@@ -253,6 +253,8 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:700}
 <div id="login" hidden></div>
 <style>
 #login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}#login[hidden]{display:none}
+.slot.perso{background:#2E2726!important;color:#fff!important;border-color:#2E2726!important}.slot.perso span{color:#E2D1C5}
+.persobar{display:grid;gap:10px;margin:8px 0 14px}.persobar .cta{justify-self:start}
 #login .lbox{width:100%;max-width:380px;background:var(--card);border-radius:26px;padding:26px;box-shadow:var(--sh);text-align:center}
 #login img{border-radius:50%}#login h1{font-size:26px;margin:12px 0 4px}.lsub{color:var(--mute);margin:0 0 16px}
 #login form{display:grid;gap:8px;text-align:left}#login label{font-size:14px;color:var(--mute)}
@@ -454,7 +456,7 @@ agenda(){
  const label0=parse(mon).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' – '+parse(addDays(mon,6)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
  const nav=`<div class="sechead"><h2>${esc(label0)}</h2><div class="weeknav"><button class="mini" data-act="week" data-n="-7" aria-label="Semaine précédente">‹</button><button class="mini" data-act="day" data-d="${td}">Aujourd'hui</button><button class="mini" data-act="week" data-n="7" aria-label="Semaine suivante">›</button><div class="seg" role="group" aria-label="Affichage">${[['week','Semaine'],['day','Jour']].map(([v,l])=>`<button class="${agView===v?'on':''}" data-act="agv" data-v="${v}">${l}</button>`).join('')}</div><button class="ghost" data-act="calsync" title="Récupérer les réservations Cal.com">${calBusy?'Synchro…':'↻ Cal.com'}</button><button class="ghost ${editSlots?'on':''}" data-act="edit-slots">${editSlots?'Terminer':'Modifier mes créneaux'}</button></div></div>`;
  if(!hrs.length)return nav+empty('Crée tes créneaux','Tes séances d’1 h avec leur nombre de places, comme dans ton planning actuel.','preset-slots','Lun–ven 7h–19h, sam 9h–13h · 2 places')+`<p class="note" style="text-align:center"><button class="ghost" data-act="import-slots">Importer depuis Eversports (rapport d’activité)</button> <button class="ghost" data-act="edit-slots">Je les crée moi-même</button></p>`;
- const cell=(d,h)=>{const{cap,ext,b,n}=editSlots?{cap:C[wdOf(d)+'|'+h]||0,ext:0,b:[],n:0}:slotInfo(d,h);
+ const cell=(d,h)=>{const pz=!editSlots&&persoAt(d,h);if(pz)return `<button class="slot perso" data-act="edit-perso" data-id="${esc(pz.id)}"><b>⛔</b><span>${esc(pz.titre||'Perso')}</span></button>`;const{cap,ext,b,n}=editSlots?{cap:C[wdOf(d)+'|'+h]||0,ext:0,b:[],n:0}:slotInfo(d,h);
   if(!cap&&!n)return editSlots?`<button class="slot add" data-act="slot-cap" data-d="${d}" data-h="${h}" aria-label="Ajouter un créneau">+</button>`:'<span class="slot none"></span>';
   const c=n>cap?'over':n===0?'free':n>=cap?'full':'part';
   const who=[...b.map(r=>esc(first(cName(r.client)))),...(ext?[ext+' Eversports']:[])].join(', ');
@@ -465,7 +467,9 @@ agenda(){
  const mob=`<div class="days">${days}</div><h2 style="text-transform:capitalize;font-size:20px;margin:10px 0">${esc(fDay(selDay))}</h2>${dl.length?`<div class="dslots">${dl.map(h=>`<div class="dsl"><span class="time">${h}</span>${cell(selDay,h)}</div>`).join('')}</div>`:empty('Pas de créneau ce jour','Jour de fermeture.')}`;
  const legend=`<p class="note legend"><i class="lg free"></i>Libre <i class="lg part"></i>Partiel <i class="lg full"></i>Complet <i class="lg over"></i>Surbooké${editSlots?' · Touche une case pour changer le nombre de places (0 = pas de créneau). Ça s’applique à toutes les semaines.':''}</p>`;
  const other=R.filter(r=>r.date===selDay&&!r.heure);
- return nav+(agView==='week'?`<div class="wkwrap">${grid}</div>`:mob)+legend+(other.length?`<div class="list">${other.map(r=>rdvRow(r)).join('')}</div>`:'');
+ const PW=persos().filter(p=>dates.includes(p.date));
+ const blk=`<div class="persobar"><button class="cta" data-act="new-perso">⛔ Bloquer un créneau</button>${PW.length?`<div class="list">${PW.map(p=>`<div class="row"><button class="rowmain" data-act="edit-perso" data-id="${esc(p.id)}"><span class="time">${esc(p.debut)}</span><span class="mainc"><b>${esc(p.titre||'Perso')}</b><small>${esc(fShort(p.date))} · ${esc(p.debut)}–${esc(p.fin)} · fermé aux réservations</small></span></button></div>`).join('')}</div>`:''}</div>`;
+ return nav+blk+(agView==='week'?`<div class="wkwrap">${grid}</div>`:mob)+legend+(other.length?`<div class="list">${other.map(r=>rdvRow(r)).join('')}</div>`:'');
 },
 agendaOld(){
  const mon=monday(selDay),td=today(),R=rdvs();
@@ -588,6 +592,20 @@ function openForm(title,body,onSave,onDelete){
 const brandOpts=(both='Les deux')=>[['',both],...BRANDS.map(b=>[b,b])];
 const clientOpts=()=>[['','Choisir…'],...clients().map(c=>[c.id,c.nom]),['__new','+ Nouvelle cliente…']];
 
+const persos=()=>all('perso').sort((a,b)=>(a.date+a.debut).localeCompare(b.date+b.debut));
+const persoAt=(d,h)=>persos().find(p=>p.date===d&&p.debut<=h&&h<p.fin)||persos().find(p=>p.date===d&&h<p.fin&&p.debut<pad((+h.slice(0,2))+1)+':00'&&p.debut>h);
+function persoForm(p){
+ const isNew=!p;p=p||{date:selDay,debut:'12:00',fin:'14:00',titre:''};
+ openForm(isNew?'Bloquer un créneau':'Créneau bloqué',
+  f('Motif (visible par toi seule)',inp('titre',p.titre,'text','placeholder="Ex. : médecin, rendez-vous perso…"'),true)+
+  f('Date',inp('date',p.date,'date'))+f('De',inp('debut',p.debut,'time','step="900"'))+f('À',inp('fin',p.fin,'time','step="900"'))+
+  `<p class="note full">Ce créneau sera fermé automatiquement à la réservation pour les clientes (Cal.com).</p>`,
+  o=>{if(!o.date||!o.debut||!o.fin){toast('Indique la date et les heures');return false}
+   if(o.fin<=o.debut){toast("L'heure de fin doit être après le début");return false}
+   put({...(isNew?{id:'perso-'+uid(),k:'perso'}:p),date:o.date,debut:o.debut,fin:o.fin,titre:o.titre||'Perso'});
+   selDay=o.date;toast(isNew?'Créneau bloqué · fermé aussi sur Cal.com':'Créneau mis à jour');},
+  isNew?null:()=>del(p.id));
+}
 function rdvForm(r,preset={}){
  const isNew=!r;r=r||{date:selDay,heure:'09:00',duree:60,statut:'prevu',marque:brand==='all'?'':brand,lieu:'Elite Studio',...preset};
  const S=svcs();
@@ -777,6 +795,8 @@ document.addEventListener('click',e=>{
  if(a==='close')return closeSheet();
  if(a==='brand'){brand=b.dataset.v;ls.set('mt-brand',brand);return render()}
  if(a==='new-rdv')return rdvForm(null);
+ if(a==='new-perso')return persoForm(null);
+ if(a==='edit-perso')return persoForm(items.get(b.dataset.id));
  if(a==='new-rdv-for'){closeSheet();return setTimeout(()=>rdvForm(null,{client:id}),60)}
  if(a==='new-pay-for'){closeSheet();return setTimeout(()=>payForm(null,{client:id}),60)}
  if(a==='edit-rdv'&&r)return rdvForm(r);
