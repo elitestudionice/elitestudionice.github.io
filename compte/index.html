@@ -178,7 +178,9 @@ function profilForm(first){
   const { error } = await sb.from('profils').upsert(row);
   if (error) { toast("L'enregistrement n'a pas marché."); return; }
   if (first && row.poids_depart) await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: row.poids_depart, source: 'manuel' }, { onConflict: 'user_id,le,source' });
-  profil = row; toast('Enregistré'); go(first ? 'evolution' : 'compte');
+  profil = row; toast('Enregistré');
+  if (first) { location.href = '../#seances'; return; }
+  go('compte');
  };
 }
 
