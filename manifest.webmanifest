@@ -1,9 +1,9 @@
 {
-  "name": "Elite Studio · Réserver",
+  "name": "Elite Studio",
   "short_name": "Elite Studio",
   "description": "Réserve tes séances de coaching à Elite Studio, Nice.",
   "lang": "fr",
-  "start_url": "./",
+  "start_url": "./compte/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#EEE6E2",

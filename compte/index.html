@@ -106,7 +106,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </header>
 <main class="wrap" id="app" aria-live="polite"><p class="muted">Chargement…</p></main>
 <nav class="tabs hidden" id="tabs" aria-label="Navigation">
- <a href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
+ <a href="#reserver" data-tab="reserver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
  <a href="#accueil" data-tab="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Mon espace</a>
  <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge hidden" id="unread"></span></a>
  <a href="#evolution" data-tab="evolution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Mon suivi</a>
@@ -149,12 +149,13 @@ let user = null, profil = null;
 /* ---------- Connexion ---------- */
 function loginView(email = '', sent = false){
  $('#tabs').classList.add('hidden');
- app.innerHTML = `<h1>Mon espace</h1><p class="sub">Tes séances, ton suivi et ton évolution, au même endroit.</p>
+ app.innerHTML = `<section class="hero"><h1>Move with purpose.</h1><p>Réserve tes séances, suis ton évolution et écris à Marjorie, au même endroit.</p></section>
  <div class="card">${!sent ? `
   <form id="fMail"><div class="f"><label for="em">Ton adresse e-mail</label><input id="em" type="email" autocomplete="username email" inputmode="email" required value="${esc(email)}" placeholder="prenom@exemple.fr"></div>
   <div class="f"><label for="pw">Ton mot de passe <span class="note">(si tu en as créé un)</span></label><input id="pw" type="password" autocomplete="current-password"></div>
   <button class="btn" type="submit" id="bPw">Me connecter</button>
   <button class="btn ghost" type="button" id="bCode" style="margin-top:10px">Recevoir un code par e-mail</button></form>
+  <p class="note"><b>Nouvelle chez Elite Studio ?</b> Tape ton e-mail et touche « Recevoir un code » : ton compte se crée en 1 minute, puis tu réserves ta séance d'essai.</p>
   <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis crée ton mot de passe dans « Mon profil ». Utilise la même adresse que pour tes réservations.</p>` : `
   <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
   <button class="btn" type="submit">Me connecter</button></form>
@@ -284,7 +285,7 @@ async function accueilView(){
   <h1>Move with purpose.</h1>
   <p>Bonjour ${esc(profil.prenom || '')} · Entraîne-toi. Sens-toi forte. Reste régulière.</p></section>
  ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#evolution">Faire mon bilan</a></div>` : ''}
- <a class="focus" href="../#seances"><small>${proch ? 'Ta prochaine séance' : 'Ta prochaine séance'}</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
+ <a class="focus" href="#reserver"><small>${proch ? 'Ta prochaine séance' : 'Ta prochaine séance'}</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
  <div class="stats"><div class="stat"><b>${solde?.abonnee ? '∞' : String(reste).padStart(2, '0')}</b><span>${solde?.abonnee ? 'Illimité' : 'Séances restantes'}</span></div>
   <div class="stat"><b>${prog != null ? prog + '%' : '–'}</b><span>Progression</span></div></div>
  <nav class="bubbles" aria-label="Mon espace">
@@ -292,7 +293,7 @@ async function accueilView(){
   ${B('#evolution', '📈', 'Mon suivi', 'Poids, bilan, photos, diète')}
   ${B('#messages', '💬', 'Messages', 'Écrire à Marjorie', '<span class="badge hidden" id="unread2"></span>')}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
-  ${B('../#seances', '📅', 'Réserver', 'Une nouvelle séance')}
+  ${B('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
   ${B('#profil', '👤', 'Mon profil', 'Objectifs, photo, mot de passe')}
  </nav>
  <div class="signature">ELITE STUDIO · NICE</div>`;
@@ -312,7 +313,7 @@ async function reservationsView(){
   ${solde?.abonnee ? `<div class="big">Illimité</div><p class="muted">Abonnement mensuel actif</p>` :
    `<div class="big">${reste}</div><p class="muted">${reste > 1 ? 'séances restantes' : 'séance restante'} dans ton pack</p>`}
   ${!solde?.abonnee && reste <= 1 ? `<p class="note" style="color:var(--acc2)">Ton pack est presque terminé : <a href="#packs">pense à le renouveler</a>.</p>` : ''}
-  <a class="btn" href="${CAL_PACK}" style="margin-top:8px">Réserver avec mon pack</a>
+  <a class="btn" href="${avecMoi(CAL_PACK)}" style="margin-top:8px">Réserver avec mon pack</a>
  </section>
  <section class="card" aria-labelledby="hN"><h2 id="hN">Mes prochaines séances</h2>
   ${seances?.length ? seances.map(s => `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span></div>`).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
@@ -332,10 +333,31 @@ async function reservationsView(){
   const { error } = await sb.from('attente').insert({ user_id: user.id, email: user.email, le: $('#aj').value, heure: $('#ah').value });
   if (error) return toast("La demande n'a pas pu être enregistrée."); toast("C'est noté, tu es sur liste d'attente"); e.target.reset(); loadAtt(); };
 }
+const avecMoi = (u, stripe) => { const em = encodeURIComponent(user?.email || ''), nm = encodeURIComponent([profil?.prenom, profil?.nom].filter(Boolean).join(' ')); return stripe ? `${u}?prefilled_email=${em}` : `${u}?email=${em}&name=${nm}`; };
+async function reserverView(){
+ const [{ data: solde }, ess] = await Promise.all([
+  sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
+  sb.rpc('essai_possible', { e: user.email })]);
+ const reste = solde?.seances_restantes ?? 0, abo = !!solde?.abonnee, essai = ess?.data === true;
+ const card = (t, p, d, btn, href, main = false, tag = '') => `<div class="card" style="margin-bottom:12px${main ? ';background:var(--clay);color:#fff' : ''}"><div class="kv" style="border:0;padding:0"><span><b style="font-size:18px">${t}</b>${tag ? ` <span class="pill2" style="font-size:11px;padding:3px 9px">${tag}</span>` : ''}</span><b style="font-size:18px">${p}</b></div><p class="note" style="margin:6px 0 12px${main ? ';color:#F6E9E5' : ''}">${d}</p><a class="btn" ${main ? 'style="background:#fff;color:var(--acc)"' : ''} href="${href}" ${href.startsWith('#') ? '' : 'data-ext'}>${btn}</a></div>`;
+ app.innerHTML = `<h1>Réserver</h1><p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
+ ${abo || reste > 0 ? card('Séance avec mon pack', abo ? 'Illimité' : `${reste} ${reste > 1 ? 'restantes' : 'restante'}`, 'Ta séance est décomptée automatiquement de ton pack.', 'Choisir mon créneau', avecMoi(CAL_PACK), true) : ''}
+ ${essai ? card("Séance d'essai", '25 €', "Ta toute première séance : on fait connaissance et le point sur tes objectifs. Une seule fois.", 'Réserver mon essai', '#essai', !(abo || reste > 0), 'Nouvelle cliente') : ''}
+ ${card('Séance solo', '50 €', "Le créneau est rien que pour toi. Tu paies en ligne en réservant.", 'Choisir mon créneau', avecMoi('https://cal.com/elitestudionice/seance-solo'))}
+ <h2 style="margin:22px 0 10px">Packs et abonnement</h2>
+ <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
+  <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
+ <p class="note">Annulation gratuite jusqu'à 24 h avant ta séance.</p>`;
+ const be = app.querySelector('a[href="#essai"]');
+ if (be) be.onclick = async e => { e.preventDefault(); be.textContent = 'Un instant…';
+  const { data: ok } = await sb.rpc('prendre_essai', { e: user.email });
+  if (ok === true) location.href = avecMoi('https://cal.com/elitestudionice/seance-d-essai');
+  else { toast("Ta séance d'essai a déjà été utilisée."); reserverView(); } };
+}
 function packsView(){
  app.innerHTML = `<h1>Mes packs</h1><p class="sub">Rachète des séances en quelques secondes.</p>
- <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${u}">Acheter</a></div>`).join('')}
-  <p class="note">Paiement sécurisé. Tes séances sont ajoutées à ton compte par Marjorie après l'achat.</p></section>
+ <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
+  <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
  <a class="btn ghost" href="#accueil">‹ Retour à mon espace</a>`;
 }
 
@@ -532,7 +554,7 @@ function santeForm(){
   const { error } = await sb.from('profils').update({ sante, decharge: true, decharge_le: new Date().toISOString() }).eq('id', user.id);
   if (error) return toast("L'enregistrement n'a pas marché.");
   profil = { ...profil, sante, decharge: true };
-  location.href = '../#seances'; };
+  location.hash = 'reserver'; };
 }
 
 /* ---------- Habitudes ---------- */
@@ -562,12 +584,12 @@ async function route(){
  if (!user) return;
  if (!profil?.objectif || !profil?.consentement_sante) return profilForm(true);
  if (!profil.decharge) return santeForm();
- const h = location.hash.slice(1), tab = ['evolution', 'messages', 'reservations', 'packs', 'profil'].includes(h) ? h : 'accueil';
+ const h = location.hash.slice(1), tab = ['evolution', 'messages', 'reservations', 'packs', 'profil', 'reserver'].includes(h) ? h : 'accueil';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(a => { if (a.dataset.tab === tab || (a.dataset.tab === 'accueil' && ['reservations', 'packs', 'profil'].includes(tab))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
  $('#who').textContent = profil.prenom ? profil.prenom + ' · Mon espace' : 'Mon espace';
  majBadge();
- try { const V = { evolution: evolutionView, messages: messagesView, reservations: reservationsView, packs: packsView, profil: () => profilForm(false), accueil: accueilView }; await V[tab](); }
+ try { const V = { reserver: reserverView, evolution: evolutionView, messages: messagesView, reservations: reservationsView, packs: packsView, profil: () => profilForm(false), accueil: accueilView }; await V[tab](); }
  catch (e) { app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
  if (tab !== 'messages') window.scrollTo(0, 0);
 }
