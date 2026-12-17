@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Elite Studio">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#EEE6E2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#141414;--card:#1f1f1f;--card2:#262420;--line:#2e2e2e;--ink:#f5f2ee;--mute:#a9a39b;--acc:#d9a56b;--acc2:#f0c590;--ok:#7fc59a;--bad:#e58c7a}
+:root{color-scheme:light;--bg:#EEE6E2;--card:#FFFFFF;--card2:#F4EDEA;--line:#E2D6D1;--ink:#2E2726;--mute:#76696A;--acc:#93665F;--acc2:#8A5E57;--clay:#AA7B6B;--poudre:#D3B9B2;--ok:#4F8A63;--bad:#B5544A}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 a{color:inherit}
@@ -27,15 +27,15 @@ header.top small{color:var(--mute)}
 h1{font-size:30px;line-height:1.1;margin:10px 0 4px;font-weight:800}
 h2{font-size:20px;margin:0 0 10px;font-weight:800}
 .sub{color:var(--mute);margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;border:0;background:var(--acc);color:#1a130b;font-weight:700;text-decoration:none;cursor:pointer;width:100%}
+.card{background:var(--card);border:0;box-shadow:0 1px 2px rgba(46,39,38,.06);border-radius:24px;padding:18px;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;width:100%}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.small{min-height:42px;width:auto;padding:0 14px;font-size:15px}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px}
 .f{margin-bottom:14px}
-input,select,textarea{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#181818;padding:10px 14px;font-size:16px}
+input,select,textarea{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#FBF8F6;padding:10px 14px;font-size:16px}
 textarea{min-height:90px;resize:vertical}
 .big{font-size:44px;font-weight:800;line-height:1;color:var(--acc2)}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -44,31 +44,46 @@ textarea{min-height:90px;resize:vertical}
 .note{font-size:14px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
-.chip[aria-pressed="true"]{background:var(--acc);color:#1a130b;border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .scale .chip{padding:0;font-size:22px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0f0f0f;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);padding:6px 0;border-radius:14px;min-height:54px;justify-content:center}
-nav.tabs a[aria-current="page"]{color:var(--ink);background:#1d1b18}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#2E2726;border-top:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:#BBA9A4;padding:6px 0;border-radius:14px;min-height:54px;justify-content:center}
+nav.tabs a[aria-current="page"]{color:#fff;background:#463B39}
 nav.tabs svg{width:22px;height:22px}
-nav.tabs a{position:relative}.badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#1a130b;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
-.bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#1a130b;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+nav.tabs a{position:relative}.badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#fff;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
 .habit{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}.habit:last-child{border-bottom:0}.habit input{width:24px;min-height:24px;accent-color:var(--acc)}
 .hello{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
-.avatar{width:72px;height:72px;border-radius:50%;flex:none;background:#1d1b18 center/cover no-repeat;border:2px solid var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--acc);position:relative;cursor:pointer;overflow:hidden}
+.avatar{width:72px;height:72px;border-radius:50%;flex:none;background:var(--poudre) center/cover no-repeat;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--clay);display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;position:relative;cursor:pointer;overflow:hidden}
 .avatar.lg{width:96px;height:96px;font-size:34px}
 .avatar .cam{position:absolute;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:700;text-align:center;padding:2px 0}
 .bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
-.bub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:118px;padding:16px;border-radius:22px;background:#191714;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
+.bub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:118px;padding:16px;border-radius:24px;background:var(--card);border:0;box-shadow:0 1px 2px rgba(46,39,38,.06);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
 .bub:active{transform:scale(.98)}
-.bub .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#2a231b;font-size:21px}
+.bub .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:21px}
 .bub small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:3px}
-.bub.main{grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;background:var(--acc);color:#1a130b;border-color:var(--acc)}
-.bub.main .ic{background:rgba(0,0,0,.12)}.bub.main small{color:#3b2a14}
+.bub.main{grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;background:var(--clay);color:#fff}
+.bub.main .ic{background:rgba(255,255,255,.18)}.bub.main small{color:#F6E9E5}
 .bub .badge{top:12px;right:12px}
-.alert{background:#3a2c1c;border:1px solid var(--acc);border-radius:16px;padding:14px;margin-bottom:14px}
+.hero{margin:6px 0 16px}
+.hero .brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hero .brand b{font-size:22px;letter-spacing:.06em;font-weight:800}
+.pill2{font-size:12px;font-weight:700;letter-spacing:.12em;background:#E2D6D1;border-radius:999px;padding:5px 12px}
+.hero h1{font-size:38px;line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin:0 0 8px}
+.hero p{margin:0;color:var(--mute)}
+.focus{display:block;background:var(--clay);color:#fff;border-radius:26px;padding:20px 20px 18px;text-decoration:none;margin:0 0 12px}
+.focus small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.focus b{display:block;font-size:30px;line-height:1.05;text-transform:uppercase;margin:8px 0 6px}
+.focus span{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{background:#fff;border-radius:22px;padding:16px 18px}
+.stat b{display:block;font-size:32px;font-weight:800;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.signature{margin:18px 0 6px;background:#2E2726;color:#fff;border-radius:18px;text-align:center;padding:14px;font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.alert{background:#F6E9E5;border:1px solid var(--acc);border-radius:16px;padding:14px;margin-bottom:14px}
 .reply{background:var(--card2);border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:8px}
-.prog{height:12px;border-radius:999px;background:#2b2b2b;overflow:hidden;margin:10px 0 6px}
+.prog{height:12px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 6px}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px}
 .chart{width:100%;height:auto;display:block}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -252,23 +267,34 @@ async function uploadAvatar(file){
 
 /* ---------- Accueil (bulles) ---------- */
 async function accueilView(){
- const [{ data: solde }, { data: bw }] = await Promise.all([
+ const [{ data: solde }, { data: bw }, { data: seances }, { data: der }] = await Promise.all([
   sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
-  sb.from('bilans').select('id').eq('user_id', user.id).eq('semaine', monday()).maybeSingle()]);
+  sb.from('bilans').select('id').eq('user_id', user.id).eq('semaine', monday()).maybeSingle(),
+  sb.from('seances').select('debut').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(1),
+  sb.from('pesees').select('poids').eq('user_id', user.id).order('le', { ascending: false }).limit(1)]);
  const reste = solde?.seances_restantes ?? 0;
  const jour = new Date().getDay(), bilanDu = !bw && (jour === 0 || jour === 1 || jour >= 5);
- const B = (href, ic, t, sub, cls = '', extra = '') => `<a class="bub ${cls}" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
- app.innerHTML = `<div class="hello"><label class="avatar" id="av" for="avf" title="Changer ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden>
-  <div><h1 style="margin:0">Bonjour ${esc(profil.prenom || '')}</h1><p class="sub" style="margin:2px 0 0">${solde?.abonnee ? 'Abonnement illimité' : `${reste} ${reste > 1 ? 'séances restantes' : 'séance restante'}`}</p></div></div>
+ const dep = num(profil.poids_depart), cib = num(profil.poids_cible), act = num(der?.[0]?.poids);
+ const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
+ const proch = seances?.[0]?.debut;
+ const B = (href, ic, t, sub, extra = '') => `<a class="bub" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
+ app.innerHTML = `<section class="hero">
+  <div class="brand"><b>ELITE</b><label class="avatar" id="av" for="avf" style="width:52px;height:52px;font-size:20px" title="Ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden></div>
+  <h1>Move with purpose.</h1>
+  <p>Bonjour ${esc(profil.prenom || '')} · Entraîne-toi. Sens-toi forte. Reste régulière.</p></section>
  ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#evolution">Faire mon bilan</a></div>` : ''}
+ <a class="focus" href="../#seances"><small>${proch ? 'Ta prochaine séance' : 'Ta prochaine séance'}</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
+ <div class="stats"><div class="stat"><b>${solde?.abonnee ? '∞' : String(reste).padStart(2, '0')}</b><span>${solde?.abonnee ? 'Illimité' : 'Séances restantes'}</span></div>
+  <div class="stat"><b>${prog != null ? prog + '%' : '–'}</b><span>Progression</span></div></div>
  <nav class="bubbles" aria-label="Mon espace">
-  ${B('../', '📅', 'Réserver une séance', 'Choisis ton créneau', 'main')}
-  ${B('#reservations', '🗓️', 'Mes réservations', 'Séances restantes, à venir, liste d\'attente')}
+  ${B('#reservations', '🗓️', 'Mes réservations', 'À venir, liste d\'attente')}
   ${B('#evolution', '📈', 'Mon suivi', 'Poids, bilan, photos, diète')}
-  ${B('#messages', '💬', 'Messages', 'Écrire à Marjorie', '', '<span class="badge hidden" id="unread2"></span>')}
+  ${B('#messages', '💬', 'Messages', 'Écrire à Marjorie', '<span class="badge hidden" id="unread2"></span>')}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
-  ${B('#profil', '👤', 'Mon profil', 'Objectifs, photo, mot de passe', '', '')}
- </nav>`;
+  ${B('../#seances', '📅', 'Réserver', 'Une nouvelle séance')}
+  ${B('#profil', '👤', 'Mon profil', 'Objectifs, photo, mot de passe')}
+ </nav>
+ <div class="signature">ELITE STUDIO · NICE</div>`;
  showAvatar($('#av'));
  $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
  majBadge();
@@ -324,12 +350,12 @@ function chart(points, cible){
  const d = points.map((p, i) => (i ? 'L' : 'M') + X(p.le).toFixed(1) + ' ' + Y(p.poids).toFixed(1)).join(' ');
  const last = points.at(-1);
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de poids : de ${points[0].poids} kg à ${last.poids} kg">
-  ${cible ? `<line x1="${P}" x2="${W-P}" y1="${Y(cible)}" y2="${Y(cible)}" stroke="#7fc59a" stroke-dasharray="6 6" stroke-width="2"/><text x="${W-P}" y="${Y(cible)-8}" fill="#7fc59a" font-size="15" text-anchor="end">objectif ${cible} kg</text>` : ''}
-  <path d="${d}" fill="none" stroke="#f0c590" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-  ${points.map(p => `<circle cx="${X(p.le)}" cy="${Y(p.poids)}" r="5" fill="#141414" stroke="#f0c590" stroke-width="3"/>`).join('')}
-  <text x="${P}" y="${H-8}" fill="#a9a39b" font-size="14">${esc(fDate(points[0].le))}</text>
-  <text x="${W-P}" y="${H-8}" fill="#a9a39b" font-size="14" text-anchor="end">${esc(fDate(last.le))}</text>
-  <text x="${X(last.le)}" y="${Y(last.poids)-14}" fill="#f5f2ee" font-size="17" font-weight="700" text-anchor="end">${last.poids} kg</text>
+  ${cible ? `<line x1="${P}" x2="${W-P}" y1="${Y(cible)}" y2="${Y(cible)}" stroke="#4F8A63" stroke-dasharray="6 6" stroke-width="2"/><text x="${W-P}" y="${Y(cible)-8}" fill="#4F8A63" font-size="15" text-anchor="end">objectif ${cible} kg</text>` : ''}
+  <path d="${d}" fill="none" stroke="#AA7B6B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  ${points.map(p => `<circle cx="${X(p.le)}" cy="${Y(p.poids)}" r="5" fill="#fff" stroke="#AA7B6B" stroke-width="3"/>`).join('')}
+  <text x="${P}" y="${H-8}" fill="#76696A" font-size="14">${esc(fDate(points[0].le))}</text>
+  <text x="${W-P}" y="${H-8}" fill="#76696A" font-size="14" text-anchor="end">${esc(fDate(last.le))}</text>
+  <text x="${X(last.le)}" y="${Y(last.poids)-14}" fill="#2E2726" font-size="17" font-weight="700" text-anchor="end">${last.poids} kg</text>
  </svg>`;
 }
 const SC = [['energie','Énergie'],['sommeil','Sommeil'],['moral','Moral'],['faim','Faim / envies']];
