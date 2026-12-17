@@ -85,7 +85,7 @@ const HAB = [['eau','Eau'],['pas','Pas'],['sommeil','Sommeil'],['alimentation','
 const ini = p => ((p.prenom || p.email || '?')[0] + ((p.nom || '')[0] || '')).toUpperCase();
 const nom = p => [p.prenom, p.nom].filter(Boolean).join(' ') || p.email;
 
-const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (n, t, fn) => await fn() } });
 let user = null, P = [];
 
 function loginView(email = '', sent = false){

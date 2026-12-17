@@ -143,7 +143,7 @@ if (!CFG.url || !CFG.key) {
  app.innerHTML = `<h1>Bientôt disponible</h1><p class="sub">Ton espace personnel ouvre très bientôt. En attendant, tu peux réserver tes séances.</p><a class="btn" href="../">Réserver une séance</a>`;
  throw new Error('config manquante');
 }
-const sb = createClient(CFG.url, CFG.key, {auth:{persistSession:true, detectSessionInUrl:true, flowType:'pkce'}});
+const sb = createClient(CFG.url, CFG.key, {auth:{persistSession:true, detectSessionInUrl:true, flowType:'pkce', lock: async (n, t, fn) => await fn()}});
 let user = null, profil = null;
 
 /* ---------- Connexion ---------- */
