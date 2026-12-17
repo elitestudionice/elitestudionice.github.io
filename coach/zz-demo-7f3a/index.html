@@ -983,7 +983,7 @@ render();
    if(eventType==='DELETE'){if(o?.id)items.delete(o.id)}else if(n?.id)items.set(n.id,{...n.data,id:n.id});
    clearTimeout(t);t=setTimeout(repaint,150)}).subscribe();
   sb.channel('msgs-g').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},({new:m})=>{if(m.de==='cliente')toast('💬 Nouveau message d’une cliente · Suivi en ligne')}).subscribe();
-  if('serviceWorker' in navigator)Promise.reject(,{scope:'./'}).catch(()=>{});
+  
  };
  sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>{if(s?.user)start();else{started=false;showLogin()}},0)});
  const to=setTimeout(()=>{if(!started&&L.hidden)showLogin()},6000);
