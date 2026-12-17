@@ -173,6 +173,11 @@ async function ficheView(id){
  <div class="card"><h2>Photos</h2><div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted">Aucune photo.</p>'}</div></div>
  <form class="card" id="fDi"><h2>Diète</h2><textarea id="dt" placeholder="Petit-déjeuner, déjeuner, collation, dîner…">${esc(diete?.texte)}</textarea><button class="btn small" type="submit" style="margin-top:8px">Enregistrer la diète</button>${diete ? `<p class="note">Dernière mise à jour le ${esc(fDate(diete.le))}</p>` : ''}</form>
  <form class="card" id="fPr"><h2>Exercices à la maison</h2><textarea id="pt" placeholder="Ex. : 3 tours — 15 squats, 10 pompes genoux, 30 s gainage. Tu peux coller des liens de vidéos.">${esc(prog?.texte)}</textarea><button class="btn small" type="submit" style="margin-top:8px">Enregistrer le programme</button></form>
+ <form class="card" id="fPdf"><h2>Programme PDF</h2><p class="note">Elle le retrouve dans « Mon suivi » et reçoit un message.</p>
+  <div class="f"><label for="pdfT">Titre</label><input id="pdfT" placeholder="Ex. : Programme janvier – semaines 1 à 4" required></div>
+  <div class="f"><label for="pdfF">Fichier PDF</label><input id="pdfF" type="file" accept="application/pdf" required></div>
+  <button class="btn small" type="submit">Envoyer le PDF</button>
+  <div id="pdfL">${(co || []).filter(x => x.type === 'pdf').map(d => `<div class="kv"><span>📄 <a href="#" data-open="${esc(d.chemin)}">${esc(d.texte)}</a><br><span class="note">${esc(fDate(d.le))}</span></span><button class="btn ghost small" type="button" data-delpdf="${d.id}" data-path="${esc(d.chemin)}">Retirer</button></div>`).join('')}</div></form>
  <form class="card" id="fNo"><h2>Ajouter une note pour elle</h2><textarea id="nt" style="min-height:70px"></textarea><button class="btn small" type="submit" style="margin-top:8px">Envoyer la note</button>
   ${(co || []).filter(x => x.type === 'note').map(n => `<div class="kv"><span class="msg">${linkify(n.texte)}</span><span class="note">${esc(fDate(n.le))}</span></div>`).join('')}</form>
  <div class="card"><h2>Messages</h2><div id="fil">${(msg || []).map(m => `<div class="bubble-msg ${m.de === 'coach' ? 'me' : 'co'}">${linkify(m.texte)}<small>${esc(fDT(m.cree_le))}</small></div>`).join('') || '<p class="muted">Aucun message.</p>'}</div>
@@ -191,6 +196,18 @@ async function ficheView(id){
   toast(r.error ? 'Erreur' : 'Enregistré'); again(); };
  $('#fDi').onsubmit = e => { e.preventDefault(); saveCo('diete', $('#dt').value.trim(), true); };
  $('#fPr').onsubmit = e => { e.preventDefault(); saveCo('programme', $('#pt').value.trim(), true); };
+ $('#fPdf').onsubmit = async e => { e.preventDefault();
+  const f = $('#pdfF').files[0], t = $('#pdfT').value.trim(); if (!f || !t) return;
+  if (f.size > 20 * 1024 * 1024) return toast('PDF trop lourd (20 Mo maximum).');
+  const b = e.submitter; b.disabled = true; b.textContent = 'Envoi…';
+  const path = `${id}/${Date.now()}.pdf`;
+  const up = await sb.storage.from('documents').upload(path, f, { contentType: 'application/pdf' });
+  if (up.error) { b.disabled = false; b.textContent = 'Envoyer le PDF'; return toast("Le PDF n'a pas pu être envoyé."); }
+  await sb.from('suivi_coach').insert({ user_id: id, type: 'pdf', texte: t, chemin: path, le: today() });
+  await sb.from('messages').insert({ user_id: id, de: 'coach', texte: `📄 Nouveau programme : ${t}\nTu le retrouves dans « Mon suivi ».` });
+  toast('PDF envoyé'); again(); };
+ app.querySelectorAll('[data-open]').forEach(a => a.onclick = async e => { e.preventDefault(); const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(a.dataset.open, 600); if (data?.signedUrl) { if (w) w.location = data.signedUrl; else location.href = data.signedUrl; } });
+ app.querySelectorAll('[data-delpdf]').forEach(b => b.onclick = async () => { if (!confirm('Retirer ce PDF de son suivi ?')) return; await sb.storage.from('documents').remove([b.dataset.path]); await sb.from('suivi_coach').delete().eq('id', b.dataset.delpdf); toast('PDF retiré'); again(); });
  $('#fNo').onsubmit = e => { e.preventDefault(); saveCo('note', $('#nt').value.trim(), false); };
  $('#fMs').onsubmit = async e => { e.preventDefault(); const t = $('#mt').value.trim(); if (!t) return;
   const { error } = await sb.from('messages').insert({ user_id: id, de: 'coach', texte: t }); if (error) return toast("Message non envoyé"); again(); };

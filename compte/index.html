@@ -393,6 +393,7 @@ async function evolutionView(){
   <div id="habs">${HAB.map(([k, l]) => `<label class="habit"><input type="checkbox" data-h="${k}" ${hToday[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
  </section>
 
+ ${(co || []).some(x => x.type === 'pdf') ? `<section class="card" aria-labelledby="hPdf"><h2 id="hPdf">Mes programmes</h2>${co.filter(x => x.type === 'pdf').map(d => `<div class="kv"><span>📄 <b>${esc(d.texte)}</b><br><span class="note">Envoyé le ${esc(fDate(d.le))}</span></span><button class="btn small" type="button" data-pdf="${esc(d.chemin)}">Ouvrir</button></div>`).join('')}</section>` : ''}
  ${prog ? `<section class="card" aria-labelledby="hX"><h2 id="hX">Mes exercices à la maison</h2><p class="note">De Marjorie, le ${esc(fDate(prog.le))}</p><div class="msg">${linkify(prog.texte)}</div></section>` : ''}
 
  <section class="card" aria-labelledby="hW"><h2 id="hW">Mon poids</h2>${chart(P, cible)}
@@ -456,6 +457,7 @@ async function evolutionView(){
   ['taille','hanches','poitrine','cuisse','bras'].forEach(k => row[k] = num($('#m_' + k).value));
   const { error } = await sb.from('mensurations').insert(row); if (error) return toast("L'enregistrement n'a pas marché."); toast('Mensurations ajoutées'); evolutionView(); };
  $('#pf').onchange = e => uploadPhoto(e.target.files[0]);
+ app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(b.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; });
 }
 
 async function uploadPhoto(file){
