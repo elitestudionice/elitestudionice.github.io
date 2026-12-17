@@ -123,7 +123,7 @@ P.forEach(o=>{ if(!DEC&&/offertes en décembre/.test(o.tag||'')) delete o.tag; }
 if(JAN){const o=P[1];Object.assign(o,{old:'450 €',p:'400 €',d:'10 séances d\'1 h. Soit 40 € la séance.',tag:'Offre de lancement · janvier',u:'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04'});}
 document.getElementById('packs-list').innerHTML=P.map(card).join('');
 /* Séance d'essai : une seule fois par adresse e-mail */
-const ESSAI='https://cal.com/elitestudionice/seance-d-essai';
+const ESSAI='https://cal.com/elitestudionice/essai-es7k2m';
 const oE=document.getElementById('o-essai'), bE=oE.querySelector('a.btn');
 bE.addEventListener('click',e=>{e.preventDefault();
  if(oE.querySelector('form'))return;

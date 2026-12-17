@@ -351,7 +351,7 @@ async function reserverView(){
  const be = app.querySelector('a[href="#essai"]');
  if (be) be.onclick = async e => { e.preventDefault(); be.textContent = 'Un instant…';
   const { data: ok } = await sb.rpc('prendre_essai', { e: user.email });
-  if (ok === true) location.href = avecMoi('https://cal.com/elitestudionice/seance-d-essai');
+  if (ok === true) location.href = avecMoi('https://cal.com/elitestudionice/essai-es7k2m');
   else { toast("Ta séance d'essai a déjà été utilisée."); reserverView(); } };
 }
 function packsView(){
