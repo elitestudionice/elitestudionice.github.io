@@ -1154,6 +1154,7 @@ async function journalView(jour){
  <section class="card"><h2 style="text-align:center;letter-spacing:.12em;font-size:14px;color:var(--acc);text-transform:uppercase">Mes macros</h2>
   ${cache ? '' : `<div class="kv" style="border:0;padding:0"><span>Calories</span><b>${kcal}${okcal ? ' / ' + okcal : ''} kcal</b></div>
   <div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
+  ${J.kcal_actives ? `<p class="note" style="margin:0 0 6px">🔥 Tu as brûlé <b>${J.kcal_actives} kcal</b> en bougeant aujourd'hui.</p>` : ''}
   ${okcal ? `<p class="note" style="margin:0 0 12px">${kcal <= okcal ? `Il te reste <b>${okcal - kcal} kcal</b> aujourd'hui.` : `Tu as dépassé de ${kcal - okcal} kcal.`}</p>` : ''}`}
   <div class="rings">${MAC.map(([k, l, o, ic]) => `<div>${anneau(tot(k), +profil[o] || 0, ic)}<b>${l}</b><small>${tot(k)}${profil[o] ? ' / ' + profil[o] : ''} g</small></div>`).join('')}</div>
   ${okcal || profil.obj_proteines ? '' : '<p class="note" style="margin:10px 0 0;text-align:center"><a href="#edition">Complète ton profil</a> (date de naissance, activité) pour calculer tes objectifs du jour.</p>'}
@@ -1176,8 +1177,10 @@ async function journalView(jour){
 
  <section class="card"><h2>Mes stats</h2>
   <div class="jrow"><span class="ic" aria-hidden="true">👟</span><label class="lab" for="jPas">Pas<small>Ton nombre de pas</small></label><input id="jPas" inputmode="numeric" value="${J.pas ?? ''}" placeholder="0"></div>
+  <div class="jrow"><span class="ic" aria-hidden="true">🔥</span><label class="lab" for="jKb">Calories brûlées<small>En bougeant (calories actives)</small></label><input id="jKb" inputmode="numeric" value="${J.kcal_actives ?? ''}" placeholder="0"></div>
   <div class="jrow"><span class="ic" aria-hidden="true">💧</span><span class="lab">Eau<small>Objectif : 1,5 L</small></span><div class="eau"><button type="button" data-eau="-250" aria-label="Retirer 250 ml">−</button><b id="eauV" style="min-width:66px;text-align:center" aria-live="polite">${J.eau_ml || 0} ml</b><button type="button" data-eau="250" aria-label="Ajouter 250 ml">+</button></div></div>
   <div class="jrow"><span class="ic" aria-hidden="true">🌙</span><label class="lab" for="jSom">Sommeil<small>En heures</small></label><input id="jSom" inputmode="decimal" value="${J.sommeil_h != null ? String(J.sommeil_h).replace('.', ',') : ''}" placeholder="ex. 7,5"></div>
+  <a class="btn ghost small" href="#sante" style="margin-top:10px">📲 Remplir mes pas et calories automatiquement</a>
  </section>
 
  <section class="card"><h2>Ma to-do list</h2>
@@ -1189,6 +1192,7 @@ async function journalView(jour){
  let eau = J.eau_ml || 0;
  const save = async patch => { const { error } = await sb.from('journal').upsert({ user_id: user.id, le: jour, ...patch, maj: new Date().toISOString() }, { onConflict: 'user_id,le' }); if (error) toast('Pas enregistré, réessaie.'); else { toast('Enregistré ✓'); loadSerie(); } };
  $('#jPas').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ pas: v != null ? Math.round(v) : null }); };
+ $('#jKb').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ kcal_actives: v != null ? Math.round(v) : null }); };
  $('#jSom').onchange = e => save({ sommeil_h: num(e.target.value) });
  $('#jGra').onchange = e => save({ gratitude: e.target.value.trim() || null });
  app.querySelectorAll('[data-hum]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-hum]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ humeur: +b.dataset.hum }); });
@@ -1342,6 +1346,24 @@ async function defiView(id){
  const v = $('#dVis'); if (v) v.onchange = async () => { await sb.from('defi_participants').update({ visible: v.checked }).eq('defi_id', id).eq('user_id', user.id); toast('Enregistré ✓'); };
 }
 
+/* ---------- Relier le téléphone (pas et calories) ---------- */
+const RACCOURCI = ''; // lien iCloud du raccourci « Elite Studio · Santé », à coller quand Marjorie l'a créé
+async function santeView(){
+ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+ const { data: p } = await sb.from('profils').select('pas_token').eq('id', user.id).maybeSingle();
+ const code = p?.pas_token || '';
+ app.innerHTML = `<a class="back" href="#journal">‹ Mon journal</a><div class="ptitle"><h1>Pas & calories automatiques</h1></div>
+ <section class="card"><p style="margin:0">Chaque soir, ton iPhone envoie tout seul tes <b>pas</b> et tes <b>calories brûlées</b> (celles de l'app Santé ou de ta montre) dans ton journal. Tu n'as plus rien à noter.</p></section>
+ ${ios || !/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur iPhone, en 3 étapes</h2>
+  <ol class="msg" style="padding-left:20px;margin:0">
+   <li><b>Copie ton code personnel :</b><div style="display:flex;gap:8px;margin:8px 0 12px"><input id="sCode" readonly value="${esc(code)}" aria-label="Mon code personnel" style="font-size:12px"><button class="btn small" type="button" id="sCopy">Copier</button></div></li>
+   <li><b>Installe le raccourci Elite Studio</b> et colle ton code quand il te le demande.<br>${RACCOURCI ? `<a class="btn" href="${RACCOURCI}" style="margin:8px 0 12px">Installer le raccourci</a>` : '<span class="note">Le raccourci arrive très bientôt ✨</span>'}</li>
+   <li><b>Programme-le chaque soir :</b> app Raccourcis → Automatisation → + → Heure de la journée → 21 h 30, tous les jours → « Exécuter immédiatement » → choisis « Elite Studio · Santé ».</li>
+  </ol><p class="note" style="margin:10px 0 0">La première fois, ton iPhone te demande d'autoriser l'accès aux pas et à l'énergie active : réponds « Autoriser ». Ton code est personnel, ne le partage pas.</p></section>` : ''}
+ ${/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur Android</h2><p style="margin:0">Le remplissage automatique n'est pas encore possible sur Android. Regarde tes pas et tes calories dans ton appli santé (Google Fit, Samsung Health…) et note-les dans ton journal, ça prend 10 secondes 😉</p></section>` : ''}`;
+ const b = $('#sCopy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Code copié ✓'); } catch (e) { $('#sCode').select(); toast('Sélectionne et copie le code'); } };
+}
+
 /* ---------- Parrainage ---------- */
 function parrainView(){
  const code = profil.code_parrain || '', lien = `https://elitestudionice.fr/?parrain=${code}`;
@@ -1484,7 +1506,7 @@ const SKEL = '<div class="skel" aria-hidden="true"><i style="height:64px;width:5
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', parrain: 'accueil', defi: 'accueil', programme: 'entrainement' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1495,7 +1517,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL ? 3600 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a) };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a) };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
