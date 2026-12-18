@@ -167,7 +167,7 @@ ol.steps,ul.ing{padding-left:20px;margin:0}ol.steps li,ul.ing li{margin-bottom:8
 button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .cats{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px;padding:0 18px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none}
 .alim{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;color:inherit}.alim span{flex:1}.alim b{display:block;font-size:15.5px}.alim small{color:var(--mute);font-size:12.5px}.alim i{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px;flex:none}
-.profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:14px 0;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
+.profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -771,7 +771,7 @@ async function accueilView(){
  const st = (ic, l, v) => `<div class="st"><span class="ic" aria-hidden="true">${ic}</span><span><small>${l}</small><b>${v}</b></span></div>`;
  const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
  const B = (href, ic, t, sub, extra = '') => `<a class="bub" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
- app.innerHTML = `<div class="hello"><label class="avatar" id="av" for="avf" style="width:58px;height:58px;font-size:22px" title="Ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b></div></div>
+ app.innerHTML = `<a class="profil-big" href="#edition"><span class="avatar" id="av2" style="width:64px;height:64px;font-size:24px;cursor:inherit">${initiale()}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Mes infos, objectifs, photos et mensurations</span></span><i aria-hidden="true">›</i></a>
  <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h}"><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
  <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
  ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#journal">Faire mon bilan</a></div>` : ''}
@@ -791,7 +791,6 @@ async function accueilView(){
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
   ${B('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
  </nav>
- <a class="profil-big" href="#edition"><span class="avatar" id="av2" style="width:64px;height:64px;font-size:24px;cursor:inherit">${initiale()}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Mes infos, objectifs, photos et mensurations</span></span><i aria-hidden="true">›</i></a>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
   ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
   ${M('#motdepasse', '🔑', 'Mot de passe', 'Me connecter sans code')}
@@ -799,8 +798,7 @@ async function accueilView(){
  </nav>
  <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
  <div class="signature">ELITE STUDIO · NICE</div>`;
- showAvatar($('#av')); showAvatar($('#av2'));
- $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
+ showAvatar($('#av2'));
  $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
  majBadge();
  const ban = $('#ban'), dots = [...$('#dots').children];
