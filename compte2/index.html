@@ -736,10 +736,9 @@ async function accueilView(){
  <nav class="bubbles" aria-label="Mon espace">
   ${B('#reservations', '🗓️', 'Mes réservations', "À venir, liste d'attente")}
   ${B('#journal', '📈', 'Mon suivi', 'Poids, bilan, photos')}
-  ${B('#messages', '💬', 'Messages', 'Écrire à Marjorie', '<span class="badge hidden" id="unread2"></span>')}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
   ${B('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
-  ${B('#edition', '👤', 'Mon profil', 'Objectifs, photo, mot de passe')}
+  ${B('#edition', '👤', 'Mon profil', 'Objectifs, photo, mot de passe').replace('class="bub"', 'class="bub" style="grid-column:1/-1"')}
  </nav>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
   ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
