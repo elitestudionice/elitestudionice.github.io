@@ -173,6 +173,7 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.minis button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;color:var(--ink)}.minis span{font-size:22px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
+.scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}.scanbox video{display:block;width:100%;max-height:52vh;object-fit:cover}.scanbox i{position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox .btn{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:auto;background:#fff}
 .offre.par{background:#fff;color:var(--ink);border:1px solid rgba(147,102,95,.25);margin-top:-6px}.offre.par b{color:var(--acc)}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
 .logo-btn{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.logo-btn small{display:block;color:var(--mute)}
@@ -242,7 +243,7 @@ nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../compte/config.js"></script>
-<script src="aliments.js"></script>
+<script src="aliments.js?v=2"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -1050,7 +1051,8 @@ function alimPicker(jour, mode){
  document.addEventListener('keydown', k);
  const A = window.ALIMENTS || [], C = window.ALIM_CATS || [];
  const liste = () => {
-  const L = A.map((a, i) => [a, i]).filter(([a]) => (!cat || a[1] === cat) && (!q || normTxt(a[0]).includes(normTxt(q)))).slice(0, 80);
+  const T = normTxt(q).split(/\s+/).filter(Boolean).map(t => t.replace(/s$/, ''));
+  const L = A.map((a, i) => [a, i]).filter(([a]) => (!cat || a[1] === cat) && T.every(t => normTxt(a[0]).includes(t))).slice(0, 120);
   return L.length ? L.map(([a, i]) => `<button type="button" class="alim" data-i="${i}"><span><b>${esc(a[0])}</b><small>${profil.masquer_kcal ? '' : a[2] + ' kcal · '}P ${fmt(a[3])} · G ${fmt(a[4])} · L ${fmt(a[5])} · pour 100 g</small></span><i aria-hidden="true">+</i></button>`).join('')
    : '<p class="note">Aucun aliment trouvé. Essaie un autre mot, scanne le code-barres ou note-le à la main.</p>';
  };
@@ -1096,19 +1098,28 @@ function alimPicker(jour, mode){
  const vueCode = () => {
   el.innerHTML = `<div class="sheet-h"><button class="back" type="button" id="aBack">‹ Liste</button><button class="x" type="button" aria-label="Fermer">×</button></div>
   <div class="sheet-b"><h2 style="margin:4px 0 6px">Code-barres</h2><p class="note">Prends en photo le code-barres du produit, bien net et de près.</p>
-  <label class="btn" style="margin-bottom:12px">📷 Photographier le code-barres<input type="file" id="cF" accept="image/*" capture="environment" hidden></label>
+  <button class="btn" type="button" id="cCam" style="margin-bottom:10px">📷 Scanner avec la caméra</button>
+  <div id="cVid" class="scanbox" hidden><video id="cV" playsinline muted autoplay></video><i aria-hidden="true"></i><button type="button" class="btn ghost small" id="cStop">Arrêter</button></div>
+  <label class="btn ghost small" style="margin-bottom:12px">🖼️ Ou choisir une photo du code-barres<input type="file" id="cF" accept="image/*" hidden></label>
   <form id="cForm" class="row2" style="grid-template-columns:minmax(0,1fr) auto"><input id="cN" inputmode="numeric" placeholder="Ou tape les chiffres" aria-label="Numéro du code-barres"><button class="btn small" type="submit">Chercher</button></form>
   <p class="note" id="cEtat" aria-live="polite"></p>
   <p class="note" style="margin-top:18px">Données produits : Open Food Facts, base libre et gratuite.</p></div>`;
-  el.querySelector('.x').onclick = fermer; el.querySelector('#aBack').onclick = vueListe;
+  let ctl = null; const stop = () => { try { ctl?.stop(); } catch (e) {} ctl = null; const v = el.querySelector('#cV'); v?.srcObject?.getTracks().forEach(t => t.stop()); if (v) v.srcObject = null; el.querySelector('#cVid')?.setAttribute('hidden', ''); };
+  const fermer0 = fermer; el.querySelector('.x').onclick = () => { stop(); fermer0(); }; el.querySelector('#aBack').onclick = () => { stop(); vueListe(); };
+  el.querySelector('#cStop').onclick = stop;
+  el.querySelector('#cCam').onclick = async () => { etat('Ouverture de la caméra…');
+   try { ctl = await scannerCamera(el.querySelector('#cV'), code => { stop(); if (navigator.vibrate) navigator.vibrate(60); el.querySelector('#cN').value = code; chercher(code); });
+    el.querySelector('#cVid').removeAttribute('hidden'); etat('Place le code-barres dans le cadre, bien à plat.'); }
+   catch (e) { stop(); etat(e?.name === 'NotAllowedError' ? "La caméra est bloquée. Autorise-la dans les réglages du téléphone, ou tape les chiffres." : "Impossible d'ouvrir la caméra. Choisis une photo ou tape les chiffres."); } };
   const etat = t => { el.querySelector('#cEtat').textContent = t; };
   const chercher = async code => { code = String(code || '').replace(/\D/g, ''); if (code.length < 8) return etat('Code-barres non reconnu. Réessaie ou tape les chiffres.');
    etat('Recherche du produit…');
-   try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_fr,brands,nutriments,serving_quantity`); const j = await r.json();
-    const p = j.product, n = p?.nutriments;
-    if (!p || !n || n['energy-kcal_100g'] == null) return etat('Produit introuvable ou sans valeurs nutritionnelles. Note-le à la main.');
+   try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_fr,generic_name_fr,brands,nutriments,serving_quantity`); const j = await r.json();
+    const p = j.product, n = p?.nutriments || {};
+    if (n['energy-kcal_100g'] == null && n['energy_100g'] != null) n['energy-kcal_100g'] = n['energy_100g'] / 4.184;
+    if (!p || n['energy-kcal_100g'] == null) return etat('Produit introuvable ou sans valeurs nutritionnelles. Note-le à la main.');
     const sq = Math.round(+p.serving_quantity || 0);
-    vueDetail({ nom: p.product_name_fr || p.product_name || 'Produit', marque: String(p.brands || '').split(',')[0].trim(), kcal: Math.round(n['energy-kcal_100g']), p: n.proteins_100g ?? 0, g: n.carbohydrates_100g ?? 0, l: n.fat_100g ?? 0, f: n.fiber_100g ?? null, unite: sq ? 'portion' : null, gu: sq || null });
+    vueDetail({ nom: p.product_name_fr || p.product_name || p.generic_name_fr || 'Produit', marque: String(p.brands || '').split(',')[0].trim(), kcal: Math.round(n['energy-kcal_100g']), p: n.proteins_100g ?? 0, g: n.carbohydrates_100g ?? 0, l: n.fat_100g ?? 0, f: n.fiber_100g ?? null, unite: sq ? 'portion' : null, gu: sq || null });
    } catch (e) { etat("La recherche n'a pas marché, vérifie ta connexion."); } };
   el.querySelector('#cForm').onsubmit = e => { e.preventDefault(); chercher(el.querySelector('#cN').value); };
   el.querySelector('#cF').onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; etat('Lecture du code-barres…');
@@ -1118,11 +1129,34 @@ function alimPicker(jour, mode){
  document.body.appendChild(el); document.body.style.overflow = 'hidden';
  mode === 'code' ? vueCode() : vueListe();
 }
+const ZX = () => import('https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm');
+const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'];
+async function detecteurNatif(){ try { if (!('BarcodeDetector' in window)) return null; const ok = await BarcodeDetector.getSupportedFormats(); return ok.includes('ean_13') ? new BarcodeDetector({ formats: FORMATS.filter(f => ok.includes(f)) }) : null; } catch (e) { return null; } }
+// Caméra en direct : lecteur du téléphone s'il existe, sinon lecteur ZXing
+async function scannerCamera(video, trouve){
+ const nat = await detecteurNatif();
+ if (nat) {
+  const flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  video.srcObject = flux; await video.play().catch(() => {});
+  let fini = false; const tour = async () => { if (fini) return; try { if (video.readyState >= 2) { const r = await nat.detect(video); if (r[0]?.rawValue) { fini = true; return trouve(r[0].rawValue); } } } catch (e) {} setTimeout(tour, 200); };
+  tour(); return { stop: () => { fini = true; } };
+ }
+ const { BrowserMultiFormatOneDReader } = await ZX();
+ let fini = false;
+ return await new BrowserMultiFormatOneDReader(undefined, { delayBetweenScanAttempts: 150 }).decodeFromConstraints({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }, video, res => { if (res && !fini) { fini = true; trouve(res.getText()); } });
+}
+// Photo : on réduit l'image (les photos de téléphone sont trop grandes) et on essaie aussi à 90°
 async function lireCode(file){
- if ('BarcodeDetector' in window) { try { const d = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); const r = await d.detect(await createImageBitmap(file)); if (r[0]) return r[0].rawValue; } catch (e) { /* on passe au lecteur intégré */ } }
- const { BrowserMultiFormatReader } = await import('https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm');
- const url = URL.createObjectURL(file);
- try { const res = await new BrowserMultiFormatReader().decodeFromImageUrl(url); return res?.getText(); } finally { URL.revokeObjectURL(url); }
+ const bmp = await createImageBitmap(file), nat = await detecteurNatif();
+ if (nat) { try { const r = await nat.detect(bmp); if (r[0]) return r[0].rawValue; } catch (e) {} }
+ const { BrowserMultiFormatOneDReader } = await ZX(); const lec = new BrowserMultiFormatOneDReader();
+ for (const [max, rot] of [[1200, 0], [1800, 0], [1200, 90], [800, 0]]) {
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const c = document.createElement('canvas'); c.width = rot ? h : w; c.height = rot ? w : h; const x = c.getContext('2d');
+  if (rot) { x.translate(h, 0); x.rotate(Math.PI / 2); } x.drawImage(bmp, 0, 0, w, h);
+  try { const r = lec.decodeFromCanvas(c); if (r) return r.getText(); } catch (e) { /* essai suivant */ }
+ }
+ return null;
 }
 
 /* ---------- Mon journal ---------- */
