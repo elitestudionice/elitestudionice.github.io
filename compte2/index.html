@@ -167,6 +167,7 @@ ol.steps,ul.ing{padding-left:20px;margin:0}ol.steps li,ul.ing li{margin-bottom:8
 button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .cats{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px;padding:0 18px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none}
 .alim{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;color:inherit}.alim span{flex:1}.alim b{display:block;font-size:15.5px}.alim small{color:var(--mute);font-size:12.5px}.alim i{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px;flex:none}
+.profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:14px 0;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -293,20 +294,18 @@ async function loadProfil(){
 function profilForm(first){
  const p = profil || {};
  const obj = p.objectif || '';
- app.innerHTML = `<h1>${first ? 'Bienvenue !' : 'Mon profil'}</h1><p class="sub">${first ? "Quelques infos pour que Marjorie suive ton évolution." : 'Tes informations et ton objectif.'}</p>
+ app.innerHTML = `<h1>${first ? 'Bienvenue !' : 'Mon profil'}</h1><p class="sub">${first ? "Quelques infos pour que Marjorie suive ton évolution." : 'Tes informations, tes objectifs, tes photos et tes mensurations.'}</p>
  <form id="fProf" class="card">
   <div class="hello"><label class="avatar lg" id="av" for="avf" title="Ma photo de profil">${initiale()}<span class="cam">📷 Photo</span></label><input type="file" id="avf" accept="image/*" hidden><span class="note">Ajoute ta photo de profil (facultatif) : touche le rond.</span></div>
   <div class="row2"><div class="f"><label for="pr">Prénom</label><input id="pr" required autocomplete="given-name" value="${esc(p.prenom)}"></div>
   <div class="f"><label for="no">Nom</label><input id="no" autocomplete="family-name" value="${esc(p.nom)}"></div></div>
   <div class="f"><label for="te">Téléphone</label><input id="te" type="tel" autocomplete="tel" value="${esc(p.telephone)}"></div>
   <div class="f"><label id="lobj">Tes objectifs <span class="note">(plusieurs choix possibles)</span></label><div class="chips" role="group" aria-labelledby="lobj">${Object.entries(OBJ).map(([k,l]) => `<button type="button" class="chip" data-obj="${k}" aria-pressed="${objList(obj).includes(k)}">${l}</button>`).join('')}</div></div>
-  <div class="f"><label for="od">Précise en quelques mots</label><input id="od" value="${esc(p.objectif_detail)}" placeholder="Ex. : perdre 6 kg avant l'été et me raffermir, semi-marathon en avril…"></div>
-  <div class="row2"><div class="f"><label for="pd">Poids actuel (kg)</label><input id="pd" inputmode="decimal" value="${esc(p.poids_depart)}"></div>
-  <div class="f"><label for="pc">Poids visé (kg)</label><input id="pc" inputmode="decimal" value="${esc(p.poids_cible)}" placeholder="facultatif"></div></div>
+  <div class="row2"><div class="f"><label for="pd">Poids de départ (kg)</label><input id="pd" inputmode="decimal" value="${esc(p.poids_depart)}"></div>
+  <div class="f"><label for="pc">Poids visé (kg)</label><input id="pc" inputmode="decimal" value="${esc(p.poids_cible)}" placeholder="si tu en as un"></div></div>
   <div class="row2"><div class="f"><label for="ta">Taille (cm)</label><input id="ta" inputmode="numeric" value="${esc(p.taille_cm)}"></div>
-  <div class="f"><label for="dob">Objectif pour le</label><input id="dob" type="date" value="${esc(p.date_objectif)}"></div></div>
-  <div class="row2"><div class="f"><label for="dn">Date de naissance</label><input id="dn" type="date" required value="${esc(p.date_naissance)}"></div>
-  <div class="f"><label id="lsx">Je suis</label><div class="chips" role="radiogroup" aria-labelledby="lsx">${[['femme', 'Une femme'], ['homme', 'Un homme']].map(([k, l]) => `<button type="button" class="chip" role="radio" data-sx="${k}" aria-pressed="${p.sexe === k}" aria-checked="${p.sexe === k}">${l}</button>`).join('')}</div></div></div>
+  <div class="f"><label for="dn">Date de naissance</label><input id="dn" type="date" required value="${esc(p.date_naissance)}"></div></div>
+  <div class="f"><label id="lsx">Je suis</label><div class="chips" role="radiogroup" aria-labelledby="lsx">${[['femme', 'Une femme'], ['homme', 'Un homme']].map(([k, l]) => `<button type="button" class="chip" role="radio" data-sx="${k}" aria-pressed="${p.sexe === k}" aria-checked="${p.sexe === k}">${l}</button>`).join('')}</div></div>
   <div class="f"><label for="act">Mon niveau d'activité</label><select id="act" required><option value="">Choisis…</option>${ACT.map(([k, l]) => `<option value="${k}" ${p.activite === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   <div id="besoins" aria-live="polite"></div>
   <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="cs" style="width:22px;min-height:22px;margin-top:2px" ${p.consentement_sante ? 'checked' : ''} required>
@@ -314,11 +313,7 @@ function profilForm(first){
   <button class="btn" type="submit">${first ? 'Commencer' : 'Enregistrer'}</button>
   ${first ? '' : '<button class="btn ghost" type="button" id="cancel" style="margin-top:10px">Annuler</button>'}
  </form>
- ${first ? '' : `<form id="fPw" class="card"><h2>Mon mot de passe</h2><p class="note">Pour te connecter sans attendre de code. 8 caractères minimum.</p>
-  <input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
-  <div class="f"><label for="np">Nouveau mot de passe</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
-  <button class="btn ghost" type="submit">Enregistrer mon mot de passe</button></form>
-  <button class="btn ghost" id="out2" type="button">Me déconnecter</button>`}`;
+ ${first ? '' : '<div id="photosMens"></div>'}`;
  const choix = new Set(objList(obj));
  showAvatar($('#av'));
  let avFile = null;
@@ -332,18 +327,14 @@ function profilForm(first){
    ${profil?.masquer_kcal ? '' : `<div class="kv"><span>Mon objectif calories</span><b>${o.obj_kcal} kcal</b></div>`}<div class="kv"><span>Protéines · Glucides · Lipides</span><b>${o.obj_proteines} · ${o.obj_glucides} · ${o.obj_lipides} g</b></div>
    <p class="note" style="margin:8px 0 0">Calcul indicatif, que Marjorie peut ajuster.</p></div>` : ''; };
  ['#ta', '#dn', '#act', '#pd'].forEach(x => $(x).addEventListener('input', besoins)); besoins();
- if (!first) { $('#cancel').onclick = () => go('accueil'); $('#out2').onclick = async () => { await sb.auth.signOut(); location.hash = ''; };
-  $('#fPw').onsubmit = async e => { e.preventDefault();
-   const { error } = await sb.auth.updateUser({ password: $('#np').value });
-   if (error) return toast(/weak|short|least/i.test(error.message) ? 'Mot de passe trop simple, choisis-en un plus long.' : "Le mot de passe n'a pas pu être enregistré.");
-   toast('Mot de passe enregistré'); e.target.reset(); }; }
+ if (!first) { $('#cancel').onclick = () => go('accueil'); photosMensView(); }
  $('#fProf').onsubmit = async e => {
   e.preventDefault();
   if (!choix.size) { toast('Choisis au moins un objectif.'); return; }
   if (!sexe) { toast('Indique si tu es une femme ou un homme.'); return; }
   const row = { id: user.id, email: user.email, prenom: $('#pr').value.trim(), nom: $('#no').value.trim(), telephone: $('#te').value.trim(),
-   objectif: [...choix].join(','), objectif_detail: $('#od').value.trim(), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
-   taille_cm: num($('#ta').value), date_objectif: $('#dob').value || null, consentement_sante: $('#cs').checked,
+   objectif: [...choix].join(','), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
+   taille_cm: num($('#ta').value), consentement_sante: $('#cs').checked,
    consentement_date: profil?.consentement_date || new Date().toISOString(),
    date_naissance: $('#dn').value || null, sexe, activite: $('#act').value || null };
   const { error } = await sb.from('profils').upsert(row);
@@ -516,28 +507,8 @@ async function evolutionView(){
   </form>
   ${bThis?.reponse ? `<div class="reply"><b>Réponse de Marjorie</b><div class="msg">${esc(bThis.reponse)}</div></div>` : ''}
   ${(bil || []).filter(b => b.semaine !== wk).length ? `<details style="margin-top:8px"><summary>Mes bilans précédents</summary>${bil.filter(b => b.semaine !== wk).map(b => `<div class="kv"><span><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k,l]) => b[k] ? l + ' ' + FACES[b[k]-1] : '').filter(Boolean).join(' · ')}</span>${b.ressenti ? `<br><span class="msg">${esc(b.ressenti)}</span>` : ''}${b.reponse ? `<div class="reply"><b>Marjorie :</b> <span class="msg">${esc(b.reponse)}</span></div>` : ''}</span></div>`).join('')}</details>` : ''}
- </section>
-
-
- <section class="card" aria-labelledby="hM"><h2 id="hM">Mes mensurations (cm)</h2>
-  ${men?.length ? `<div class="kv"><span class="note">Dernières le ${esc(fDate(men[0].le))}</span></div>${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="kv"><span>${k[0].toUpperCase() + k.slice(1)}</span><b>${men[0][k] ?? '–'}${men.length > 1 && men.at(-1)[k] && men[0][k] ? ` <span class="note">(${(men[0][k] - men.at(-1)[k] > 0 ? '+' : '') + (men[0][k] - men.at(-1)[k]).toFixed(1)})</span>` : ''}</b></div>`).join('')}` : '<p class="muted">Pas encore de mensurations.</p>'}
-  <details style="margin-top:8px"><summary>Ajouter mes mensurations</summary>
-   <form id="fM"><div class="row2">${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="f"><label for="m_${k}">${k[0].toUpperCase() + k.slice(1)}</label><input id="m_${k}" inputmode="decimal"></div>`).join('')}</div><button class="btn" type="submit">Enregistrer</button></form>
-  </details>
- </section>
-
- <section class="card" aria-labelledby="hF"><h2 id="hF">Mes photos</h2>
-  <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit.</p>
-  <div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted" style="grid-column:1/-1">Aucune photo pour le moment.</p>'}</div>
-  <label class="btn ghost" style="margin-top:12px;color:var(--ink)" for="pf">Ajouter une photo</label>
-  <input id="pf" type="file" accept="image/*" class="hidden">
  </section>`;
 
- // photos (liens privés temporaires)
- if (ph?.length) {
-  const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(p => p.chemin), 3600);
-  $('#gal').innerHTML = ph.map((p, i) => `<figure><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(p.le))}" loading="lazy"><figcaption>${esc(fDate(p.le))}</figcaption></figure>`).join('');
- }
  $('#fW').onsubmit = async e => { e.preventDefault(); const v = num($('#w').value); if (!v) return;
   const { error } = await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: v, source: 'manuel' }, { onConflict: 'user_id,le,source' });
   if (error) return toast("L'enregistrement n'a pas marché."); toast('Pesée ajoutée'); await majObjectifs(); evolutionView(); };
@@ -551,11 +522,46 @@ async function evolutionView(){
  $('#fB').onsubmit = async e => { e.preventDefault();
   const { error } = await sb.from('bilans').upsert({ user_id: user.id, semaine: wk, ...vals, entrainements: num($('#nb').value), ressenti: $('#rs').value.trim() }, { onConflict: 'user_id,semaine' });
   if (error) return toast("L'envoi n'a pas marché."); toast('Bilan envoyé à Marjorie'); evolutionView(); };
+ app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(b.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; });
+}
+
+async function photosMensView(){
+ const box = $('#photosMens'); if (!box) return;
+ const [{ data: men }, { data: ph }] = await Promise.all([
+  sb.from('mensurations').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(6),
+  sb.from('photos').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(24)]);
+ box.innerHTML = ` <section class="card" aria-labelledby="hF"><h2 id="hF">Mes photos</h2>
+  <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit.</p>
+  <div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted" style="grid-column:1/-1">Aucune photo pour le moment.</p>'}</div>
+  <label class="btn ghost" style="margin-top:12px;color:var(--ink)" for="pf">Ajouter une photo</label>
+  <input id="pf" type="file" accept="image/*" class="hidden">
+ </section>
+ <section class="card" aria-labelledby="hM"><h2 id="hM">Mes mensurations (cm)</h2>
+  ${men?.length ? `<div class="kv"><span class="note">Dernières le ${esc(fDate(men[0].le))}</span></div>${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="kv"><span>${k[0].toUpperCase() + k.slice(1)}</span><b>${men[0][k] ?? '–'}${men.length > 1 && men.at(-1)[k] && men[0][k] ? ` <span class="note">(${(men[0][k] - men.at(-1)[k] > 0 ? '+' : '') + (men[0][k] - men.at(-1)[k]).toFixed(1)})</span>` : ''}</b></div>`).join('')}` : '<p class="muted">Pas encore de mensurations.</p>'}
+  <details style="margin-top:8px"><summary>Ajouter mes mensurations</summary>
+   <form id="fM"><div class="row2">${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="f"><label for="m_${k}">${k[0].toUpperCase() + k.slice(1)}</label><input id="m_${k}" inputmode="decimal"></div>`).join('')}</div><button class="btn" type="submit">Enregistrer</button></form>
+  </details>
+ </section>`;
+ if (ph?.length) {
+  const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(p => p.chemin), 3600);
+  $('#gal').innerHTML = ph.map((p, i) => `<figure><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(p.le))}" loading="lazy"><figcaption>${esc(fDate(p.le))}</figcaption></figure>`).join('');
+ }
  $('#fM').onsubmit = async e => { e.preventDefault(); const row = { user_id: user.id, le: today() };
   ['taille','hanches','poitrine','cuisse','bras'].forEach(k => row[k] = num($('#m_' + k).value));
-  const { error } = await sb.from('mensurations').insert(row); if (error) return toast("L'enregistrement n'a pas marché."); toast('Mensurations ajoutées'); evolutionView(); };
+  const { error } = await sb.from('mensurations').insert(row); if (error) return toast("L'enregistrement n'a pas marché."); toast('Mensurations ajoutées'); photosMensView(); };
  $('#pf').onchange = e => uploadPhoto(e.target.files[0]);
- app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(b.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; });
+}
+function motdepasseView(){
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><h1 style="font-size:30px">Mot de passe</h1></div>
+ <form id="fPw" class="card"><p class="note" style="margin-top:0">Pour te connecter sans attendre de code. 8 caractères minimum.</p>
+  <input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
+  <div class="f"><label for="np">Nouveau mot de passe</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
+  <button class="btn" type="submit">Enregistrer mon mot de passe</button></form>
+ <a class="btn ghost" href="../confidentialite.html">Confidentialité : tes données et tes droits</a>`;
+ $('#fPw').onsubmit = async e => { e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $('#np').value });
+  if (error) return toast(/weak|short|least/i.test(error.message) ? 'Mot de passe trop simple, choisis-en un plus long.' : "Le mot de passe n'a pas pu être enregistré.");
+  toast('Mot de passe enregistré'); e.target.reset(); };
 }
 
 async function uploadPhoto(file){
@@ -571,7 +577,7 @@ async function uploadPhoto(file){
   if (up.error) throw up.error;
   const { error } = await sb.from('photos').insert({ user_id: user.id, le: today(), chemin: path });
   if (error) throw error;
-  toast('Photo ajoutée'); evolutionView();
+  toast('Photo ajoutée'); photosMensView();
  } catch (err) { toast("La photo n'a pas pu être envoyée."); }
 }
 
@@ -781,18 +787,19 @@ async function accueilView(){
  </div>
  <nav class="bubbles" aria-label="Mon espace">
   ${B('#reservations', '🗓️', 'Mes réservations', "À venir, liste d'attente")}
-  ${B('#journal', '📈', 'Mon suivi', 'Poids, bilan, photos')}
+  ${B('#journal', '📈', 'Mon suivi', 'Poids, bilan, journal')}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
   ${B('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
-  ${B('#edition', '👤', 'Mon profil', 'Objectifs, photo, mot de passe').replace('class="bub"', 'class="bub" style="grid-column:1/-1"')}
  </nav>
+ <a class="profil-big" href="#edition"><span class="avatar" id="av2" style="width:64px;height:64px;font-size:24px;cursor:inherit">${initiale()}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Mes infos, objectifs, photos et mensurations</span></span><i aria-hidden="true">›</i></a>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
   ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
+  ${M('#motdepasse', '🔑', 'Mot de passe', 'Me connecter sans code')}
   ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
  </nav>
  <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
  <div class="signature">ELITE STUDIO · NICE</div>`;
- showAvatar($('#av'));
+ showAvatar($('#av')); showAvatar($('#av2'));
  $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
  $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
  majBadge();
@@ -1080,33 +1087,9 @@ async function journalView(jour){
  if (jour === auj) await evolutionView();
 }
 
-/* ---------- Profil ---------- */
-async function profilMenuView(){
- const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
- app.innerHTML = `<div class="pcard"><label class="avatar lg" id="av" for="avf" title="Changer ma photo">${initiale()}${profil.avatar ? '' : '<span class="cam">📷 Photo</span>'}</label><input type="file" id="avf" accept="image/*" hidden>
-  <b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>${esc(user.email)}</span></div>
- <nav class="card menu" aria-label="Mon compte">
-  ${M('#reservations', '🗓️', 'Mes réservations', "À venir, annulation, liste d'attente")}
-  ${M('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
-  ${M('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
-  ${M('#messages', '💬', 'Messages', 'Écrire à Marjorie')}
-  ${M('#journal', '📈', 'Mes progrès', 'Poids, photos, bilans')}
- </nav>
- <nav class="card menu" aria-label="Réglages">
-  ${M('#edition', '✏️', 'Modifier mon profil', 'Infos, objectifs, mot de passe')}
-  ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
-  ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
- </nav>
- <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
- <div class="signature">ELITE STUDIO · NICE</div>`;
- showAvatar($('#av'));
- $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
- $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
-}
-
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1117,7 +1100,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); if (!profil.obj_kcal) await majObjectifs(); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false) };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView };
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
  if (tab !== 'messages') window.scrollTo(0, 0);
