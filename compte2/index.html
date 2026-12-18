@@ -675,7 +675,7 @@ async function messagesView(){
 const CATS = [['abdos','Abdos & gainage','🔥'],['haut','Haut du corps','💪'],['bas','Bas du corps','🦵'],['fessiers','Fessiers','🍑'],['cardio','Cardio','❤️'],['full','Full body','⚡'],['mobilite','Mobilité & étirements','🧘'],['echauffement','Échauffement','🌅']];
 const RCATS = [['petitdej','Petit-déj','🥣'],['plat','Plats','🍲'],['snack','Snacks','🥜'],['dessert','Desserts','🍓'],['boisson','Boissons','🥤']];
 const LIEUX = { maison: 'À la maison', salle: 'En salle', les2: 'Maison ou salle' };
-const pub = p => CFG.url + '/storage/v1/object/public/medias/' + String(p).split('/').map(encodeURIComponent).join('/');
+const pub = p => /^https?:\/\//.test(String(p)) ? String(p) : CFG.url + '/storage/v1/object/public/medias/' + String(p).split('/').map(encodeURIComponent).join('/');
 const AFF = [
  "Je mérite tout ce que je suis en train de construire.",
  "Aujourd'hui, je choisis d'être fière de moi, pas parfaite.",
