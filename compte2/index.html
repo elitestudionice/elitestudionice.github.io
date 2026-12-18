@@ -910,17 +910,27 @@ async function nutritionView(sub, id){
  app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { rcat = b.dataset.rc; nutritionView(); });
 }
 const RAYONS = [
- ['Fruits & légumes', '🥦', ['Bananes', 'Pommes', 'Fruits rouges', 'Citrons', 'Avocats', 'Tomates', 'Concombre', 'Salade', 'Courgettes', 'Brocolis', 'Épinards', 'Carottes', 'Poivrons', 'Oignons', 'Ail', 'Patates douces', 'Herbes fraîches']],
- ['Viandes, poissons & œufs', '🍗', ['Blancs de poulet', 'Escalopes de dinde', 'Steak haché 5 %', 'Saumon', 'Cabillaud', 'Thon au naturel', 'Crevettes', 'Œufs', 'Jambon blanc', 'Tofu']],
- ['Produits laitiers', '🥛', ['Skyr', 'Fromage blanc 0 %', 'Yaourts nature', 'Lait', 'Lait végétal', 'Mozzarella', 'Feta', 'Cottage cheese']],
- ['Féculents & céréales', '🍚', ['Riz basmati', 'Riz complet', 'Pâtes complètes', 'Quinoa', 'Flocons d\'avoine', 'Pain complet', 'Galettes de riz', 'Lentilles', 'Pois chiches', 'Patates']],
- ['Épicerie', '🫙', ['Huile d\'olive', 'Amandes', 'Noix', 'Beurre de cacahuète', 'Graines de chia', 'Miel', 'Chocolat noir 70 %', 'Épices', 'Sauce soja', 'Café', 'Thé', 'Eau pétillante']],
- ['Surgelés', '🧊', ['Légumes surgelés', 'Fruits rouges surgelés', 'Poisson surgelé', 'Haricots verts surgelés']],
- ['Maison & hygiène', '🧴', ['Papier toilette', 'Liquide vaisselle', 'Lessive', 'Gel douche', 'Dentifrice']]];
+ ['Fruits', '🍓', ['Bananes', 'Pommes', 'Poires', 'Oranges', 'Clémentines', 'Citrons', 'Citrons verts', 'Kiwis', 'Fruits rouges', 'Fraises', 'Myrtilles', 'Framboises', 'Raisin', 'Mangue', 'Ananas', 'Melon', 'Pastèque', 'Pêches', 'Abricots', 'Grenade', 'Avocats', 'Dattes', 'Figues']],
+ ['Légumes', '🥦', ['Tomates', 'Tomates cerises', 'Concombre', 'Salade', 'Roquette', 'Mâche', 'Épinards', 'Courgettes', 'Brocolis', 'Chou-fleur', 'Haricots verts', 'Carottes', 'Poivrons', 'Aubergines', 'Champignons', 'Poireaux', 'Oignons', 'Échalotes', 'Ail', 'Gingembre', 'Patates douces', 'Pommes de terre', 'Betteraves', 'Radis', 'Céleri', 'Asperges', 'Petits pois', 'Maïs', 'Herbes fraîches (persil, basilic, coriandre, menthe)']],
+ ['Viandes & volailles', '🍗', ['Blancs de poulet', 'Cuisses de poulet', 'Escalopes de dinde', 'Steak haché 5 %', 'Bœuf (rumsteck, filet)', 'Filet mignon de porc', 'Veau', 'Jambon blanc', 'Blanc de poulet en tranches', 'Bacon de dinde']],
+ ['Poissons & fruits de mer', '🐟', ['Saumon', 'Saumon fumé', 'Cabillaud', 'Colin', 'Thon frais', 'Thon au naturel', 'Sardines', 'Maquereau', 'Crevettes', 'Moules', 'Surimi']],
+ ['Œufs & produits laitiers', '🥚', ['Œufs', 'Blancs d\'œufs liquides', 'Skyr', 'Fromage blanc 0 %', 'Yaourts nature', 'Yaourt grec', 'Petits-suisses', 'Cottage cheese', 'Lait demi-écrémé', 'Beurre', 'Crème fraîche légère', 'Mozzarella', 'Feta', 'Parmesan', 'Emmental râpé', 'Chèvre frais', 'Ricotta']],
+ ['Alternatives végétales', '🌱', ['Lait d\'amande', 'Lait d\'avoine', 'Lait de soja', 'Lait de coco', 'Yaourts au soja', 'Tofu', 'Tofu fumé', 'Tempeh', 'Seitan', 'Galettes végétales']],
+ ['Féculents & céréales', '🍚', ['Riz basmati', 'Riz complet', 'Riz thaï', 'Pâtes complètes', 'Pâtes de lentilles', 'Quinoa', 'Boulgour', 'Semoule complète', 'Sarrasin', 'Flocons d\'avoine', 'Muesli sans sucre ajouté', 'Granola', 'Galettes de riz', 'Galettes de maïs', 'Wraps / tortillas complètes', 'Farine d\'avoine', 'Farine complète', 'Fécule de maïs']],
+ ['Légumineuses', '🫘', ['Lentilles vertes', 'Lentilles corail', 'Pois chiches', 'Haricots rouges', 'Haricots blancs', 'Edamame', 'Houmous']],
+ ['Boulangerie', '🥖', ['Pain complet', 'Pain de seigle', 'Pain aux céréales', 'Pain de mie complet', 'Baguette tradition', 'Pains pita']],
+ ['Épicerie sucrée', '🍯', ['Sirop d\'agave', 'Miel', 'Sirop d\'érable', 'Sucre de coco', 'Stévia', 'Édulcorant', 'Cacao non sucré', 'Chocolat noir 70 %', 'Chocolat noir 85 %', 'Pépites de chocolat noir', 'Confiture allégée', 'Compotes sans sucre ajouté', 'Pâte à tartiner', 'Beurre de cacahuète', 'Purée d\'amande', 'Purée de cajou', 'Extrait de vanille', 'Cannelle', 'Levure chimique']],
+ ['Oléagineux & graines', '🥜', ['Amandes', 'Noix', 'Noix de cajou', 'Noisettes', 'Noix du Brésil', 'Pistaches', 'Cacahuètes', 'Graines de chia', 'Graines de lin', 'Graines de courge', 'Graines de tournesol', 'Graines de sésame', 'Noix de coco râpée', 'Fruits secs (abricots, raisins)']],
+ ['Épicerie salée & condiments', '🫙', ['Huile d\'olive', 'Huile de coco', 'Huile de colza', 'Spray de cuisson', 'Vinaigre balsamique', 'Vinaigre de cidre', 'Sauce soja', 'Moutarde', 'Ketchup allégé', 'Sauce tomate nature', 'Concentré de tomates', 'Tomates concassées', 'Pesto', 'Tahini', 'Bouillon de légumes', 'Épices (paprika, cumin, curry, curcuma)', 'Herbes de Provence', 'Sel', 'Poivre', 'Olives', 'Câpres', 'Cornichons']],
+ ['Sport & compléments', '💪', ['Whey protéine', 'Protéine végétale', 'Barres protéinées', 'Créatine', 'Électrolytes', 'Collagène', 'Magnésium', 'Vitamine D', 'Oméga 3', 'Shaker']],
+ ['Boissons', '🥤', ['Eau plate', 'Eau pétillante', 'Café', 'Thé vert', 'Infusions', 'Eau de coco', 'Kombucha', 'Jus de citron', 'Boissons zéro sucre']],
+ ['Surgelés', '🧊', ['Légumes surgelés', 'Poêlée de légumes', 'Épinards surgelés', 'Haricots verts surgelés', 'Fruits rouges surgelés', 'Mangue surgelée', 'Poisson surgelé', 'Crevettes surgelées', 'Steaks hachés surgelés', 'Edamame surgelés']],
+ ['Maison & hygiène', '🧴', ['Papier toilette', 'Essuie-tout', 'Liquide vaisselle', 'Pastilles lave-vaisselle', 'Lessive', 'Éponges', 'Sacs poubelle', 'Gel douche', 'Shampoing', 'Dentifrice', 'Déodorant', 'Coton', 'Mouchoirs']]];
 async function coursesView(head){
  app.innerHTML = head + `<section class="card"><h2>Ma liste de courses</h2><div id="cListe"><p class="muted">Chargement…</p></div>
   <form id="cAdd" class="row2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><input id="cT" placeholder="Ajouter un article" aria-label="Nouvel article" required><button class="btn small" type="submit">+ Ajouter</button></form></section>
  <h2 style="margin:20px 0 4px">La liste classique</h2><p class="note" style="margin:0 0 12px">Coche ce dont tu as besoin cette semaine, ça s'ajoute à ta liste.</p>
+ <input id="cQ" type="search" placeholder="Rechercher : agave, skyr, quinoa…" aria-label="Rechercher un produit" style="margin-bottom:12px" autocomplete="off">
  <div id="cCat"></div>`;
  let L = [];
  const charger = async () => { const { data, error } = await sb.from('courses').select('*').eq('user_id', user.id).order('cree_le'); if (error) { toast('Liste indisponible, réessaie.'); return; } L = data || []; };
@@ -937,7 +947,11 @@ async function coursesView(head){
  };
  const catalogue = () => {
   const ouverts = [...document.querySelectorAll('#cCat details[open]')].map(d => d.dataset.r);
-  $('#cCat').innerHTML = RAYONS.map(([r, e, items]) => `<details class="card rayon" data-r="${esc(r)}" ${ouverts.includes(r) ? 'open' : ''}><summary>${e} ${esc(r)}</summary>${items.map(a => `<div class="todo"><label><input type="checkbox" data-art="${esc(a)}" data-ray="${esc(r)}" ${has(a) ? 'checked' : ''}><span>${esc(a)}</span></label></div>`).join('')}</details>`).join('');
+  const q = normTxt($('#cQ').value.trim());
+  const item = (a, r) => `<div class="todo"><label><input type="checkbox" data-art="${esc(a)}" data-ray="${esc(r)}" ${has(a) ? 'checked' : ''}><span>${esc(a)}</span></label></div>`;
+  $('#cCat').innerHTML = q ? (() => { const L = RAYONS.flatMap(([r, , items]) => items.filter(a => normTxt(a).includes(q)).map(a => item(a, r)));
+    return `<div class="card">${L.join('') || '<p class="note" style="margin:0">Pas dans la liste : ajoute-le avec « Ajouter un article » en haut.</p>'}</div>`; })()
+   : RAYONS.map(([r, e, items]) => `<details class="card rayon" data-r="${esc(r)}" ${ouverts.includes(r) ? 'open' : ''}><summary>${e} ${esc(r)} <span class="note" style="margin-left:auto">${items.length}</span></summary>${items.map(a => item(a, r)).join('')}</details>`).join('');
   $('#cCat').querySelectorAll('[data-art]').forEach(c => c.onchange = async () => {
    const a = c.dataset.art;
    if (c.checked) { const { data, error } = await sb.from('courses').insert({ user_id: user.id, semaine: monday(), article: a, rayon: c.dataset.ray }).select().single(); if (error) { c.checked = false; return toast("Pas ajouté, réessaie."); } L.push(data); }
@@ -946,6 +960,7 @@ async function coursesView(head){
  };
  $('#cAdd').onsubmit = async e => { e.preventDefault(); const t = $('#cT').value.trim(); if (!t) return;
   const { data, error } = await sb.from('courses').insert({ user_id: user.id, semaine: monday(), article: t, rayon: 'Divers' }).select().single(); if (error) return toast("Pas ajouté, réessaie."); L.push(data); $('#cT').value = ''; liste(); };
+ $('#cQ').oninput = () => catalogue();
  await charger(); liste(); catalogue();
 }
 
