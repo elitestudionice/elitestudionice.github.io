@@ -1343,12 +1343,24 @@ function parrainView(){
 }
 
 /* ---------- Suivi des charges ---------- */
-const EXOS = ['Squat', 'Hip thrust', 'Soulevé de terre', 'Soulevé de terre jambes tendues', 'Fentes', 'Presse à cuisses', 'Développé couché', 'Développé militaire', 'Rowing', 'Tirage vertical', 'Curl biceps', 'Extension triceps', 'Élévations latérales', 'Kettlebell swing', 'Abducteurs'];
+const EXOG = {
+ 'Fessiers': ['Hip thrust barre', 'Hip thrust machine', 'Hip thrust unilatéral', 'Pont fessier (glute bridge)', 'Kickback poulie', 'Kickback machine', 'Abducteurs machine', 'Abduction poulie', 'Frog pump', 'Step-up sur banc', 'Fentes arrière', 'Reverse hyper'],
+ 'Jambes': ['Squat barre', 'Squat goblet', 'Squat sumo', 'Squat bulgare', 'Hack squat', 'Presse à cuisses', 'Fentes marchées', 'Fentes avant', 'Fentes latérales', 'Leg extension', 'Leg curl assis', 'Leg curl allongé', 'Adducteurs machine', 'Mollets debout', 'Mollets assis'],
+ 'Chaîne arrière': ['Soulevé de terre', 'Soulevé de terre roumain', 'Soulevé de terre jambes tendues', 'Soulevé de terre sumo', 'Good morning', 'Kettlebell swing', 'Hyperextensions'],
+ 'Dos': ['Tirage vertical', 'Tirage vertical prise serrée', 'Tirage horizontal', 'Rowing barre', 'Rowing haltère', 'Rowing machine', 'Tractions assistées', 'Pull-over poulie', 'Face pull'],
+ 'Pectoraux': ['Développé couché barre', 'Développé couché haltères', 'Développé incliné haltères', 'Écarté haltères', 'Pec deck', 'Pompes lestées'],
+ 'Épaules': ['Développé militaire', 'Développé haltères assis', 'Élévations latérales', 'Élévations frontales', 'Oiseau (arrière d\'épaule)', 'Tirage menton'],
+ 'Bras': ['Curl biceps haltères', 'Curl biceps barre', 'Curl marteau', 'Curl poulie', 'Extension triceps poulie', 'Extension triceps au-dessus de la tête', 'Barre au front', 'Dips assistés', 'Kickback triceps'],
+ 'Abdos': ['Crunch poulie', 'Relevés de jambes', 'Russian twist lesté', 'Rotation poulie (woodchop)', 'Gainage lesté'],
+ 'Full body': ['Thruster', 'Clean', 'Farmer walk', 'Wall ball', 'Sled push']
+};
+const EXOS = Object.values(EXOG).flat();
 async function chargesHTML(){
  const { data } = await sb.from('charges').select('*').eq('user_id', user.id).order('le');
  const C = data || [], ex = [...new Set(C.map(x => x.exercice))];
  return { C, ex, html: `<section class="card" id="charges"><h2>📈 Mes charges</h2><p class="note" style="margin-top:-4px">Note tes poids sur les exercices pour voir ta force progresser.</p>
-  <form id="fC"><div class="f"><label for="cE">Exercice</label><input id="cE" list="cEx" required placeholder="Ex. : Hip thrust"><datalist id="cEx">${EXOS.concat(ex).filter((v, i, a) => a.indexOf(v) === i).map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>
+  <form id="fC"><div class="f"><label for="cE">Exercice</label><select id="cE" required><option value="">Choisis ton exercice</option>${ex.length ? `<optgroup label="Mes exercices">${ex.map(e => `<option>${esc(e)}</option>`).join('')}</optgroup>` : ''}${Object.entries(EXOG).map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(e => `<option>${esc(e)}</option>`).join('')}</optgroup>`).join('')}<option value="__autre">Autre exercice…</option></select>
+   <input id="cA" hidden placeholder="Nom de l'exercice" style="margin-top:8px"></div>
    <div class="row2"><div class="f"><label for="cP">Poids (kg)</label><input id="cP" inputmode="decimal" required></div><div class="f"><label for="cR">Répétitions</label><input id="cR" inputmode="numeric"></div></div>
    <button class="btn" type="submit">Ajouter</button></form>
   ${ex.length ? `<div class="chips" style="margin:14px 0 8px">${ex.map((e, i) => `<button type="button" class="chip" data-ex="${esc(e)}" aria-pressed="${i === 0}">${esc(e)}</button>`).join('')}</div><div id="cG"></div>` : ''}</section>` };
@@ -1358,8 +1370,9 @@ function lierCharges(C){
   $('#cG').innerHTML = `<p class="note" style="margin:0 0 6px">Record : <b>${String(best).replace('.', ',')} kg</b> · ${L.length} séance${L.length > 1 ? 's' : ''} notée${L.length > 1 ? 's' : ''}</p>` + chart(L.map(x => ({ le: x.le, poids: +x.poids })), null); };
  const b0 = app.querySelector('[data-ex]'); if (b0) g(b0.dataset.ex);
  app.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-ex]').forEach(x => x.setAttribute('aria-pressed', x === b)); g(b.dataset.ex); });
+ $('#cE').onchange = () => { const o = $('#cE').value === '__autre'; $('#cA').hidden = !o; $('#cA').required = o; if (o) $('#cA').focus(); };
  $('#fC').onsubmit = async e => { e.preventDefault(); const p = num($('#cP').value); if (!p) return;
-  const ex = $('#cE').value.trim(), avant = Math.max(0, ...C.filter(x => x.exercice === ex).map(x => +x.poids));
+  const ex = ($('#cE').value === '__autre' ? $('#cA').value : $('#cE').value).trim(); if (!ex) return toast('Choisis un exercice.'); const avant = Math.max(0, ...C.filter(x => x.exercice === ex).map(x => +x.poids));
   const { error } = await sb.from('charges').insert({ user_id: user.id, exercice: ex, poids: p, reps: num($('#cR').value) }); if (error) return toast('Pas enregistré, réessaie.');
   if (avant && p > avant) fete(`🏋️‍♀️ Nouveau record sur ${ex} !`); else toast('Enregistré ✓'); entrainementView(); };
 }
