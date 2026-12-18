@@ -44,13 +44,18 @@ input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px s
 .bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#fff;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--card2);display:block}.gallery figure{margin:0}.gallery figcaption{font-size:12px;color:var(--mute)}
 @media(max-width:600px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#2E2726;border-top:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#2E2726;border-top:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:#BBA9A4;border-radius:14px;min-height:54px}
 nav.tabs a[aria-current="page"]{color:#fff;background:#463B39}nav.tabs svg{width:22px;height:22px}
 .badge{position:absolute;top:4px;right:calc(50% - 24px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .chart{width:100%;height:auto;display:block}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
 .hidden{display:none!important}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media(max-width:600px){.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jday{border-bottom:1px solid var(--line);padding:8px 0}.jday:last-child{border-bottom:0}.jday summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:40px}
+.rph{width:46px;height:46px;border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:8px;cursor:zoom-in;background:var(--card2)}
+details.card>summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center}
+.mini-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mini-row:last-child{border:0}.mini-row img,.mini-row .ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2);display:grid;place-items:center;font-size:22px}
 .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--acc2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -62,6 +67,7 @@ nav.tabs a[aria-current="page"]{color:#fff;background:#463B39}nav.tabs svg{width
  <a href="#clientes" data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8"/></svg>Clientes</a>
  <a href="#bilans" data-tab="bilans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Bilans<span class="badge hidden" id="bB"></span></a>
  <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge hidden" id="bM"></span></a>
+ <a href="#contenus" data-tab="contenus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Contenus</a>
  <a href="#attente" data-tab="attente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attente<span class="badge hidden" id="bA"></span></a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -164,7 +170,7 @@ async function clientesView(){
  <div class="card">${P.length ? P.map(p => { const s = solde[p.email]; return `<button class="row" data-id="${p.id}"><span class="av">${esc(ini(p))}</span><span class="grow"><b>${esc(nom(p))}</b><small>${esc(objText(p.objectif))}</small>
   ${p.sante?.alerte ? '<span class="pill warn">Santé à vérifier</span>' : ''}${!p.decharge ? '<span class="pill">Questionnaire à remplir</span>' : ''}${fait.has(p.id) ? '<span class="pill ok">Bilan fait</span>' : ''}${nonlus.has(p.id) ? '<span class="pill acc">Message</span>' : ''}</span>
   <span class="note" style="text-align:right">${s?.abonnee ? 'Illimité' : (s ? s.seances_restantes + ' séance(s)' : 'Pack ?')}</span></button>`; }).join('') : '<p class="muted">Aucune cliente inscrite pour le moment. Partage le lien elitestudionice.fr/compte.</p>'}</div>`;
- app.insertAdjacentHTML('beforeend', `<div class="card" id="notifCard"><h2>🔔 Notifications des messages</h2><p class="note" id="notifTxt">Chargement…</p><button class="btn small" id="notifBtn" hidden>Activer les notifications</button></div>`);
+ app.insertAdjacentHTML('beforeend', `<div class="card" id="notifCard"><h2>🔔 Notifications</h2><p class="note" style="margin-top:-4px">Messages, réservations, paiements, bilans, journal, repas et humeur de tes clientes.</p><p class="note" id="notifTxt">Chargement…</p><button class="btn small" id="notifBtn" hidden>Activer les notifications</button></div>`);
  majNotif();
  app.insertAdjacentHTML('beforeend', `<details class="card"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Mon mot de passe</summary><form id="fPw"><input type="email" autocomplete="username" value="${esc(user.email)}" hidden><div class="f"><label for="np">Nouveau mot de passe (8 caractères minimum)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn small" type="submit">Enregistrer</button> <button class="btn ghost small" type="button" id="out">Me déconnecter</button></form></details>`);
  $('#fPw').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $('#np').value }); toast(error ? "Mot de passe refusé, choisis-en un plus long." : 'Mot de passe enregistré'); };
@@ -195,6 +201,20 @@ async function ficheView(id){
   sb.from('messages').select('*').eq('user_id', id).order('cree_le').limit(200)]);
  const sa = p.sante || {}, diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme');
  const actuel = pes?.at(-1)?.poids;
+ const jours = [...Array(7)].map((_, i) => { const x = new Date(Date.now() - i * 864e5); x.setHours(12); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
+ const [{ data: jr }, { data: rp }, { data: td }] = await Promise.all([
+  sb.from('journal').select('*').eq('user_id', id).gte('le', jours[6]).order('le', { ascending: false }),
+  sb.from('repas').select('*').eq('user_id', id).gte('le', jours[6]).order('cree_le'),
+  sb.from('todo').select('*').eq('user_id', id).gte('le', jours[6]).order('cree_le')]);
+ const HUMS = ['😣','😕','😐','🙂','🤩'], MOM = { petitdej: 'Petit-déj', dejeuner: 'Déjeuner', collation: 'Collation', diner: 'Dîner' };
+ const jHTML = jours.map(d => { const j = (jr || []).find(x => x.le === d) || {}, Rr = (rp || []).filter(x => x.le === d), T = (td || []).filter(x => x.le === d);
+  const sum = f => Rr.reduce((a, x) => a + (+x[f] || 0), 0), k = sum('kcal');
+  const vide = !Rr.length && !T.length && j.humeur == null && j.pas == null && j.eau_ml == null && j.sommeil_h == null && !j.gratitude;
+  const resume = [j.humeur ? HUMS[j.humeur - 1] : '', j.pas != null ? '👟 ' + j.pas : '', j.eau_ml ? '💧 ' + j.eau_ml + ' ml' : '', j.sommeil_h != null ? '🌙 ' + String(j.sommeil_h).replace('.', ',') + ' h' : '', Rr.length ? '🍽️ ' + k + (p.obj_kcal ? ' / ' + p.obj_kcal : '') + ' kcal' : ''].filter(Boolean).join(' · ');
+  return `<details class="jday" ${d === jours[0] ? 'open' : ''}><summary><b>${esc(fDate(d))}</b><span class="note">${vide ? 'Rien de noté' : resume}</span></summary>
+   ${Rr.length ? `<p class="note" style="margin:6px 0">Protéines ${sum('proteines')}${p.obj_proteines ? '/' + p.obj_proteines : ''} g · Glucides ${sum('glucides')}${p.obj_glucides ? '/' + p.obj_glucides : ''} g · Lipides ${sum('lipides')}${p.obj_lipides ? '/' + p.obj_lipides : ''} g · Fibres ${sum('fibres')}${p.obj_fibres ? '/' + p.obj_fibres : ''} g</p>` + Rr.map(x => `<div class="kv"><span>${x.photo ? `<img data-rph="${esc(x.photo)}" alt="" class="rph">` : ''}<b>${MOM[x.moment] || ''}</b> · ${esc(x.texte || 'Photo du repas')}</span><span class="note" style="white-space:nowrap">${x.kcal != null ? x.kcal + ' kcal' : ''}</span></div>`).join('') : ''}
+   ${j.gratitude ? `<p class="msg" style="margin:6px 0">🙏 ${esc(j.gratitude)}</p>` : ''}
+   ${T.length ? `<p class="note" style="margin:6px 0">To-do : ${T.map(t => (t.fait ? '✅ ' : '⬜ ') + esc(t.texte)).join(' · ')}</p>` : ''}</details>`; }).join('');
  app.innerHTML = `<a class="back" href="#clientes">‹ Mes clientes</a>
  <div style="display:flex;align-items:center;gap:14px"><span id="avC" style="width:64px;height:64px;border-radius:50%;flex:none;background:var(--poudre) center/cover no-repeat;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--clay);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--acc)">${esc((p.prenom || p.email || '?').charAt(0).toUpperCase())}</span><h1 style="margin:0">${esc(nom(p))}</h1></div><p class="sub">${esc(p.email)}${p.telephone ? ' · <a href="tel:' + esc(p.telephone) + '">' + esc(p.telephone) + '</a> · <a href="https://wa.me/' + esc(p.telephone.replace(/\D/g, '').replace(/^0/, '33')) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''}</p>
  <div class="card"><h2>Objectif</h2><p><b>${esc(objText(p.objectif))}</b>${p.objectif_detail ? '<br>' + esc(p.objectif_detail) : ''}</p>
@@ -205,7 +225,12 @@ async function ficheView(id){
  <form class="card" id="fSol"><h2>Séances</h2><div class="grid2"><div class="f"><label for="sr">Séances restantes</label><input id="sr" type="number" min="0" value="${sol?.seances_restantes ?? 0}"></div><div class="f"><label for="ab">Abonnement illimité</label><select id="ab"><option value="0" ${sol?.abonnee ? '' : 'selected'}>Non</option><option value="1" ${sol?.abonnee ? 'selected' : ''}>Oui</option></select></div></div><button class="btn small" type="submit">Mettre à jour</button><p class="note">Ce qu'elle voit dans « Mon compte ».</p></form>
  <div class="card"><h2>Bilans de la semaine</h2>${(bil || []).length ? bil.map(b => `<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k, l]) => b[k] ? l + ' ' + FACES[b[k] - 1] : '').filter(Boolean).join(' · ')}${b.entrainements != null ? ' · ' + b.entrainements + ' entraînement(s)' : ''}</span>${b.ressenti ? `<p class="msg" style="margin:6px 0">${esc(b.ressenti)}</p>` : ''}
   <form data-rep="${b.id}"><label for="r${b.id}">Ta réponse</label><textarea id="r${b.id}" style="min-height:70px">${esc(b.reponse)}</textarea><button class="btn small" type="submit" style="margin-top:6px">${b.reponse ? 'Modifier ma réponse' : 'Répondre'}</button></form></div>`).join('') : '<p class="muted">Aucun bilan.</p>'}</div>
- <div class="card"><h2>Habitudes (14 derniers jours)</h2>${(hab || []).length ? hab.map(h => `<div class="kv"><span>${esc(fDate(h.le))}</span><span>${HAB.map(([k, l]) => `<span class="pill ${h[k] ? 'ok' : ''}">${l}</span>`).join('')}</span></div>`).join('') : '<p class="muted">Rien de coché pour l\'instant.</p>'}</div>
+ <div class="card"><h2>Son journal (7 derniers jours)</h2>${jHTML}</div>
+ <form class="card" id="fObj"><h2>Objectifs nutrition</h2>
+  <p class="note">${p.metabolisme ? `Métabolisme de base ${p.metabolisme} kcal · dépense avec son activité ${p.depense} kcal · ` : ''}${p.obj_auto === false ? 'Objectifs fixés par toi.' : 'Calculés automatiquement depuis son profil.'}</p>
+  <div class="grid5">${[['obj_kcal', 'Calories'], ['obj_proteines', 'Protéines (g)'], ['obj_glucides', 'Glucides (g)'], ['obj_lipides', 'Lipides (g)'], ['obj_fibres', 'Fibres (g)']].map(([k, l]) => `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="numeric" value="${p[k] ?? ''}"></div>`).join('')}</div>
+  <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="mk" style="width:22px;min-height:22px" ${p.masquer_kcal ? 'checked' : ''}> Masquer les calories pour elle</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" type="submit">Enregistrer</button>${p.obj_auto === false ? '<button class="btn ghost small" type="button" id="objAuto">Revenir au calcul automatique</button>' : ''}</div></form>
  <div class="card"><h2>Poids</h2>${chart(pes || [], p.poids_cible)}</div>
  <div class="card"><h2>Mensurations</h2>${(men || []).length ? men.map(m => `<div class="kv"><span>${esc(fDate(m.le))}</span><span class="note">T ${m.taille ?? '–'} · H ${m.hanches ?? '–'} · P ${m.poitrine ?? '–'} · C ${m.cuisse ?? '–'} · B ${m.bras ?? '–'}</span></div>`).join('') : '<p class="muted">Aucune.</p>'}</div>
  <div class="card"><h2>Photos</h2><div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted">Aucune photo.</p>'}</div></div>
@@ -225,6 +250,14 @@ async function ficheView(id){
   $('#gal').innerHTML = ph.map((x, i) => `<figure><a href="${esc(urls?.[i]?.signedUrl || '#')}" target="_blank" rel="noopener"><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(x.le))}" loading="lazy"></a><figcaption>${esc(fDate(x.le))}</figcaption></figure>`).join(''); }
  if ((msg || []).some(m => m.de === 'cliente' && !m.lu)) { await sb.from('messages').update({ lu: true }).eq('user_id', id).eq('de', 'cliente').eq('lu', false); badges(); }
  const again = () => ficheView(id);
+ const rph = [...app.querySelectorAll('img[data-rph]')];
+ if (rph.length) sb.storage.from('photos').createSignedUrls(rph.map(i => i.dataset.rph), 3600).then(({ data }) => rph.forEach((im, i) => { if (data?.[i]?.signedUrl) { im.src = data[i].signedUrl; im.onclick = () => window.open(data[i].signedUrl, '_blank'); } }));
+ $('#fObj').onsubmit = async e => { e.preventDefault(); const v = k => { const n = num($('#' + k).value); return n == null ? null : Math.round(n); };
+  const vals = { obj_kcal: v('obj_kcal'), obj_proteines: v('obj_proteines'), obj_glucides: v('obj_glucides'), obj_lipides: v('obj_lipides'), obj_fibres: v('obj_fibres') };
+  const change = Object.keys(vals).some(k => (vals[k] ?? null) !== (p[k] ?? null));
+  const row = { ...vals, masquer_kcal: $('#mk').checked, obj_auto: change ? false : p.obj_auto !== false };
+  const { error } = await sb.from('profils').update(row).eq('id', id); if (error) return toast('Erreur'); Object.assign(p, row); toast('Objectifs enregistrés'); again(); };
+ const oa = $('#objAuto'); if (oa) oa.onclick = async () => { await sb.from('profils').update({ obj_auto: true }).eq('id', id); p.obj_auto = true; toast("Recalculé à sa prochaine ouverture de l'appli"); again(); };
  $('#fSol').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('soldes').upsert({ email: p.email, seances_restantes: +$('#sr').value || 0, abonnee: $('#ab').value === '1', maj_le: new Date().toISOString() }); toast(error ? 'Erreur' : 'Séances mises à jour'); };
  app.querySelectorAll('[data-rep]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('textarea').value.trim();
   const { error } = await sb.from('bilans').update({ reponse: t || null, reponse_le: new Date().toISOString() }).eq('id', f.dataset.rep); toast(error ? 'Erreur' : 'Réponse envoyée'); badges(); });
@@ -283,6 +316,60 @@ async function attenteView(){
  app.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { await sb.from('attente').update({ statut: 'annule' }).eq('id', b.dataset.x); attenteView(); badges(); });
 }
 
+/* ----- Recettes & vidéos ----- */
+const VCATS = [['abdos','Abdos & gainage'],['haut','Haut du corps'],['bas','Bas du corps'],['fessiers','Fessiers'],['cardio','Cardio'],['full','Full body'],['mobilite','Mobilité & étirements'],['echauffement','Échauffement']];
+const RCATS = [['petitdej','Petit-déj'],['plat','Plats'],['snack','Snacks'],['dessert','Desserts'],['boisson','Boissons']];
+const LIEUX = [['les2','Maison ou salle'],['maison','À la maison'],['salle','En salle']];
+const pub = p => /^https?:\/\//.test(String(p)) ? String(p) : window.ELITE.url + '/storage/v1/object/public/medias/' + String(p).split('/').map(encodeURIComponent).join('/');
+const opt = (L, v) => L.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+ const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+ return await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); }
+async function contenusView(){
+ const [{ data: rec }, { data: vid }] = await Promise.all([sb.from('recettes').select('*').order('cree_le', { ascending: false }), sb.from('videos').select('*').order('cree_le', { ascending: false })]);
+ const R0 = rec || [], V0 = vid || [];
+ app.innerHTML = `<h1>Recettes & vidéos</h1><p class="sub">Ce que tu ajoutes ici apparaît tout de suite dans l'appli des clientes : Nutrition et Training.</p>
+ <details class="card" id="dV"><summary>➕ Ajouter une vidéo</summary>
+  <form id="fV"><div class="f"><label for="vT">Titre</label><input id="vT" required placeholder="Ex. : Gainage 10 minutes"></div>
+   <div class="grid2"><div class="f"><label for="vC">Catégorie</label><select id="vC">${opt(VCATS)}</select></div><div class="f"><label for="vL">Où</label><select id="vL">${opt(LIEUX)}</select></div></div>
+   <div class="grid2"><div class="f"><label for="vD">Durée</label><input id="vD" placeholder="Ex. : 12 min"></div><div class="f"><label for="vN">Niveau</label><input id="vN" placeholder="Ex. : Débutante"></div></div>
+   <div class="f"><label for="vU">Lien YouTube ou Vimeo</label><input id="vU" inputmode="url" placeholder="https://youtu.be/…"></div>
+   <div class="f"><label for="vF">Ou fichier vidéo (50 Mo maximum)</label><input id="vF" type="file" accept="video/*"></div>
+   <div class="f"><label for="vX">Consignes (facultatif)</label><textarea id="vX" style="min-height:70px"></textarea></div>
+   <button class="btn" type="submit">Publier la vidéo</button></form></details>
+ <div class="card"><h2>Mes vidéos (${V0.length})</h2>${V0.map(v => `<div class="mini-row"><span class="ph">▶</span><span class="grow"><b>${esc(v.titre)}</b><small>${esc((VCATS.find(c => c[0] === v.categorie) || [, v.categorie])[1])} · ${esc((LIEUX.find(c => c[0] === v.lieu) || [, ''])[1])}${v.duree ? ' · ' + esc(v.duree) : ''}</small></span><button class="btn ghost small" data-dv="${v.id}" data-ch="${esc(v.chemin || '')}">Retirer</button></div>`).join('') || '<p class="muted">Aucune vidéo pour le moment.</p>'}</div>
+ <details class="card" id="dR"><summary id="sR">➕ Ajouter une recette</summary>
+  <form id="fR"><input type="hidden" id="rId">
+   <div class="f"><label for="rT">Titre</label><input id="rT" required></div>
+   <div class="grid2"><div class="f"><label for="rC">Catégorie</label><select id="rC">${opt(RCATS)}</select></div><div class="f"><label for="rP">Photo</label><input id="rP" type="file" accept="image/*"></div></div>
+   <div class="grid2"><div class="f"><label for="rTe">Temps</label><input id="rTe" placeholder="Ex. : 15 min"></div><div class="f"><label for="rPo">Portions</label><input id="rPo" placeholder="Ex. : 1 pers."></div></div>
+   <div class="f"><label for="rI">Ingrédients (un par ligne)</label><textarea id="rI"></textarea></div>
+   <div class="f"><label for="rE">Étapes (une par ligne)</label><textarea id="rE"></textarea></div>
+   <div class="grid5">${[['rK','Calories'],['rPr','Protéines (g)'],['rG','Glucides (g)'],['rL','Lipides (g)']].map(([k, l]) => `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="numeric"></div>`).join('')}</div>
+   <button class="btn" type="submit" id="bR">Publier la recette</button> <button class="btn ghost hidden" type="button" id="bRa">Annuler la modification</button></form></details>
+ <div class="card"><h2>Mes recettes (${R0.length})</h2>${R0.map(r => `<div class="mini-row">${r.photo ? `<img src="${esc(pub(r.photo))}" alt="" loading="lazy">` : '<span class="ph">🍽️</span>'}<span class="grow"><b>${esc(r.titre)}</b><small>${esc((RCATS.find(c => c[0] === r.categorie) || [, r.categorie])[1])}${r.kcal != null ? ' · ' + r.kcal + ' kcal' : ''}</small></span><button class="btn ghost small" data-er="${r.id}">Modifier</button> <button class="btn ghost small" data-dr="${r.id}">Retirer</button></div>`).join('') || '<p class="muted">Aucune recette.</p>'}</div>`;
+ $('#fV').onsubmit = async e => { e.preventDefault(); const b = e.submitter; const url = $('#vU').value.trim(), f = $('#vF').files[0];
+  if (!url && !f) return toast('Ajoute un lien ou un fichier vidéo.'); if (f && f.size > 50 * 1024 * 1024) return toast('Vidéo trop lourde (50 Mo maximum). Mets-la sur YouTube en « non répertoriée » et colle le lien.');
+  b.disabled = true; b.textContent = 'Envoi…'; let chemin = null;
+  if (f) { chemin = `videos/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`; const up = await sb.storage.from('medias').upload(chemin, f, { contentType: f.type || 'video/mp4' }); if (up.error) { b.disabled = false; b.textContent = 'Publier la vidéo'; return toast("La vidéo n'a pas pu être envoyée."); } }
+  const { error } = await sb.from('videos').insert({ titre: $('#vT').value.trim(), categorie: $('#vC').value, lieu: $('#vL').value, duree: $('#vD').value.trim() || null, niveau: $('#vN').value.trim() || null, url: url || null, chemin, description: $('#vX').value.trim() || null });
+  if (error) { b.disabled = false; b.textContent = 'Publier la vidéo'; return toast('Erreur'); } toast('Vidéo publiée'); contenusView(); };
+ app.querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => { if (!confirm('Retirer cette vidéo de l\'appli ?')) return; if (b.dataset.ch) await sb.storage.from('medias').remove([b.dataset.ch]); await sb.from('videos').delete().eq('id', b.dataset.dv); toast('Vidéo retirée'); contenusView(); });
+ const nb = id => { const n = num($('#' + id).value); return n == null ? null : Math.round(n); };
+ app.querySelectorAll('[data-er]').forEach(b => b.onclick = () => { const r = R0.find(x => x.id === b.dataset.er); $('#dR').open = true; $('#sR').textContent = '✏️ Modifier : ' + r.titre;
+  $('#rId').value = r.id; $('#rT').value = r.titre; $('#rC').value = r.categorie; $('#rTe').value = r.temps || ''; $('#rPo').value = r.portions || ''; $('#rI').value = r.ingredients || ''; $('#rE').value = r.etapes || '';
+  $('#rK').value = r.kcal ?? ''; $('#rPr').value = r.proteines ?? ''; $('#rG').value = r.glucides ?? ''; $('#rL').value = r.lipides ?? ''; $('#bR').textContent = 'Enregistrer les modifications'; $('#bRa').classList.remove('hidden'); $('#dR').scrollIntoView({ behavior: 'smooth' }); });
+ $('#bRa').onclick = () => contenusView();
+ $('#fR').onsubmit = async e => { e.preventDefault(); const b = $('#bR'); b.disabled = true; b.textContent = 'Envoi…';
+  const row = { titre: $('#rT').value.trim(), categorie: $('#rC').value, temps: $('#rTe').value.trim() || null, portions: $('#rPo').value.trim() || null, ingredients: $('#rI').value.trim() || null, etapes: $('#rE').value.trim() || null, kcal: nb('rK'), proteines: nb('rPr'), glucides: nb('rG'), lipides: nb('rL') };
+  const f = $('#rP').files[0];
+  try { if (f) { const blob = await versJpeg(f, 1000); const ch = `recettes/${Date.now()}.jpg`; const up = await sb.storage.from('medias').upload(ch, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error; row.photo = ch; }
+   const id = $('#rId').value; const { error } = id ? await sb.from('recettes').update(row).eq('id', id) : await sb.from('recettes').insert(row); if (error) throw error;
+   toast(id ? 'Recette modifiée' : 'Recette publiée'); contenusView();
+  } catch (err) { b.disabled = false; b.textContent = 'Réessayer'; toast("La recette n'a pas pu être enregistrée."); } };
+ app.querySelectorAll('[data-dr]').forEach(b => b.onclick = async () => { if (!confirm("Retirer cette recette de l'appli ?")) return; await sb.from('recettes').delete().eq('id', b.dataset.dr); toast('Recette retirée'); contenusView(); });
+}
+
 async function route(){
  if (!user) return;
  const h = location.hash.slice(1) || 'clientes', tab = h.startsWith('c/') ? 'clientes' : h;
@@ -291,7 +378,7 @@ async function route(){
  badges();
  try {
   if (h.startsWith('c/')) await ficheView(h.slice(2));
-  else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else await clientesView();
+  else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else if (tab === 'contenus') await contenusView(); else await clientesView();
  } catch (e) { app.innerHTML = '<h1>Oups</h1><p class="sub">Chargement impossible. Vérifie ta connexion.</p>'; }
  window.scrollTo(0, 0);
 }

@@ -173,6 +173,8 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
+.logo-btn{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.logo-btn small{display:block;color:var(--mute)}
+.map{width:100%;aspect-ratio:4/3;border:0;border-radius:18px;display:block;background:var(--card2)}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -184,8 +186,7 @@ nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
 </head>
 <body>
 <header class="top">
- <img src="../logo.jpg" alt="" width="44" height="44">
- <div><b>Elite Studio</b><small id="who">Mon espace</small></div>
+ <button type="button" id="logoBtn" class="logo-btn" aria-label="Infos du studio : adresse, horaires, plan"><img src="../logo.jpg" alt="" width="44" height="44"><span><b>Elite Studio</b><small id="who">Mon espace</small></span></button>
  <a class="serie-pill hidden" id="serie" href="#journal" aria-label="Ma série de jours">🔥 <b>0</b></a>
 </header>
 <main class="wrap" id="app" aria-live="polite"><p class="muted">Chargement…</p></main>
@@ -230,7 +231,7 @@ function calcObjectifs(p, poids){
 async function majObjectifs(){
  if (!profil || profil.obj_auto === false) return;
  const { data: der } = await sb.from('pesees').select('poids').eq('user_id', user.id).order('le', { ascending: false }).limit(1);
- const o = calcObjectifs(profil, der?.[0]?.poids ?? profil.poids_depart); if (!o) return;
+ const o = calcObjectifs(profil, der?.[0]?.poids ?? profil.poids_depart); if (!o || Object.keys(o).every(k => profil[k] === o[k])) return;
  const { error } = await sb.from('profils').update(o).eq('id', user.id); if (!error) profil = { ...profil, ...o };
 }
 
@@ -1144,6 +1145,27 @@ async function journalView(jour){
  if (jour === auj) await evolutionView();
 }
 
+/* ---------- Infos du studio (logo) ---------- */
+$('#logoBtn').onclick = () => {
+ const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Infos du studio');
+ const adr = '2 Rue Lascaris, 06300 Nice', q = encodeURIComponent('Elite Studio, ' + adr);
+ el.innerHTML = `<div class="sheet-h"><b>Elite Studio</b><button class="x" type="button" aria-label="Fermer">×</button></div>
+ <div class="sheet-b"><div style="text-align:center;margin:4px 0 16px"><img src="../logo.jpg" alt="Logo Elite Studio" width="96" height="96" style="border-radius:50%"><p class="note" style="margin:8px 0 0;letter-spacing:.14em;font-weight:700;color:var(--acc)">MOVE WITH PURPOSE.</p></div>
+  <section class="card"><h2>📍 Adresse</h2><p style="margin:0 0 12px">${adr}</p>
+   <iframe class="map" title="Plan : Elite Studio, ${adr}" loading="lazy" src="https://maps.google.com/maps?q=${q}&z=16&output=embed"></iframe>
+   <div class="row2" style="margin-top:12px"><a class="btn" href="https://maps.apple.com/?q=${q}" target="_blank" rel="noopener">Plans (iPhone)</a><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Google Maps</a></div></section>
+  <section class="card"><h2>🕒 Horaires</h2><div class="kv"><span>Lundi au vendredi</span><b>7 h – 21 h</b></div><div class="kv"><span>Samedi</span><b>8 h – 14 h</b></div><div class="kv"><span>Dimanche</span><b>Fermé</b></div><p class="note" style="margin:8px 0 0">Séances sur réservation uniquement.</p></section>
+  <section class="card"><h2>📞 Contact</h2>
+   <a class="btn" href="https://wa.me/33631705284" target="_blank" rel="noopener">WhatsApp · 06 31 70 52 84</a>
+   <div class="row2" style="margin-top:8px"><a class="btn ghost" href="tel:+33631705284">Appeler</a><a class="btn ghost" href="mailto:contact@elitestudionice.fr">E-mail</a></div>
+   <div class="row2" style="margin-top:8px"><a class="btn ghost" href="https://instagram.com/elite_studio_nice" target="_blank" rel="noopener">@elite_studio_nice</a><a class="btn ghost" href="https://instagram.com/fitwithmarjorie" target="_blank" rel="noopener">@fitwithmarjorie</a></div></section>
+  <a class="btn ghost" href="../">Voir le site du studio</a></div>`;
+ const k = e => { if (e.key === 'Escape') fermer(); };
+ const fermer = () => { el.remove(); document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+ el.querySelector('.x').onclick = fermer; document.addEventListener('keydown', k);
+ document.body.appendChild(el); document.body.style.overflow = 'hidden'; el.querySelector('.x').focus();
+};
+
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
 const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil' };
@@ -1155,7 +1177,7 @@ async function route(){
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
- majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); if (!profil.obj_kcal) await majObjectifs(); }
+ majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); await majObjectifs(); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
   reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView };
  try { await V[tab](); }
