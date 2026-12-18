@@ -920,8 +920,8 @@ async function entrainementView(cat){
 }
 function lire(v){
  if (!v) return;
- const u = v.url || '', y = u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/), ig = u.match(/instagram\.com\/(?:reels?|p)\/([\w-]+)/);
- const media = ig ? `<iframe class="ig" src="https://www.instagram.com/reel/${ig[1]}/embed/" title="${esc(v.titre)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`
+ const u = v.url || '', y = u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/), ig = u.match(/instagram\.com\/(reels?|p)\/([\w-]+)/);
+ const media = ig ? `<iframe class="ig" src="https://www.instagram.com/${ig[1] === 'p' ? 'p' : 'reel'}/${ig[2]}/embed/" title="${esc(v.titre)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`
   : y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&playsinline=1" title="${esc(v.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
   : vm ? `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="${esc(v.titre)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
   : `<video src="${esc(v.chemin ? pub(v.chemin) : u)}" controls playsinline preload="metadata"></video>`;
