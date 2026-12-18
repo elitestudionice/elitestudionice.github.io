@@ -158,6 +158,8 @@ ol.steps,ul.ing{padding-left:20px;margin:0}ol.steps li,ul.ing li{margin-bottom:8
 .menu{padding:2px 16px}.menu a,.menu button{display:flex;align-items:center;gap:14px;padding:14px 0;border:0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;width:100%;background:none;text-align:left;cursor:pointer;font-size:16px}
 .menu > :last-child{border-bottom:0}.menu .ic{width:34px;font-size:21px;text-align:center;flex:none}.menu span.t{flex:1;font-weight:700}.menu small{display:block;color:var(--mute);font-size:13px;font-weight:500}.menu i{color:var(--acc);font-style:normal;font-size:22px}
 .offre{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;background:linear-gradient(120deg,#2E2726,#93665F);color:#fff;border-radius:18px;padding:12px 16px;margin:0 0 14px;text-decoration:none}.offre b{font-size:15px}.offre span{font-size:13px;opacity:.9;flex:1 1 100%}.offre i{margin-left:auto;font-style:normal;font-size:20px}
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.rings svg{display:block;margin:0 auto 4px}.rings b{display:block;font-size:13px;color:var(--acc)}.rings small{font-size:12px;color:var(--mute)}
+.todo{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.todo label{flex:1;display:flex;align-items:center;gap:12px;min-height:50px;margin:0;color:var(--ink);font-size:16px;cursor:pointer}.todo input{width:24px;min-height:24px;accent-color:var(--acc)}.todo input:checked+span{text-decoration:line-through;color:var(--mute)}.todo button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);cursor:pointer;font-size:18px}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -787,64 +789,119 @@ async function recetteView(id){
 }
 
 /* ---------- Mon journal ---------- */
+const MAC = [['proteines', 'Protéines', 'obj_proteines', '🍗'], ['glucides', 'Glucides', 'obj_glucides', '🍞'], ['lipides', 'Lipides', 'obj_lipides', '🥑'], ['fibres', 'Fibres', 'obj_fibres', '🥦']];
+const momentAuto = () => { const h = new Date().getHours(); return h < 11 ? 'petitdej' : h < 15 ? 'dejeuner' : h < 18 ? 'collation' : 'diner'; };
+const anneau = (val, obj, ic) => { const r = 27, c = 2 * Math.PI * r, k = obj ? Math.min(1, val / obj) : 0;
+ return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#F4EDEA" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#AA7B6B" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="18">${ic}</text></svg>`; };
 async function journalView(jour){
  const auj = today();
  jour = /^\d{4}-\d{2}-\d{2}$/.test(jour || '') && jour <= auj ? jour : auj;
  const S = semaine(jour), dec = k => { const d = new Date(S[0] + 'T12:00:00'); d.setDate(d.getDate() + k); return dISO(d); };
- const [{ data: J0 }, { data: RP }] = await Promise.all([
+ const [{ data: J0 }, { data: RP }, { data: TD }] = await Promise.all([
   sb.from('journal').select('*').eq('user_id', user.id).eq('le', jour).maybeSingle(),
-  sb.from('repas').select('*').eq('user_id', user.id).eq('le', jour).order('cree_le')]);
- const J = J0 || {}, REP = RP || [];
+  sb.from('repas').select('*').eq('user_id', user.id).eq('le', jour).order('cree_le'),
+  sb.from('todo').select('*').eq('user_id', user.id).eq('le', jour).order('cree_le')]);
+ const J = J0 || {}, REP = RP || [], TODO = TD || [];
+ const tot = k => REP.reduce((a, x) => a + (+x[k] || 0), 0);
+ const kcal = tot('kcal'), okcal = +profil.obj_kcal || 0, cache = !!profil.masquer_kcal;
  const aff = AFF[Math.floor(new Date(jour + 'T12:00:00').getTime() / 864e5) % AFF.length];
  const suiv = dec(7) <= auj ? dec(7) : null;
+ const champ = (id, l, v) => `<div><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v ?? ''}"></div>`;
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Mon journal</h1></div>
+ <section class="aff"><small>Mon affirmation du jour</small><p>${esc(aff)}</p>
+  <label for="jGra" class="note" style="display:block;margin:14px 0 6px;text-align:left">Aujourd'hui, je suis reconnaissante pour…</label><textarea id="jGra" style="min-height:60px;background:#fff">${esc(J.gratitude)}</textarea></section>
  <div class="weeknav"><a href="#journal/${dec(-7)}" aria-label="Semaine précédente">‹</a><b>${esc(new Date(jour + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</b>${suiv ? `<a href="#journal/${suiv}" aria-label="Semaine suivante">›</a>` : '<span style="width:44px"></span>'}</div>
  <div class="days">${S.map(d => { const x = new Date(d + 'T12:00:00'), lab = `<small>${x.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${x.getDate()}</b>`; return d > auj ? `<span>${lab}</span>` : `<a href="#journal/${d}" class="${d === jour ? 'on' : ''}" ${d === jour ? 'aria-current="date"' : ''}>${lab}</a>`; }).join('')}</div>
- <section class="card"><h2>${jour === auj ? 'Ma journée' : esc(fDate(jour))}</h2>
+
+ <section class="card"><h2 style="text-align:center;letter-spacing:.12em;font-size:14px;color:var(--acc);text-transform:uppercase">Mes macros</h2>
+  ${cache ? '' : `<div class="kv" style="border:0;padding:0"><span>Calories</span><b>${kcal}${okcal ? ' / ' + okcal : ''} kcal</b></div>
+  <div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
+  ${okcal ? `<p class="note" style="margin:0 0 12px">${kcal <= okcal ? `Il te reste <b>${okcal - kcal} kcal</b> aujourd'hui.` : `Tu as dépassé de ${kcal - okcal} kcal.`}</p>` : ''}`}
+  <div class="rings">${MAC.map(([k, l, o, ic]) => `<div>${anneau(tot(k), +profil[o] || 0, ic)}<b>${l}</b><small>${tot(k)}${profil[o] ? ' / ' + profil[o] : ''} g</small></div>`).join('')}</div>
+  ${okcal || profil.obj_proteines ? '' : '<p class="note" style="margin:10px 0 0;text-align:center">Marjorie va définir tes objectifs du jour.</p>'}
+ </section>
+
+ <section class="card"><h2>Mes repas</h2>
+  <button class="btn" type="button" id="bScan">📸 Scanner mon assiette</button><button class="btn ghost" type="button" id="bMain" style="margin-top:8px">✏️ Noter un repas à la main</button>
+  <input type="file" id="scanFile" accept="image/*" hidden>
+  <form id="fRep" class="mealf hidden">
+   <div class="ph-pick"><img id="repPv" class="hidden" alt="Photo du repas"><label class="btn ghost small" style="color:var(--ink)">📷 Photo<input type="file" id="repFile" accept="image/*" hidden></label><span class="note" id="repEtat"></span></div>
+   <div class="f"><label for="repM">Repas</label><select id="repM">${MOMENTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+   <div class="f"><label for="repT">Ce que j'ai mangé</label><textarea id="repT" placeholder="Ex. saumon, riz basmati, haricots verts"></textarea></div>
+   <div class="row2">${cache ? '' : champ('repK', 'Calories (kcal)')}${champ('repP', 'Protéines (g)')}${champ('repG', 'Glucides (g)')}${champ('repL', 'Lipides (g)')}${champ('repF', 'Fibres (g)')}</div>
+   <div class="row2" style="margin-top:10px"><button class="btn ghost" type="button" id="repAnn">Annuler</button><button class="btn" type="submit">Enregistrer</button></div>
+  </form>
+  ${MOMENTS.map(([k, l, e]) => { const L = REP.filter(x => x.moment === k); return L.length ? `<div class="meal"><div class="meal-h"><span>${e} <b>${l}</b></span>${cache ? '' : `<span class="note">${L.reduce((a, x) => a + (+x.kcal || 0), 0)} kcal</span>`}</div>
+   ${L.map(x => `<div class="meal-i">${x.photo ? `<img data-ph="${esc(x.photo)}" alt="Photo du repas">` : ''}<span>${esc(x.texte || '')}<small class="note" style="display:block">${[!cache && x.kcal != null ? x.kcal + ' kcal' : '', x.proteines != null ? 'P ' + x.proteines + ' g' : '', x.glucides != null ? 'G ' + x.glucides + ' g' : '', x.lipides != null ? 'L ' + x.lipides + ' g' : ''].filter(Boolean).join(' · ')}</small></span><button type="button" data-delrep="${x.id}" aria-label="Supprimer ce repas">×</button></div>`).join('')}</div>` : ''; }).join('')}
+  ${REP.length ? '' : '<p class="note" style="margin:12px 0 0">Aucun repas noté pour cette journée.</p>'}
+ </section>
+
+ <section class="card"><h2>Mes stats</h2>
   <div class="jrow"><span class="ic" aria-hidden="true">👟</span><label class="lab" for="jPas">Pas<small>Ton nombre de pas</small></label><input id="jPas" inputmode="numeric" value="${J.pas ?? ''}" placeholder="0"></div>
   <div class="jrow"><span class="ic" aria-hidden="true">💧</span><span class="lab">Eau<small>Objectif : 1,5 L</small></span><div class="eau"><button type="button" data-eau="-250" aria-label="Retirer 250 ml">−</button><b id="eauV" style="min-width:66px;text-align:center" aria-live="polite">${J.eau_ml || 0} ml</b><button type="button" data-eau="250" aria-label="Ajouter 250 ml">+</button></div></div>
   <div class="jrow"><span class="ic" aria-hidden="true">🌙</span><label class="lab" for="jSom">Sommeil<small>En heures</small></label><input id="jSom" inputmode="decimal" value="${J.sommeil_h != null ? String(J.sommeil_h).replace('.', ',') : ''}" placeholder="ex. 7,5"></div>
-  <div class="jrow"><span class="ic" aria-hidden="true">🏃‍♀️</span><label class="lab" for="jAct">Mon sport du jour<small>Séance, marche, vélo…</small></label></div>
-  <input id="jAct" value="${esc(J.activite)}" placeholder="Ex. séance au studio, 30 min de marche" style="margin:-4px 0 10px">
-  <div class="jrow" style="display:block"><span class="lab" id="lEne" style="display:block;margin-bottom:8px">Mon énergie</span><div class="scale" role="radiogroup" aria-labelledby="lEne">${ENE.map((f, i) => `<button type="button" class="chip" role="radio" data-ene="${i + 1}" aria-pressed="${J.energie === i + 1}" aria-checked="${J.energie === i + 1}" aria-label="${i + 1} sur 5">${f}</button>`).join('')}</div></div>
-  <div class="jrow" style="display:block"><span class="lab" id="lHum" style="display:block;margin-bottom:8px">Mon humeur</span><div class="scale" role="radiogroup" aria-labelledby="lHum">${HUM.map((f, i) => `<button type="button" class="chip" role="radio" data-hum="${i + 1}" aria-pressed="${J.humeur === i + 1}" aria-checked="${J.humeur === i + 1}" aria-label="${i + 1} sur 5">${f}</button>`).join('')}</div></div>
  </section>
- <section class="card"><h2>Mes repas</h2>
-  ${MOMENTS.map(([k, l, e]) => `<div class="meal"><div class="meal-h"><span>${e} <b>${l}</b></span><button class="btn ghost small" type="button" data-addrep="${k}">+ Ajouter</button></div>
-   ${REP.filter(x => x.moment === k).map(x => `<div class="meal-i">${x.photo ? `<img data-ph="${esc(x.photo)}" alt="Photo du repas">` : ''}<span>${esc(x.texte || '')}</span><button type="button" data-delrep="${x.id}" aria-label="Supprimer ce repas">×</button></div>`).join('')}
-   <form class="mealf hidden" data-m="${k}"><div class="ph-pick"><label class="btn ghost small" style="color:var(--ink)">📷 Photo<input type="file" accept="image/*" hidden></label><img class="hidden" alt=""></div>
-    <textarea placeholder="Ce que j'ai mangé (ex. salade de quinoa, poulet, avocat)" aria-label="Ce que j'ai mangé au ${l.toLowerCase()}"></textarea>
-    <div class="row2"><button class="btn ghost" type="button" data-cancel>Annuler</button><button class="btn" type="submit">Enregistrer</button></div></form></div>`).join('')}
+
+ <section class="card"><h2>Ma to-do list</h2>
+  <div id="todos">${TODO.map(t => `<div class="todo"><label><input type="checkbox" data-td="${t.id}" ${t.fait ? 'checked' : ''}><span>${esc(t.texte)}</span></label><button type="button" data-tdx="${t.id}" aria-label="Supprimer">×</button></div>`).join('') || '<p class="note" style="margin:0 0 8px">Rien pour le moment. Une idée en tête ?</p>'}</div>
+  <form id="fTd" class="row2" style="margin-top:10px;grid-template-columns:1fr auto"><input id="tdT" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche" required><button class="btn small" type="submit">+ Ajouter</button></form>
  </section>
- <section class="aff"><small>Ma phrase du jour</small><p>${esc(aff)}</p></section>
- <section class="card"><h2>Gratitude</h2><label for="jGra">Aujourd'hui, je suis reconnaissante pour…</label><textarea id="jGra">${esc(J.gratitude)}</textarea></section>
  ${jour === auj ? '<div id="suivi"></div>' : `<a class="btn ghost" href="#journal">Revenir à aujourd'hui</a>`}`;
+
  let eau = J.eau_ml || 0;
  const save = async patch => { const { error } = await sb.from('journal').upsert({ user_id: user.id, le: jour, ...patch, maj: new Date().toISOString() }, { onConflict: 'user_id,le' }); if (error) toast('Pas enregistré, réessaie.'); else { toast('Enregistré ✓'); loadSerie(); } };
  $('#jPas').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ pas: v != null ? Math.round(v) : null }); };
  $('#jSom').onchange = e => save({ sommeil_h: num(e.target.value) });
  $('#jGra').onchange = e => save({ gratitude: e.target.value.trim() || null });
- $('#jAct').onchange = e => save({ activite: e.target.value.trim() || null });
- app.querySelectorAll('[data-ene]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-ene]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ energie: +b.dataset.ene }); });
+ app.querySelectorAll('[data-eau]').forEach(b => b.onclick = () => { eau = Math.max(0, eau + +b.dataset.eau); $('#eauV').textContent = eau + ' ml'; clearTimeout(save.t); save.t = setTimeout(() => save({ eau_ml: eau }), 700); });
+
+ // photos des repas
  const phs = [...app.querySelectorAll('img[data-ph]')];
  if (phs.length) { const { data: urls } = await sb.storage.from('photos').createSignedUrls(phs.map(i => i.dataset.ph), 3600); phs.forEach((im, i) => { if (urls?.[i]?.signedUrl) im.src = urls[i].signedUrl; }); }
- app.querySelectorAll('[data-addrep]').forEach(b => b.onclick = () => { const f = app.querySelector(`.mealf[data-m="${b.dataset.addrep}"]`); f.classList.remove('hidden'); b.classList.add('hidden'); f.querySelector('textarea').focus(); });
- app.querySelectorAll('.mealf').forEach(f => {
-  let file = null; const inp = f.querySelector('input[type=file]'), pv = f.querySelector('.ph-pick img');
-  inp.onchange = () => { file = inp.files[0] || null; if (file) { pv.src = URL.createObjectURL(file); pv.classList.remove('hidden'); } };
-  f.querySelector('[data-cancel]').onclick = () => { f.classList.add('hidden'); app.querySelector(`[data-addrep="${f.dataset.m}"]`).classList.remove('hidden'); };
-  f.onsubmit = async e => { e.preventDefault(); const texte = f.querySelector('textarea').value.trim(); if (!texte && !file) return toast('Ajoute une photo ou quelques mots.');
-   const bt = f.querySelector('[type=submit]'); bt.disabled = true; bt.textContent = 'Envoi…';
-   try { let photo = null;
-    if (file) { const blob = await versJpeg(file, 1200); photo = `${user.id}/repas-${Date.now()}.jpg`; const up = await sb.storage.from('photos').upload(photo, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error; }
-    const { error } = await sb.from('repas').insert({ user_id: user.id, le: jour, moment: f.dataset.m, texte: texte || null, photo }); if (error) throw error;
-    toast('Repas ajouté ✓'); loadSerie(); journalView(jour);
-   } catch (err) { bt.disabled = false; bt.textContent = 'Enregistrer'; toast("Le repas n'a pas pu être enregistré."); } };
- });
+
+ // ajout d'un repas (scan ou à la main)
+ const f = $('#fRep'), pv = $('#repPv'), etat = $('#repEtat'); let blob = null, scanne = false;
+ const ouvrir = () => { f.classList.remove('hidden'); $('#repM').value = momentAuto(); };
+ const fermer = () => { f.reset(); f.classList.add('hidden'); pv.classList.add('hidden'); blob = null; scanne = false; etat.textContent = ''; };
+ const setV = (id, v) => { const el = $('#' + id); if (el) el.value = v ?? ''; };
+ const prendre = async file => { if (!file) return; blob = await versJpeg(file, 1200); pv.src = URL.createObjectURL(blob); pv.classList.remove('hidden'); };
+ const analyser = async () => {
+  if (!blob) return; etat.textContent = '🔍 Analyse de ton assiette…';
+  try {
+   const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+   const { data: { session } } = await sb.auth.getSession();
+   const r = await fetch(CFG.url + '/functions/v1/analyse-repas', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ image: b64, texte: $('#repT').value.trim() }) });
+   const j = await r.json();
+   if (!j.ok) { etat.textContent = j.msg || "L'analyse n'a pas marché."; return; }
+   scanne = true; etat.textContent = '✓ Estimation faite, tu peux corriger';
+   if (!$('#repT').value.trim()) setV('repT', j.description);
+   setV('repK', j.kcal); setV('repP', j.proteines); setV('repG', j.glucides); setV('repL', j.lipides); setV('repF', j.fibres);
+  } catch (err) { etat.textContent = "L'analyse n'a pas marché. Note ton repas à la main."; }
+ };
+ $('#bScan').onclick = () => $('#scanFile').click();
+ $('#scanFile').onchange = async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; ouvrir(); await prendre(file); analyser(); };
+ $('#bMain').onclick = () => { ouvrir(); $('#repT').focus(); };
+ $('#repFile').onchange = async e => { await prendre(e.target.files[0]); };
+ $('#repAnn').onclick = fermer;
+ f.onsubmit = async e => { e.preventDefault();
+  const texte = $('#repT').value.trim(); if (!texte && !blob) return toast('Ajoute une photo ou quelques mots.');
+  const v = id => { const el = $('#' + id); return el ? (num(el.value) != null ? Math.round(num(el.value)) : null) : null; };
+  const bt = f.querySelector('[type=submit]'); bt.disabled = true; bt.textContent = 'Envoi…';
+  try { let photo = null;
+   if (blob) { photo = `${user.id}/repas-${Date.now()}.jpg`; const up = await sb.storage.from('photos').upload(photo, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error; }
+   const { error } = await sb.from('repas').insert({ user_id: user.id, le: jour, moment: $('#repM').value, texte: texte || null, photo, kcal: v('repK'), proteines: v('repP'), glucides: v('repG'), lipides: v('repL'), fibres: v('repF'), scanne });
+   if (error) throw error;
+   toast('Repas ajouté ✓'); loadSerie(); journalView(jour);
+  } catch (err) { bt.disabled = false; bt.textContent = 'Enregistrer'; toast("Le repas n'a pas pu être enregistré."); } };
  app.querySelectorAll('[data-delrep]').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce repas ?')) return; const r = REP.find(x => x.id === b.dataset.delrep);
   const { error } = await sb.from('repas').delete().eq('id', r.id); if (error) return toast("La suppression n'a pas marché."); if (r.photo) sb.storage.from('photos').remove([r.photo]); journalView(jour); });
- app.querySelectorAll('[data-eau]').forEach(b => b.onclick = () => { eau = Math.max(0, eau + +b.dataset.eau); $('#eauV').textContent = eau + ' ml'; clearTimeout(save.t); save.t = setTimeout(() => save({ eau_ml: eau }), 700); });
- app.querySelectorAll('[data-hum]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-hum]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ humeur: +b.dataset.hum }); });
+
+ // to-do
+ $('#fTd').onsubmit = async e => { e.preventDefault(); const t = $('#tdT').value.trim(); if (!t) return;
+  const { error } = await sb.from('todo').insert({ user_id: user.id, le: jour, texte: t }); if (error) return toast("La tâche n'a pas été ajoutée."); journalView(jour); };
+ app.querySelectorAll('[data-td]').forEach(c => c.onchange = async () => { const { error } = await sb.from('todo').update({ fait: c.checked }).eq('id', c.dataset.td); if (error) { c.checked = !c.checked; toast('Pas enregistré, réessaie.'); } else if (c.checked) toast('Bravo ✓'); });
+ app.querySelectorAll('[data-tdx]').forEach(b => b.onclick = async () => { const { error } = await sb.from('todo').delete().eq('id', b.dataset.tdx); if (error) return toast("La suppression n'a pas marché."); journalView(jour); });
+
  if (jour === auj) await evolutionView();
 }
 
