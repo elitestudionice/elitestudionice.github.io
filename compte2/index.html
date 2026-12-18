@@ -167,6 +167,7 @@ ol.steps,ul.ing{padding-left:20px;margin:0}ol.steps li,ul.ing li{margin-bottom:8
 button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .cats{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px;padding:0 18px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none}
 .alim{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;color:inherit}.alim span{flex:1}.alim b{display:block;font-size:15.5px}.alim small{color:var(--mute);font-size:12.5px}.alim i{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px;flex:none}
+.rayon{padding:6px 16px;margin-bottom:10px}.rayon summary{min-height:48px;font-size:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.minis button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;color:var(--ink)}.minis span{font-size:22px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
@@ -858,9 +859,10 @@ function lire(v){
 let rcat = 'tout';
 async function nutritionView(sub, id){
  if (sub === 'recette') return recetteView(id);
- const onglet = sub === 'diete' ? 'diete' : 'recettes';
+ const onglet = sub === 'diete' || sub === 'courses' ? sub : 'recettes';
  const head = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Nutrition</h1></div>
- <div class="seg"><a href="#nutrition" ${onglet === 'recettes' ? 'aria-current="true"' : ''}>Recettes</a><a href="#nutrition/diete" ${onglet === 'diete' ? 'aria-current="true"' : ''}>Ma diète</a></div>`;
+ <div class="seg"><a href="#nutrition" ${onglet === 'recettes' ? 'aria-current="true"' : ''}>Recettes</a><a href="#nutrition/diete" ${onglet === 'diete' ? 'aria-current="true"' : ''}>Ma diète</a><a href="#nutrition/courses" ${onglet === 'courses' ? 'aria-current="true"' : ''}>Courses</a></div>`;
+ if (onglet === 'courses') return coursesView(head);
  if (onglet === 'diete') {
   const { data: co } = await sb.from('suivi_coach').select('*').eq('user_id', user.id).in('type', ['diete', 'note']).order('le', { ascending: false }).limit(20);
   const diete = (co || []).find(x => x.type === 'diete'), notes = (co || []).filter(x => x.type === 'note');
@@ -876,6 +878,46 @@ async function nutritionView(sub, id){
   : '<div class="card"><p class="muted" style="margin:0">Les recettes de Marjorie arrivent très bientôt ici 🥗</p></div>'}`;
  app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { rcat = b.dataset.rc; nutritionView(); });
 }
+const RAYONS = [
+ ['Fruits & légumes', '🥦', ['Bananes', 'Pommes', 'Fruits rouges', 'Citrons', 'Avocats', 'Tomates', 'Concombre', 'Salade', 'Courgettes', 'Brocolis', 'Épinards', 'Carottes', 'Poivrons', 'Oignons', 'Ail', 'Patates douces', 'Herbes fraîches']],
+ ['Viandes, poissons & œufs', '🍗', ['Blancs de poulet', 'Escalopes de dinde', 'Steak haché 5 %', 'Saumon', 'Cabillaud', 'Thon au naturel', 'Crevettes', 'Œufs', 'Jambon blanc', 'Tofu']],
+ ['Produits laitiers', '🥛', ['Skyr', 'Fromage blanc 0 %', 'Yaourts nature', 'Lait', 'Lait végétal', 'Mozzarella', 'Feta', 'Cottage cheese']],
+ ['Féculents & céréales', '🍚', ['Riz basmati', 'Riz complet', 'Pâtes complètes', 'Quinoa', 'Flocons d\'avoine', 'Pain complet', 'Galettes de riz', 'Lentilles', 'Pois chiches', 'Patates']],
+ ['Épicerie', '🫙', ['Huile d\'olive', 'Amandes', 'Noix', 'Beurre de cacahuète', 'Graines de chia', 'Miel', 'Chocolat noir 70 %', 'Épices', 'Sauce soja', 'Café', 'Thé', 'Eau pétillante']],
+ ['Surgelés', '🧊', ['Légumes surgelés', 'Fruits rouges surgelés', 'Poisson surgelé', 'Haricots verts surgelés']],
+ ['Maison & hygiène', '🧴', ['Papier toilette', 'Liquide vaisselle', 'Lessive', 'Gel douche', 'Dentifrice']]];
+async function coursesView(head){
+ app.innerHTML = head + `<section class="card"><h2>Ma liste de courses</h2><div id="cListe"><p class="muted">Chargement…</p></div>
+  <form id="cAdd" class="row2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><input id="cT" placeholder="Ajouter un article" aria-label="Nouvel article" required><button class="btn small" type="submit">+ Ajouter</button></form></section>
+ <h2 style="margin:20px 0 4px">La liste classique</h2><p class="note" style="margin:0 0 12px">Coche ce dont tu as besoin cette semaine, ça s'ajoute à ta liste.</p>
+ <div id="cCat"></div>`;
+ let L = [];
+ const charger = async () => { const { data, error } = await sb.from('courses').select('*').eq('user_id', user.id).order('cree_le'); if (error) { toast('Liste indisponible, réessaie.'); return; } L = data || []; };
+ const has = a => L.some(x => normTxt(x.article) === normTxt(a));
+ const liste = () => {
+  const reste = L.filter(x => !x.achete), pris = L.filter(x => x.achete);
+  const ligne = x => `<div class="todo"><label><input type="checkbox" data-cid="${x.id}" ${x.achete ? 'checked' : ''}><span>${esc(x.article)}</span></label><button type="button" data-cdel="${x.id}" aria-label="Retirer ${esc(x.article)}">×</button></div>`;
+  const rayons = [...new Set(reste.map(x => x.rayon || 'Divers'))];
+  $('#cListe').innerHTML = (reste.length ? rayons.map(r => `<p class="note" style="margin:10px 0 0;font-weight:700;color:var(--acc)">${esc(r)}</p>${reste.filter(x => (x.rayon || 'Divers') === r).map(ligne).join('')}`).join('') : '<p class="note" style="margin:0">Ta liste est vide. Coche ce dont tu as besoin dans la liste classique, ou ajoute un article.</p>')
+   + (pris.length ? `<details style="margin-top:10px"><summary>Dans mon panier (${pris.length})</summary>${pris.map(ligne).join('')}<button class="btn ghost small" type="button" id="cVider" style="margin-top:10px">Vider les articles achetés</button></details>` : '');
+  $('#cListe').querySelectorAll('[data-cid]').forEach(c => c.onchange = async () => { const { error } = await sb.from('courses').update({ achete: c.checked }).eq('id', c.dataset.cid); if (error) return toast('Pas enregistré, réessaie.'); L.find(x => x.id === c.dataset.cid).achete = c.checked; liste(); });
+  $('#cListe').querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => { const { error } = await sb.from('courses').delete().eq('id', b.dataset.cdel); if (error) return toast("Pas retiré, réessaie."); L = L.filter(x => x.id !== b.dataset.cdel); liste(); catalogue(); });
+  const v = $('#cVider'); if (v) v.onclick = async () => { const { error } = await sb.from('courses').delete().eq('user_id', user.id).eq('achete', true); if (error) return toast("Pas vidé, réessaie."); L = L.filter(x => !x.achete); liste(); catalogue(); };
+ };
+ const catalogue = () => {
+  const ouverts = [...document.querySelectorAll('#cCat details[open]')].map(d => d.dataset.r);
+  $('#cCat').innerHTML = RAYONS.map(([r, e, items]) => `<details class="card rayon" data-r="${esc(r)}" ${ouverts.includes(r) ? 'open' : ''}><summary>${e} ${esc(r)}</summary>${items.map(a => `<div class="todo"><label><input type="checkbox" data-art="${esc(a)}" data-ray="${esc(r)}" ${has(a) ? 'checked' : ''}><span>${esc(a)}</span></label></div>`).join('')}</details>`).join('');
+  $('#cCat').querySelectorAll('[data-art]').forEach(c => c.onchange = async () => {
+   const a = c.dataset.art;
+   if (c.checked) { const { data, error } = await sb.from('courses').insert({ user_id: user.id, semaine: monday(), article: a, rayon: c.dataset.ray }).select().single(); if (error) { c.checked = false; return toast("Pas ajouté, réessaie."); } L.push(data); }
+   else { const ids = L.filter(x => normTxt(x.article) === normTxt(a)).map(x => x.id); if (ids.length) { const { error } = await sb.from('courses').delete().in('id', ids); if (error) { c.checked = true; return toast("Pas retiré, réessaie."); } } L = L.filter(x => !ids.includes(x.id)); }
+   liste(); });
+ };
+ $('#cAdd').onsubmit = async e => { e.preventDefault(); const t = $('#cT').value.trim(); if (!t) return;
+  const { data, error } = await sb.from('courses').insert({ user_id: user.id, semaine: monday(), article: t, rayon: 'Divers' }).select().single(); if (error) return toast("Pas ajouté, réessaie."); L.push(data); $('#cT').value = ''; liste(); };
+ await charger(); liste(); catalogue();
+}
+
 async function recetteView(id){
  const { data: r } = await sb.from('recettes').select('*').eq('id', id).maybeSingle();
  if (!r) { app.innerHTML = '<a class="back" href="#nutrition">‹ Nutrition</a><p class="muted">Recette introuvable.</p>'; return; }
@@ -1002,9 +1044,6 @@ async function journalView(jour){
  <div class="weeknav"><a href="#journal/${dec(-7)}" aria-label="Semaine précédente">‹</a><b>${esc(new Date(jour + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</b>${suiv ? `<a href="#journal/${suiv}" aria-label="Semaine suivante">›</a>` : '<span style="width:44px"></span>'}</div>
  <div class="days">${S.map(d => { const x = new Date(d + 'T12:00:00'), lab = `<small>${x.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${x.getDate()}</b>`; return d > auj ? `<span>${lab}</span>` : `<a href="#journal/${d}" class="${d === jour ? 'on' : ''}" ${d === jour ? 'aria-current="date"' : ''}>${lab}</a>`; }).join('')}</div>
 
- <section class="card"><h2 id="lHum">Comment je me sens aujourd'hui ?</h2>
-  <div class="scale" role="radiogroup" aria-labelledby="lHum">${HUM.map((f, i) => `<button type="button" class="chip" role="radio" data-hum="${i + 1}" aria-pressed="${J.humeur === i + 1}" aria-checked="${J.humeur === i + 1}" aria-label="${['Pas bien du tout', 'Pas top', 'Moyen', 'Bien', 'Au top'][i]}">${f}</button>`).join('')}</div>
- </section>
  <section class="card"><h2 style="text-align:center;letter-spacing:.12em;font-size:14px;color:var(--acc);text-transform:uppercase">Mes macros</h2>
   ${cache ? '' : `<div class="kv" style="border:0;padding:0"><span>Calories</span><b>${kcal}${okcal ? ' / ' + okcal : ''} kcal</b></div>
   <div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
@@ -1014,7 +1053,7 @@ async function journalView(jour){
  </section>
 
  <section class="card"><h2>Mes repas</h2>
-  <button class="btn" type="button" id="bAlim">🔍 Ajouter un aliment</button><div class="minis"><button type="button" id="bScan"><span aria-hidden="true">📸</span>Scanner mon assiette</button><button type="button" id="bCode"><span aria-hidden="true">🏷️</span>Code-barres</button><button type="button" id="bMain"><span aria-hidden="true">✏️</span>À la main</button></div>
+  <button class="btn" type="button" id="bScan">📸 Scanner mon assiette</button><div class="minis"><button type="button" id="bAlim"><span aria-hidden="true">🔍</span>Ajouter un aliment</button><button type="button" id="bCode"><span aria-hidden="true">🏷️</span>Code-barres</button><button type="button" id="bMain"><span aria-hidden="true">✏️</span>À la main</button></div>
   <input type="file" id="scanFile" accept="image/*" hidden>
   <form id="fRep" class="mealf hidden">
    <div class="ph-pick"><img id="repPv" class="hidden" alt="Photo du repas"><label class="btn ghost small" style="color:var(--ink)">📷 Photo<input type="file" id="repFile" accept="image/*" hidden></label><span class="note" id="repEtat"></span></div>
@@ -1037,6 +1076,9 @@ async function journalView(jour){
  <section class="card"><h2>Ma to-do list</h2>
   <div id="todos">${TODO.map(t => `<div class="todo"><label><input type="checkbox" data-td="${t.id}" ${t.fait ? 'checked' : ''}><span>${esc(t.texte)}</span></label><button type="button" data-tdx="${t.id}" aria-label="Supprimer">×</button></div>`).join('') || '<p class="note" style="margin:0 0 8px">Rien pour le moment. Une idée en tête ?</p>'}</div>
   <form id="fTd" class="row2" style="margin-top:10px;grid-template-columns:1fr auto"><input id="tdT" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche" required><button class="btn small" type="submit">+ Ajouter</button></form>
+ </section>
+ <section class="card"><h2 id="lHum">Comment je me sens aujourd'hui ?</h2>
+  <div class="scale" role="radiogroup" aria-labelledby="lHum">${HUM.map((f, i) => `<button type="button" class="chip" role="radio" data-hum="${i + 1}" aria-pressed="${J.humeur === i + 1}" aria-checked="${J.humeur === i + 1}" aria-label="${['Pas bien du tout', 'Pas top', 'Moyen', 'Bien', 'Au top'][i]}">${f}</button>`).join('')}</div>
  </section>
  ${jour === auj ? '<div id="suivi"></div>' : `<a class="btn ghost" href="#journal">Revenir à aujourd'hui</a>`}`;
 
