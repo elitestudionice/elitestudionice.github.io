@@ -762,7 +762,7 @@ async function accueilView(){
   loadSerie(),
   sb.from('messages').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false)]);
  const reste = solde?.seances_restantes ?? 0;
- const wd = new Date().getDay(), bilanDu = !bw && (wd === 0 || wd === 1 || wd >= 5);
+ const wd = new Date().getDay(), bilanDu = !bw && wd === 6;
  const dep = num(profil.poids_depart), cib = num(profil.poids_cible), act = num(der?.[0]?.poids);
  const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
  const proch = seances?.[0]?.debut, J = serie.jour, n = serie.n, auj = today();
@@ -775,7 +775,7 @@ async function accueilView(){
  app.innerHTML = `<div class="hello"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px;cursor:default">${initiale()}</span><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b></div></div>
  <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h}"><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
  <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
- ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#journal">Faire mon bilan</a></div>` : ''}
+ ${bilanDu ? `<div class="alert"><b>C'est samedi : n'oublie pas ton bilan de la semaine !</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine, à envoyer avant dimanche.</p><a class="btn" href="#journal">Faire mon bilan</a></div>` : ''}
  <a class="profil-mini" href="#edition"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
  <a class="focus" href="${proch ? '#reservations' : '#reserver'}"><small>Ta prochaine séance</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
  ${proch ? (new Date(proch).getTime() - Date.now() < 24 * 3600e3 ? '<p class="note" style="margin:-4px 0 12px;text-align:center">Moins de 24 h avant ta séance : pour annuler, écris à Marjorie.</p>' : `<button class="btn ghost" type="button" style="margin:-2px 0 14px" data-annul="${esc(seances[0].id)}" data-quand="${esc(fDT(proch))}">Annuler cette séance</button>`) : ''}
