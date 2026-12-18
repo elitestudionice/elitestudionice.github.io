@@ -173,6 +173,8 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.minis button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;color:var(--ink)}.minis span{font-size:22px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
+.etapes{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.etapes div{flex:1 0 64px;text-align:center;background:var(--card2,#F4EDEA);border-radius:14px;padding:8px 4px}.etapes i{display:block;font-style:normal;font-size:18px}.etapes b{display:block;font-size:12px}.etapes small{font-size:11px;color:var(--clay)}.etapes .ok{background:#E8F1EA}.etapes .ok i{color:#3d7a4f}.etapes .next{outline:2px solid var(--acc)}
+.kcalhero{background:linear-gradient(160deg,#fff,#F4EDEA);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center;color:var(--ink)}.kcalhero>small{display:block;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--acc);font-weight:700}.kcalhero>b{display:block;font-family:'Playfair Display',serif;font-size:46px;line-height:1.1;color:var(--ink)}.kcalhero>b span{font-size:18px;font-family:Urbanist,sans-serif;color:var(--clay)}.kh3{display:flex;justify-content:center;gap:22px;margin-top:8px}.kh3 b{display:block;font-size:20px}.kh3 small{font-size:12px;color:var(--clay)}
 .scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}.scanbox video{display:block;width:100%;max-height:52vh;object-fit:cover}.scanbox i{position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox .btn{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:auto;background:#fff}
 .offre.par{background:#fff;color:var(--ink);border:1px solid rgba(147,102,95,.25);margin-top:-6px}.offre.par b{color:var(--acc)}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
@@ -268,8 +270,10 @@ function calcObjectifs(p, poids){
  const k = o.includes('perte_poids') ? 0.85 : o.includes('prise_masse') ? 1.1 : o.includes('tonifier') ? 0.92 : 1;
  const kcal = Math.max(bmr, Math.round(tdee * k / 10) * 10);
  const pg = o.includes('prise_masse') ? 2 : (o.includes('perte_poids') || o.includes('tonifier')) ? 1.8 : 1.6;
- const P = Math.round(w * pg), L = Math.max(Math.round(w * 0.8), Math.round(kcal * 0.3 / 9)), G = Math.max(50, Math.round((kcal - P * 4 - L * 9) / 4));
- return { metabolisme: bmr, depense: tdee, obj_kcal: kcal, obj_proteines: P, obj_glucides: G, obj_lipides: L, obj_fibres: p.sexe === 'homme' ? 30 : 25 };
+ // poids de référence pour les protéines et lipides : en cas de surpoids (IMC > 27), on prend le poids à IMC 25 pour ne pas surestimer
+ const imc = w / ((h / 100) ** 2), wr = imc > 27 ? 25 * (h / 100) ** 2 : w;
+ const P = Math.round(wr * pg), L = Math.max(Math.round(wr * 0.8), Math.round(kcal * 0.28 / 9)), G = Math.max(50, Math.round((kcal - P * 4 - L * 9) / 4));
+ return { metabolisme: bmr, depense: tdee, obj_kcal: P * 4 + G * 4 + L * 9 > kcal + 30 ? Math.round((P * 4 + G * 4 + L * 9) / 10) * 10 : kcal, obj_proteines: P, obj_glucides: G, obj_lipides: L, obj_fibres: p.sexe === 'homme' ? 30 : 25 };
 }
 async function majObjectifs(){
  if (!profil || profil.obj_auto === false) return;
@@ -567,8 +571,16 @@ async function photosMensView(){
  const [{ data: men }, { data: ph }] = await Promise.all([
   sb.from('mensurations').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(6),
   sb.from('photos').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(24)]);
+ const { data: tout } = await sb.from('photos').select('le').eq('user_id', user.id).order('le');
+ const dates = (tout || []).map(x => x.le), d0 = dates[0];
+ const ETAPES = [[0, 'Avant · jour 1'], [30, '1 mois'], [60, '2 mois'], [90, '3 mois'], [180, '6 mois']];
+ const plus = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return dISO(x); };
+ const et = ETAPES.map(([n, l]) => { const cible = d0 ? plus(d0, n) : today(), fait = d0 && dates.some(d => n === 0 ? d === d0 : d >= plus(cible, -10) && d <= plus(cible, 25)); return { n, l, cible, fait }; });
+ const proch = et.find(x => !x.fait), dispo = proch && proch.cible <= plus(today(), 5);
  box.innerHTML = ` <section class="card" aria-labelledby="hF"><h2 id="hF">Mes photos</h2>
-  <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit.</p>
+  <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit, à la même lumière et le matin.</p>
+  <div class="etapes">${et.map(x => `<div class="${x.fait ? 'ok' : x === proch ? 'next' : ''}"><i aria-hidden="true">${x.fait ? '✓' : '📸'}</i><b>${x.l}</b><small>${x.fait ? 'faite' : d0 && x.n ? esc(fDate(x.cible)) : x.n ? '' : 'à faire'}</small></div>`).join('')}</div>
+  ${proch ? `<p class="msg" style="margin:10px 0">${!d0 ? '📸 Prends ta <b>photo « avant »</b> aujourd\'hui : dans un mois, tu seras fière de voir le chemin parcouru !' : dispo ? `📸 C'est le moment de ta photo <b>${proch.l}</b> ! Même endroit, même tenue que ta photo avant.` : `Prochaine photo : <b>${proch.l}</b>, vers le ${esc(fDate(proch.cible))}. Ce rappel s'affichera ici le moment venu.`}</p>` : '<p class="msg" style="margin:10px 0">Bravo, ton parcours photo est complet ! 🎉 Continue une photo par mois.</p>'}
   <div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted" style="grid-column:1/-1">Aucune photo pour le moment.</p>'}</div>
   ${(ph || []).length >= 2 ? '<button class="btn" type="button" id="bAA" style="margin-top:12px">Comparer avant / après</button>' : ''}
   <label class="btn ghost" style="margin-top:12px;color:var(--ink)" for="pf">Ajouter une photo</label>
@@ -1186,10 +1198,12 @@ async function journalView(jour){
  <div class="days">${S.map(d => { const x = new Date(d + 'T12:00:00'), lab = `<small>${x.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${x.getDate()}</b>`; return d > auj ? `<span>${lab}</span>` : `<a href="#journal/${d}" class="${d === jour ? 'on' : ''}" ${d === jour ? 'aria-current="date"' : ''}>${lab}</a>`; }).join('')}</div>
 
  <section class="card"><h2 style="text-align:center;letter-spacing:.12em;font-size:14px;color:var(--acc);text-transform:uppercase">Mes macros</h2>
-  ${cache ? '' : `<div class="kv" style="border:0;padding:0"><span>Calories</span><b>${kcal}${okcal ? ' / ' + okcal : ''} kcal</b></div>
-  <div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
-  ${J.kcal_actives ? `<p class="note" style="margin:0 0 6px">🔥 Tu as brûlé <b>${J.kcal_actives} kcal</b> en bougeant aujourd'hui.</p>` : ''}
-  ${okcal ? `<p class="note" style="margin:0 0 12px">${kcal <= okcal ? `Il te reste <b>${okcal - kcal} kcal</b> aujourd'hui.` : `Tu as dépassé de ${kcal - okcal} kcal.`}</p>` : ''}`}
+  ${cache ? '' : okcal ? `<div class="kcalhero"><small>Mon objectif du jour</small><b>${okcal.toLocaleString('fr-FR')}<span> kcal</span></b>
+   <div class="kh3"><div><b>${kcal.toLocaleString('fr-FR')}</b><small>mangées</small></div><div><b style="color:${kcal > okcal ? 'var(--bad)' : 'var(--acc)'}">${Math.abs(okcal - kcal).toLocaleString('fr-FR')}</b><small>${kcal > okcal ? 'en trop' : 'restantes'}</small></div>${J.kcal_actives ? `<div><b>${J.kcal_actives}</b><small>brûlées 🔥</small></div>` : ''}</div>
+   <p class="note" style="margin:8px 0 0">Protéines ${profil.obj_proteines || '–'} g · Glucides ${profil.obj_glucides || '–'} g · Lipides ${profil.obj_lipides || '–'} g · Fibres ${profil.obj_fibres || '–'} g</p></div>`
+   : `<a class="kcalhero" href="#edition" style="display:block;text-decoration:none"><small>Mon objectif du jour</small><b style="font-size:22px">Calcule-le en 1 minute</b><p class="note" style="margin:6px 0 0">Complète ton profil (date de naissance, sexe, taille, poids, activité, objectif) et l'appli calcule tes calories et tes macros du jour ›</p></a>`}
+  ${cache ? '' : `<div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
+`}
   <div class="rings">${MAC.map(([k, l, o, ic]) => `<div>${anneau(tot(k), +profil[o] || 0, ic)}<b>${l}</b><small>${tot(k)}${profil[o] ? ' / ' + profil[o] : ''} g</small></div>`).join('')}</div>
   ${okcal || profil.obj_proteines ? '' : '<p class="note" style="margin:10px 0 0;text-align:center"><a href="#edition">Complète ton profil</a> (date de naissance, activité) pour calculer tes objectifs du jour.</p>'}
  </section>
