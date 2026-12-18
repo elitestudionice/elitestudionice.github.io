@@ -58,6 +58,7 @@ details.card>summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44
 .mini-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mini-row:last-child{border:0}.mini-row img,.mini-row .ph{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2);display:grid;place-items:center;font-size:22px}
 .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--acc2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.h3{font-size:15px;margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -170,7 +171,7 @@ async function clientesView(){
  <div class="card">${P.length ? P.map(p => { const s = solde[p.email]; return `<button class="row" data-id="${p.id}"><span class="av">${esc(ini(p))}</span><span class="grow"><b>${esc(nom(p))}</b><small>${esc(objText(p.objectif))}</small>
   ${p.sante?.alerte ? '<span class="pill warn">Santé à vérifier</span>' : ''}${!p.decharge ? '<span class="pill">Questionnaire à remplir</span>' : ''}${fait.has(p.id) ? '<span class="pill ok">Bilan fait</span>' : ''}${nonlus.has(p.id) ? '<span class="pill acc">Message</span>' : ''}</span>
   <span class="note" style="text-align:right">${s?.abonnee ? 'Illimité' : (s ? s.seances_restantes + ' séance(s)' : 'Pack ?')}</span></button>`; }).join('') : '<p class="muted">Aucune cliente inscrite pour le moment. Partage le lien elitestudionice.fr/compte.</p>'}</div>`;
- app.insertAdjacentHTML('beforeend', `<div class="card" id="notifCard"><h2>🔔 Notifications</h2><p class="note" style="margin-top:-4px">Messages, réservations, paiements, bilans, journal, repas et humeur de tes clientes.</p><p class="note" id="notifTxt">Chargement…</p><button class="btn small" id="notifBtn" hidden>Activer les notifications</button></div>`);
+ app.insertAdjacentHTML('beforeend', `<div class="card" id="notifCard"><h2>🔔 Notifications</h2><p class="note" style="margin-top:-4px">Réservations et annulations, paiements, humeur du jour, messages et nouvelles inscriptions. Le reste (journal, repas, bilans) est visible dans la fiche de chaque cliente, sans notification.</p><p class="note" id="notifTxt">Chargement…</p><button class="btn small" id="notifBtn" hidden>Activer les notifications</button></div>`);
  majNotif();
  app.insertAdjacentHTML('beforeend', `<details class="card"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Mon mot de passe</summary><form id="fPw"><input type="email" autocomplete="username" value="${esc(user.email)}" hidden><div class="f"><label for="np">Nouveau mot de passe (8 caractères minimum)</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn small" type="submit">Enregistrer</button> <button class="btn ghost small" type="button" id="out">Me déconnecter</button></form></details>`);
  $('#fPw').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $('#np').value }); toast(error ? "Mot de passe refusé, choisis-en un plus long." : 'Mot de passe enregistré'); };
@@ -187,6 +188,35 @@ function chart(points, cible){
  const X = t => M + (W - 2 * M) * ((+new Date(t) - t0) / Math.max(1, t1 - t0)), Y = v => H - M - (H - 2 * M) * ((v - lo) / (hi - lo));
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Poids de ${points[0].poids} à ${points.at(-1).poids} kg">${cible ? `<line x1="${M}" x2="${W-M}" y1="${Y(cible)}" y2="${Y(cible)}" stroke="#4F8A63" stroke-dasharray="6 6" stroke-width="2"/>` : ''}<path d="${points.map((p, i) => (i ? 'L' : 'M') + X(p.le) + ' ' + Y(p.poids)).join(' ')}" fill="none" stroke="#AA7B6B" stroke-width="4" stroke-linejoin="round"/>${points.map(p => `<circle cx="${X(p.le)}" cy="${Y(p.poids)}" r="4" fill="#fff" stroke="#AA7B6B" stroke-width="3"/>`).join('')}<text x="${M}" y="${H-6}" fill="#76696A" font-size="14">${esc(fDate(points[0].le))} · ${points[0].poids} kg</text><text x="${W-M}" y="${H-6}" fill="#76696A" font-size="14" text-anchor="end">${esc(fDate(points.at(-1).le))} · ${points.at(-1).poids} kg</text></svg>`;
 }
+/* ----- Ce qu'elle fait dans l'appli : défi, charges, programmes, parrainage, rappels ----- */
+const chrono = v => v ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')}` : '—';
+async function activiteAppHTML(p){
+ const id = p.id, ok = r => (r && !r.error ? r.data || [] : []);
+ const [dp, ch, pa, pf, ps, pu, fav, sc] = await Promise.all([
+  sb.from('defi_participants').select('*, defis(titre,mesure,cible,fin)').eq('user_id', id),
+  sb.from('charges').select('*').eq('user_id', id).order('le'),
+  sb.from('programme_acces').select('*, programmes(id,titre)').eq('email', (p.email || '').toLowerCase()),
+  sb.from('programme_faits').select('seance_id').eq('user_id', id),
+  sb.from('programme_seances').select('id,programme_id'),
+  sb.from('push_clientes').select('endpoint', { count: 'exact', head: true }).eq('user_id', id),
+  sb.from('favoris').select('*', { count: 'exact', head: true }).eq('user_id', id),
+  sb.from('scans').select('*', { count: 'exact', head: true }).eq('user_id', id)]);
+ const D = ok(dp), C = ok(ch), A = ok(pa), F = new Set(ok(pf).map(x => x.seance_id)), S = ok(ps);
+ const ex = [...new Set(C.map(x => x.exercice))];
+ const filles = P.filter(x => p.code_parrain && x.parrain && x.parrain.toUpperCase() === String(p.code_parrain).toUpperCase());
+ const marraine = p.parrain ? P.find(x => String(x.code_parrain || '').toUpperCase() === String(p.parrain).toUpperCase()) : null;
+ const R = p.rappels || {}, nbR = pu.count || 0;
+ return `<div class="card"><h2>Dans son appli</h2>
+  <h3 class="h3">🏆 Défis</h3>${D.length ? D.map(d => `<div class="kv"><span>${esc(d.defis?.titre || 'Défi')}</span><b>${d.defis?.mesure === 'temps' ? (d.resultat ? chrono(d.resultat) + (+d.resultat <= +d.defis.cible ? ' ✅' : '') : 'inscrite, pas encore de temps') : 'inscrite'}</b></div>`).join('') : '<p class="note">Pas inscrite à un défi.</p>'}
+  <h3 class="h3">📈 Ses charges</h3>${ex.length ? ex.map(e => { const L = C.filter(x => x.exercice === e), best = L.reduce((a, x) => +x.poids > +a.poids ? x : a, L[0]), last = L.at(-1);
+   return `<div class="kv"><span>${esc(e)}<br><span class="note">${L.length} fois · dernière : ${String(last.poids).replace('.', ',')} kg${last.reps ? ' × ' + last.reps : ''} le ${esc(fDate(last.le))}</span></span><b>Record ${String(best.poids).replace('.', ',')} kg</b></div>`; }).join('') : '<p class="note">Aucune charge notée.</p>'}
+  <h3 class="h3">📘 Programmes</h3>${A.length ? A.map(a => { const tot = S.filter(x => x.programme_id === a.programme_id), fait = tot.filter(x => F.has(x.id)).length;
+   return `<div class="kv"><span>${esc(a.programmes?.titre || 'Programme')}</span><b>${fait} / ${tot.length} séances</b></div>`; }).join('') : '<p class="note">Aucun programme.</p>'}
+  <h3 class="h3">🎁 Parrainage</h3><p class="note" style="margin:0">Son code : <b>${esc(p.code_parrain || '—')}</b>${marraine ? ` · parrainée par <a href="#c/${marraine.id}">${esc(nom(marraine))}</a>` : ''}${filles.length ? `<br>A parrainé : ${filles.map(f => `<a href="#c/${f.id}">${esc(nom(f))}</a>`).join(', ')}` : ''}</p>
+  <h3 class="h3">🔔 Rappels sur son téléphone</h3><p class="note" style="margin:0">${nbR ? `Activés (${nbR} appareil${nbR > 1 ? 's' : ''})${Object.entries({ seance: 'veille de séance', journal: 'journal du soir', bilan: 'bilan du samedi', messages: 'tes réponses' }).filter(([k]) => R[k] === false).map(([, l]) => ' · coupé : ' + l).join('')}` : 'Pas activés'}</p>
+  <p class="note" style="margin:12px 0 0">❤️ ${fav.count || 0} recette(s) en favori · 📸 ${sc.count || 0} assiette(s) scannée(s) · ${p.classement === false ? 'prénom caché dans les classements' : 'prénom visible dans les classements'}</p></div>`;
+}
+
 async function ficheView(id){
  if (!P.length) await loadProfils();
  const p = P.find(x => x.id === id); if (!p) { app.innerHTML = '<p>Cliente introuvable.</p>'; return; }
@@ -209,8 +239,8 @@ async function ficheView(id){
  const HUMS = ['😣','😕','😐','🙂','🤩'], MOM = { petitdej: 'Petit-déj', dejeuner: 'Déjeuner', collation: 'Collation', diner: 'Dîner' };
  const jHTML = jours.map(d => { const j = (jr || []).find(x => x.le === d) || {}, Rr = (rp || []).filter(x => x.le === d), T = (td || []).filter(x => x.le === d);
   const sum = f => Rr.reduce((a, x) => a + (+x[f] || 0), 0), k = sum('kcal');
-  const vide = !Rr.length && !T.length && j.humeur == null && j.pas == null && j.eau_ml == null && j.sommeil_h == null && !j.gratitude;
-  const resume = [j.humeur ? HUMS[j.humeur - 1] : '', j.pas != null ? '👟 ' + j.pas : '', j.eau_ml ? '💧 ' + j.eau_ml + ' ml' : '', j.sommeil_h != null ? '🌙 ' + String(j.sommeil_h).replace('.', ',') + ' h' : '', Rr.length ? '🍽️ ' + k + (p.obj_kcal ? ' / ' + p.obj_kcal : '') + ' kcal' : ''].filter(Boolean).join(' · ');
+  const vide = !Rr.length && !T.length && j.humeur == null && j.pas == null && j.kcal_actives == null && j.eau_ml == null && j.sommeil_h == null && !j.gratitude;
+  const resume = [j.humeur ? HUMS[j.humeur - 1] : '', j.pas != null ? '👟 ' + j.pas : '', j.kcal_actives ? '🔥 ' + j.kcal_actives + ' kcal brûlées' : '', j.eau_ml ? '💧 ' + j.eau_ml + ' ml' : '', j.sommeil_h != null ? '🌙 ' + String(j.sommeil_h).replace('.', ',') + ' h' : '', Rr.length ? '🍽️ ' + k + (p.obj_kcal ? ' / ' + p.obj_kcal : '') + ' kcal' : ''].filter(Boolean).join(' · ');
   return `<details class="jday" ${d === jours[0] ? 'open' : ''}><summary><b>${esc(fDate(d))}</b><span class="note">${vide ? 'Rien de noté' : resume}</span></summary>
    ${Rr.length ? `<p class="note" style="margin:6px 0">Protéines ${sum('proteines')}${p.obj_proteines ? '/' + p.obj_proteines : ''} g · Glucides ${sum('glucides')}${p.obj_glucides ? '/' + p.obj_glucides : ''} g · Lipides ${sum('lipides')}${p.obj_lipides ? '/' + p.obj_lipides : ''} g · Fibres ${sum('fibres')}${p.obj_fibres ? '/' + p.obj_fibres : ''} g</p>` + Rr.map(x => `<div class="kv"><span>${x.photo ? `<img data-rph="${esc(x.photo)}" alt="" class="rph">` : ''}<b>${MOM[x.moment] || ''}</b> · ${esc(x.texte || 'Photo du repas')}</span><span class="note" style="white-space:nowrap">${x.kcal != null ? x.kcal + ' kcal' : ''}</span></div>`).join('') : ''}
    ${j.gratitude ? `<p class="msg" style="margin:6px 0">🙏 ${esc(j.gratitude)}</p>` : ''}
@@ -226,6 +256,7 @@ async function ficheView(id){
  <div class="card"><h2>Bilans de la semaine</h2>${(bil || []).length ? bil.map(b => `<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k, l]) => b[k] ? l + ' ' + FACES[b[k] - 1] : '').filter(Boolean).join(' · ')}${b.entrainements != null ? ' · ' + b.entrainements + ' entraînement(s)' : ''}</span>${b.ressenti ? `<p class="msg" style="margin:6px 0">${esc(b.ressenti)}</p>` : ''}
   <form data-rep="${b.id}"><label for="r${b.id}">Ta réponse</label><textarea id="r${b.id}" style="min-height:70px">${esc(b.reponse)}</textarea><button class="btn small" type="submit" style="margin-top:6px">${b.reponse ? 'Modifier ma réponse' : 'Répondre'}</button></form></div>`).join('') : '<p class="muted">Aucun bilan.</p>'}</div>
  <div class="card"><h2>Son journal (7 derniers jours)</h2>${jHTML}</div>
+ ${await activiteAppHTML(p)}
  <form class="card" id="fObj"><h2>Objectifs nutrition</h2>
   <p class="note">${p.metabolisme ? `Métabolisme de base ${p.metabolisme} kcal · dépense avec son activité ${p.depense} kcal · ` : ''}${p.obj_auto === false ? 'Objectifs fixés par toi.' : 'Calculés automatiquement depuis son profil.'}</p>
   <div class="grid5">${[['obj_kcal', 'Calories'], ['obj_proteines', 'Protéines (g)'], ['obj_glucides', 'Glucides (g)'], ['obj_lipides', 'Lipides (g)'], ['obj_fibres', 'Fibres (g)']].map(([k, l]) => `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="numeric" value="${p[k] ?? ''}"></div>`).join('')}</div>
@@ -327,6 +358,8 @@ async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { 
  return await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); }
 /* ----- Défis & programmes ----- */
 async function defisProgsHTML(){
+ if (!P.length) await loadProfils();
+ const { data: DP } = await sb.from('defi_participants').select('*');
  const [{ data: D }, { data: P }, { data: S }, { data: A }] = await Promise.all([sb.from('defis').select('*').order('debut', { ascending: false }), sb.from('programmes').select('*').order('cree_le', { ascending: false }), sb.from('programme_seances').select('*').order('semaine').order('jour'), sb.from('programme_acces').select('*')]);
  const ME = { temps: 'Chrono (ex. 100 burpees, le plus rapide gagne)', pas: 'Pas par jour (moyenne)', eau: 'Jours à 1,5 L d\'eau', journal: 'Jours de journal rempli' };
  return `<details class="card"><summary>🏆 Défis du mois (${(D || []).length})</summary>
@@ -335,7 +368,9 @@ async function defisProgsHTML(){
    <div class="grid2"><div class="f"><label for="dM">Mesure</label><select id="dM">${Object.entries(ME).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><div class="f"><label for="dC">Objectif</label><input id="dC" inputmode="numeric" required placeholder="Ex. : 10000, 21, ou 7:00 pour un chrono"></div></div>
    <div class="grid2"><div class="f"><label for="dD">Début</label><input id="dD" type="date" required></div><div class="f"><label for="dF">Fin</label><input id="dF" type="date" required></div></div>
    <button class="btn small" type="submit">Lancer le défi</button></form>
-  ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.mesure === 'temps' ? Math.floor(d.cible / 60) + ' min ' + String(d.cible % 60).padStart(2, '0') : d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>`).join('')}</details>
+  ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.mesure === 'temps' ? chrono(d.cible) : d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>
+  ${(() => { const L = (DP || []).filter(x => x.defi_id === d.id).map(x => ({ ...x, p: P.find(c => c.id === x.user_id) })).sort((a, b) => d.mesure === 'temps' ? (a.resultat ?? 1e9) - (b.resultat ?? 1e9) : 0);
+   return L.length ? `<details style="margin:4px 0 10px"><summary class="note">${L.length} participante(s) · voir le classement</summary>${L.map((x, i) => `<div class="kv"><span>${d.mesure === 'temps' && x.resultat && i < 3 ? ['🥇', '🥈', '🥉'][i] : '·'} <a href="#c/${x.user_id}">${esc(x.p ? nom(x.p) : 'Cliente')}</a>${x.visible ? '' : ' <span class="note">(prénom caché aux autres)</span>'}</span><b>${d.mesure === 'temps' ? (x.resultat ? chrono(x.resultat) + (+x.resultat <= +d.cible ? ' ✅' : '') : '—') : ''}</b></div>`).join('')}</details>` : '<p class="note" style="margin:0 0 10px">Personne d\'inscrit pour le moment.</p>'; })()}`).join('')}</details>
  <details class="card"><summary>📘 Programmes (${(P || []).length})</summary>
   <form id="fP"><div class="f"><label for="pgT">Titre</label><input id="pgT" required placeholder="Ex. : Bikini Body"></div>
    <div class="f"><label for="pgS">Sous-titre</label><input id="pgS" placeholder="Ex. : 4 semaines · studio ou maison"></div>
