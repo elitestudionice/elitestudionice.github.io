@@ -175,6 +175,10 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
 .logo-btn{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.logo-btn small{display:block;color:var(--mute)}
 .map{width:100%;aspect-ratio:4/3;border:0;border-radius:18px;display:block;background:var(--card2)}
+.hat-wrap{position:relative;display:inline-block;flex:none}.hat-wrap .hat{position:absolute;width:44px;top:-22px;right:-8px;transform:rotate(22deg);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.hat-wrap.sm .hat{width:32px;top:-16px;right:-10px}
+.neige{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;transition:opacity 1.4s}.neige.fin{opacity:0}
+.neige i{position:absolute;top:-24px;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(46,39,38,.5),0 0 1px rgba(46,39,38,.6);animation:tombe linear infinite}
+@keyframes tombe{to{transform:translate3d(30px,105vh,0) rotate(220deg)}}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -741,6 +745,16 @@ const AFF = [
  "Ce qui me semblait impossible hier fait aujourd'hui partie de ma vie.",
  "Je ne subis pas ma vie : je la crée, un choix après l'autre."];
 const HUM = ['😣','😕','😐','🙂','🤩'];
+const NOEL = (() => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return (m === 11 && j >= 1) || (m === 0 && j <= 6); })();
+function flocons(){
+ if (!NOEL || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem?.('flocons')) return;
+ try { sessionStorage.setItem('flocons', '1'); } catch (e) {}
+ const box = document.createElement('div'); box.className = 'neige'; box.setAttribute('aria-hidden', 'true');
+ box.innerHTML = [...Array(34)].map(() => { const t = 10 + Math.random() * 14, d = 4 + Math.random() * 5, l = Math.random() * 100, w = Math.random() * 3;
+  return `<i style="left:${l}%;font-size:${t}px;animation-duration:${d}s;animation-delay:${w}s">❄</i>`; }).join('');
+ document.body.appendChild(box);
+ setTimeout(() => box.classList.add('fin'), 9000); setTimeout(() => box.remove(), 10500);
+}
 const ENE = ['🪫','😴','🙂','💪','⚡'];
 const MOMENTS = [['petitdej','Petit-déjeuner','🥣'],['dejeuner','Déjeuner','🍽️'],['collation','Collation','🍎'],['diner','Dîner','🌙']];
 async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -787,11 +801,11 @@ async function accueilView(){
  const st = (ic, l, v) => `<div class="st"><span class="ic" aria-hidden="true">${ic}</span><span><small>${l}</small><b>${v}</b></span></div>`;
  const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
  const B = (href, ic, t, sub, extra = '') => `<a class="bub" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
- app.innerHTML = `<div class="hello"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px;cursor:default">${initiale()}</span><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b></div></div>
+ app.innerHTML = `<div class="hello"><span class="hat-wrap"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px;cursor:default">${initiale()}</span>${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</span><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b></div></div>
  <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h}"><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
  <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
  ${bilanDu ? `<div class="alert"><b>C'est samedi : n'oublie pas ton bilan de la semaine !</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine, à envoyer avant dimanche.</p><a class="btn" href="#bilan">Faire mon bilan</a></div>` : ''}
- <a class="profil-mini" href="#edition"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
+ <a class="profil-mini" href="#edition"><span class="hat-wrap sm"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span>${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
  <a class="focus" href="${proch ? '#reservations' : '#reserver'}"><small>Ta prochaine séance</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
  ${proch ? (new Date(proch).getTime() - Date.now() < 24 * 3600e3 ? '<p class="note" style="margin:-4px 0 12px;text-align:center">Moins de 24 h avant ta séance : pour annuler, écris à Marjorie.</p>' : `<button class="btn ghost" type="button" style="margin:-2px 0 14px" data-annul="${esc(seances[0].id)}" data-quand="${esc(fDT(proch))}">Annuler cette séance</button>`) : ''}
  <div class="stats"><div class="stat"><b>${solde?.abonnee ? '∞' : String(reste).padStart(2, '0')}</b><span>${solde?.abonnee ? 'Illimité' : 'Séances restantes'}</span></div>
@@ -820,6 +834,13 @@ async function accueilView(){
  majBadge();
  const ban = $('#ban'), dots = [...$('#dots').children];
  ban.onscroll = () => { const i = Math.round(ban.scrollLeft / (ban.clientWidth + 12)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+ clearInterval(window.__ban); let pause = 0;
+ ['touchstart', 'pointerdown', 'wheel'].forEach(ev => ban.addEventListener(ev, () => { pause = Date.now() + 8000; }, { passive: true }));
+ if (dots.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) window.__ban = setInterval(() => {
+  if (!document.body.contains(ban)) return clearInterval(window.__ban);
+  if (Date.now() < pause || document.hidden) return;
+  const i = Math.round(ban.scrollLeft / (ban.clientWidth + 12)), n = (i + 1) % dots.length;
+  ban.scrollTo({ left: n * (ban.clientWidth + 12), behavior: 'smooth' }); }, 4500);
 }
 
 /* ---------- Entraînement ---------- */
@@ -1177,7 +1198,7 @@ async function route(){
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
- majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); await majObjectifs(); }
+ majBadge(); if (!serieChargee) { serieChargee = true; flocons(); loadSerie(); await majObjectifs(); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
   reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView };
  try { await V[tab](); }
