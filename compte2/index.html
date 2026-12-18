@@ -208,6 +208,13 @@ a.week{text-decoration:none}
 .alert-pack{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;background:#2E2726;color:#fff;border-radius:20px;padding:14px 16px;margin:0 0 14px;text-decoration:none}
 .alert-pack b{font-size:16px;flex:1 1 100%}.alert-pack span{font-size:13.5px;opacity:.9;flex:1}.alert-pack i{font-style:normal;font-weight:800;font-size:13px;background:var(--acc);border-radius:999px;padding:7px 12px}
 .alert-pack.doux{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(46,39,38,.06)}.alert-pack.doux i{color:#fff}
+.defi{background:linear-gradient(150deg,#fff,#F4EDEA)}.defi small{font-weight:800;letter-spacing:.12em;font-size:11.5px;color:var(--acc)}
+.progs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
+.prog-c{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;border-radius:24px;padding:16px;color:#fff;text-decoration:none;background:linear-gradient(150deg,#2E2726,#93665F) center/cover}
+.prog-c b{font-family:'Playfair Display',Georgia,serif;font-size:26px;line-height:1.1}.prog-c small{opacity:.9}.prog-c .tag{position:absolute;top:12px;left:12px;background:#F4EDEA;color:var(--ink);font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px}
+.pseance{border-bottom:1px solid var(--line);padding:6px 0}.pseance:last-child{border:0}.pseance summary{display:flex;gap:12px;align-items:center;min-height:52px;cursor:pointer;list-style:none}.pseance summary::-webkit-details-marker{display:none}.pseance input{width:24px;min-height:24px;accent-color:var(--acc);flex:none}
+.aa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aa figure{margin:0}.aa img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;background:#ddd}.aa figcaption{text-align:center;font-weight:700;margin-top:4px}
+.rp input:checked+span{text-decoration:none;color:inherit}
 .soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
 nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
 nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
@@ -376,6 +383,7 @@ function profilForm(first){
    taille_cm: num($('#ta').value), consentement_sante: $('#cs').checked,
    consentement_date: profil?.consentement_date || new Date().toISOString(),
    date_naissance: $('#dn').value || null, sexe, activite: $('#act').value || null };
+  if (first) { try { const pc = (localStorage.getItem('parrain') || '').toUpperCase(); if (pc && pc !== profil?.code_parrain) row.parrain = pc; } catch (e) {} }
   const { error } = await sb.from('profils').upsert(row);
   if (error) { toast("L'enregistrement n'a pas marché."); return; }
   if (first && row.poids_depart) await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: row.poids_depart, source: 'manuel' }, { onConflict: 'user_id,le,source' });
@@ -558,6 +566,7 @@ async function photosMensView(){
  box.innerHTML = ` <section class="card" aria-labelledby="hF"><h2 id="hF">Mes photos</h2>
   <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit.</p>
   <div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted" style="grid-column:1/-1">Aucune photo pour le moment.</p>'}</div>
+  ${(ph || []).length >= 2 ? '<button class="btn" type="button" id="bAA" style="margin-top:12px">Comparer avant / après</button>' : ''}
   <label class="btn ghost" style="margin-top:12px;color:var(--ink)" for="pf">Ajouter une photo</label>
   <input id="pf" type="file" accept="image/*" class="hidden">
  </section>
@@ -575,6 +584,7 @@ async function photosMensView(){
   ['taille','hanches','poitrine','cuisse','bras'].forEach(k => row[k] = num($('#m_' + k).value));
   const { error } = await sb.from('mensurations').insert(row); if (error) return toast("L'enregistrement n'a pas marché."); toast('Mensurations ajoutées'); photosMensView(); };
  $('#pf').onchange = e => uploadPhoto(e.target.files[0]);
+ const aa = $('#bAA'); if (aa) aa.onclick = () => avantApres(ph);
 }
 async function bilanView(){
  const { data: bil } = await sb.from('bilans').select('*').eq('user_id', user.id).order('semaine', { ascending: false }).limit(8);
@@ -847,6 +857,7 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
   <a class="week" href="#journal" aria-label="Ma semaine : ${n ? 'série de ' + n + ' jours' : 'série à lancer'}">${semaine(auj).map((d, i) => `<span class="${serie.actifs.has(d) ? 'on' : ''} ${d === auj ? 'now' : ''}"><i></i>${JOURS[i]}</span>`).join('')}</a>
   <p class="note" style="margin:8px 0 0;text-align:center">${n ? 'Continue comme ça, remplis ton journal chaque jour !' : 'Remplis ton journal aujourd\'hui pour lancer ta série.'}</p>
  </section>
+ <div id="defi"></div><div id="resume"></div><div id="rapCard"></div>
  <div class="duo">
   <a class="card mini" href="#journal"><h3>Mes stats</h3>${st('👟', 'Pas', J.pas ? Number(J.pas).toLocaleString('fr-FR') : '–')}${st('💧', 'Eau', (J.eau_ml || 0) + ' ml')}${st('🌙', 'Sommeil', J.sommeil_h ? String(J.sommeil_h).replace('.', ',') + ' h' : '–')}</a>
   <a class="card mini" href="#messages"><h3>Messages</h3><div style="font-size:32px" aria-hidden="true">💬</div><p class="note" style="margin:8px 0 0">${nl ? `<b style="color:var(--acc)">${nl} nouveau${nl > 1 ? 'x' : ''} message${nl > 1 ? 's' : ''}</b> de Marjorie` : 'Une question ? Écris à Marjorie.'}</p></a>
@@ -857,6 +868,8 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
  </nav>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
   ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
+  ${M('#parrain', '🎁', 'Parraine une amie', 'Une séance offerte pour vous deux')}
+  ${M('#rappels', '🔔', 'Mes rappels', 'Séance, journal, bilan, messages')}
   ${M('#motdepasse', '🔑', 'Mot de passe', 'Me connecter sans code')}
   ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
  </nav>
@@ -865,7 +878,8 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
  showAvatar($('#av')); showAvatar($('#av2'));
  $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); document.querySelector('.addph')?.remove(); await uploadAvatar(f); showAvatar($('#av2')); };
  $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
- majBadge();
+ majBadge(); carteDefi(); resumeSemaine();
+ etatRappels().then(e => { const b = $('#rapCard'); if (b && (e === 'proposer' || e === 'installer')) b.innerHTML = `<a class="alert-pack doux" href="#rappels"><b>🔔 Active tes rappels</b><span>Ta séance la veille, ton journal le soir, ton bilan le samedi.</span><i aria-hidden="true">Activer ›</i></a>`; });
  const ban = $('#ban'), dots = [...$('#dots').children];
  ban.onscroll = () => { const i = Math.round(ban.scrollLeft / (ban.clientWidth + 12)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
  clearInterval(window.__ban); let pause = 0;
@@ -893,10 +907,12 @@ async function entrainementView(cat){
    : `<div class="card"><p class="muted" style="margin:0">Marjorie prépare ses vidéos « ${esc(c[1])} »${lieu !== 'tout' ? ' ' + LIEUX[lieu].toLowerCase() : ''}. Elles arrivent très bientôt ici ✨</p></div>`}`;
  } else {
   const pdfs = (co || []).filter(x => x.type === 'pdf'), pr = (co || []).find(x => x.type === 'programme');
-  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Entraînement</h1></div>${seg}
-  ${pdfs.length || pr ? `<section class="card"><h2>Mes programmes</h2>${pdfs.map(d => `<div class="kv"><span>📄 <b>${esc(d.texte)}</b><br><span class="note">Envoyé le ${esc(fDate(d.le))}</span></span><button class="btn small" type="button" data-pdf="${esc(d.chemin)}">Ouvrir</button></div>`).join('')}
+  const [progH, ch] = await Promise.all([programmesHTML(), chargesHTML()]);
+  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Entraînement</h1></div>${progH}${seg}
+  ${pdfs.length || pr ? `<section class="card"><h2>Mes documents de Marjorie</h2>${pdfs.map(d => `<div class="kv"><span>📄 <b>${esc(d.texte)}</b><br><span class="note">Envoyé le ${esc(fDate(d.le))}</span></span><button class="btn small" type="button" data-pdf="${esc(d.chemin)}">Ouvrir</button></div>`).join('')}
    ${pr ? `<h3 style="margin:12px 0 4px;font-size:16px">Mes exercices de Marjorie <span class="note">· ${esc(fDate(pr.le))}</span></h3><div class="msg">${linkify(pr.texte)}</div>` : ''}</section>` : ''}
-  <div class="tiles">${CATS.map(([k, l, e]) => { const nb = V.filter(v => v.categorie === k).length; return `<a class="tile photo" href="#entrainement/${k}" style="background-image:linear-gradient(to top,rgba(46,39,38,.78),rgba(46,39,38,.08) 62%),url('/training/${k}.jpg')">${l}<small>${nb ? nb + ' vidéo' + (nb > 1 ? 's' : '') : 'Bientôt'}</small></a>`; }).join('')}</div>`;
+  <div class="tiles">${CATS.map(([k, l, e]) => { const nb = V.filter(v => v.categorie === k).length; return `<a class="tile photo" href="#entrainement/${k}" style="background-image:linear-gradient(to top,rgba(46,39,38,.78),rgba(46,39,38,.08) 62%),url('/training/${k}.jpg')">${l}<small>${nb ? nb + ' vidéo' + (nb > 1 ? 's' : '') : 'Bientôt'}</small></a>`; }).join('')}</div>${ch.html}`;
+  lierCharges(ch.C);
  }
  app.querySelectorAll('[data-lieu]').forEach(a => a.onclick = e => { e.preventDefault(); lieu = a.dataset.lieu; entrainementView(cat); });
  app.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => lire(all.find(v => v.id === b.dataset.vid)));
@@ -933,8 +949,9 @@ async function nutritionView(sub, id){
   return;
  }
  const { data: rec } = await sb.from('recettes').select('id,titre,categorie,photo,temps,kcal').order('cree_le', { ascending: false });
- const R = (rec || []).filter(r => rcat === 'tout' || r.categorie === rcat);
- app.innerHTML = head + `<div class="chips" style="margin-bottom:14px">${[['tout', 'Toutes', '']].concat(RCATS).map(([k, l, e]) => `<button class="chip" type="button" data-rc="${k}" aria-pressed="${rcat === k}">${e} ${l}</button>`).join('')}</div>
+ const { data: fvs } = await sb.from('favoris').select('ref').eq('user_id', user.id).eq('type', 'recette'); const favs = new Set((fvs || []).map(f => f.ref));
+ const R = (rec || []).filter(r => rcat === 'tout' || (rcat === 'fav' ? favs.has(r.id) : r.categorie === rcat));
+ app.innerHTML = head + `<div class="chips" style="margin-bottom:14px">${[['tout', 'Toutes', ''], ['fav', 'Favoris', '❤️']].concat(RCATS).map(([k, l, e]) => `<button class="chip" type="button" data-rc="${k}" aria-pressed="${rcat === k}">${e} ${l}</button>`).join('')}</div>
  ${R.length ? `<div class="rgrid">${R.map(r => `<a class="rcard" href="#nutrition/recette/${r.id}"><div class="ph" ${r.photo ? `style="background-image:url('${pub(r.photo)}')"` : ''}>${r.photo ? '' : (RCATS.find(c => c[0] === r.categorie)?.[2] || '🍽️')}</div><div class="t">${esc(r.titre)}<small>${[r.temps, !profil.masquer_kcal && r.kcal ? r.kcal + ' kcal' : ''].filter(Boolean).map(esc).join(' · ')}</small></div></a>`).join('')}</div>`
   : '<div class="card"><p class="muted" style="margin:0">Les recettes de Marjorie arrivent très bientôt ici 🥗</p></div>'}`;
  app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { rcat = b.dataset.rc; nutritionView(); });
@@ -995,7 +1012,8 @@ async function coursesView(head){
 }
 
 async function recetteView(id){
- const { data: r } = await sb.from('recettes').select('*').eq('id', id).maybeSingle();
+ const [{ data: r }, { data: fv }] = await Promise.all([sb.from('recettes').select('*').eq('id', id).maybeSingle(), sb.from('favoris').select('ref').eq('user_id', user.id).eq('type', 'recette').eq('ref', id)]);
+ let fav = !!(fv || []).length;
  if (!r) { app.innerHTML = '<a class="back" href="#nutrition">‹ Nutrition</a><p class="muted">Recette introuvable.</p>'; return; }
  const ing = String(r.ingredients || '').split(/\n+/).map(s => s.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
  const eta = String(r.etapes || '').split(/\n+/).map(s => s.replace(/^\s*\d+\s*[.)-]\s*/, '').trim()).filter(Boolean);
@@ -1003,10 +1021,16 @@ async function recetteView(id){
  app.innerHTML = `<a class="back" href="#nutrition">‹ Nutrition</a>
  <div class="rhero" ${r.photo ? `style="background-image:url('${pub(r.photo)}')"` : ''}>${r.photo ? '' : '🍽️'}</div>
  <div class="ptitle"><small>${esc(RCATS.find(c => c[0] === r.categorie)?.[1] || 'Recette')}</small><h1 style="font-size:30px">${esc(r.titre)}</h1></div>
+ <div class="row2" style="margin-bottom:12px"><button class="btn ghost small" type="button" id="rFav" aria-pressed="${fav}">${fav ? '❤️ Favori' : '🤍 Favori'}</button><button class="btn ghost small" type="button" id="rCourses">🛒 Ajouter aux courses</button></div>
  ${r.temps || r.portions ? `<p class="note">${[r.temps && '⏱ ' + r.temps, r.portions && '🍽 ' + r.portions].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
  ${M.length ? `<div class="macros card">${M.map(m => `<div><b>${m[2]}${m[0] === 'kcal' ? '' : ' g'}</b><small>${m[1]}</small></div>`).join('')}</div>` : ''}
  ${ing.length ? `<section class="card"><h2>Ingrédients</h2><ul class="ing">${ing.map(l => `<li>${esc(l)}</li>`).join('')}</ul></section>` : ''}
  ${eta.length ? `<section class="card"><h2>Préparation</h2><ol class="steps">${eta.map(l => `<li>${esc(l)}</li>`).join('')}</ol></section>` : ''}`;
+ $('#rFav').onclick = async () => { const r2 = fav ? await sb.from('favoris').delete().eq('user_id', user.id).eq('type', 'recette').eq('ref', id) : await sb.from('favoris').insert({ user_id: user.id, type: 'recette', ref: id });
+  if (r2.error) return toast('Pas enregistré'); fav = !fav; const b = $('#rFav'); b.textContent = fav ? '❤️ Favori' : '🤍 Favori'; b.setAttribute('aria-pressed', fav); toast(fav ? 'Ajoutée à tes favoris ❤️' : 'Retirée de tes favoris'); };
+ $('#rCourses').onclick = async () => { if (!ing.length) return toast('Pas d\'ingrédients pour cette recette.');
+  const { error } = await sb.from('courses').insert(ing.map(a => ({ user_id: user.id, semaine: monday(), article: a, rayon: 'Recette : ' + r.titre }))); if (error) return toast("Pas ajouté, réessaie.");
+  toast(`🛒 ${ing.length} ingrédients ajoutés à ta liste`); };
 }
 
 /* ---------- Ajouter un aliment (liste + code-barres) ---------- */
@@ -1228,6 +1252,157 @@ async function journalView(jour){
  if (jour === auj) await evolutionView();
 }
 
+/* ---------- Rappels sur le téléphone ---------- */
+const VAPID = 'BAi881izaIW0Ht5b9rm3mSGz8ojgErmXzHpftaazPMoQlfSqyBWMbeqpcLHyIULvcQuwAiwJi3jO7-ckSNLPa_U';
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const swPret = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js', { scope: './' }).then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+const estIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function etatRappels(){
+ const reg = await swPret;
+ if (!reg || !('PushManager' in window) || !('Notification' in window)) return estIOS && !installee ? 'installer' : 'impossible';
+ if (Notification.permission === 'denied') return 'bloque';
+ const sub = await reg.pushManager.getSubscription();
+ if (sub && Notification.permission === 'granted') { sb.from('push_clientes').upsert({ endpoint: sub.endpoint, user_id: user.id, abo: sub.toJSON() }); return 'actif'; }
+ return 'proposer';
+}
+async function activerRappels(){
+ const reg = await swPret; if (!reg) return toast('Ton téléphone ne gère pas les notifications ici.');
+ const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications refusées. Tu peux les autoriser dans les réglages du téléphone.');
+ try { const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+  const { error } = await sb.from('push_clientes').upsert({ endpoint: s.endpoint, user_id: user.id, abo: s.toJSON() }); if (error) throw error;
+  fete('🔔 Rappels activés !'); } catch (e) { toast("L'activation n'a pas marché, réessaie."); }
+}
+async function rappelsView(){
+ const e = await etatRappels(), R = { seance: true, journal: true, bilan: true, messages: true, ...(profil.rappels || {}) };
+ const L = [['seance', '📅 La veille de ma séance', 'Vers 18 h, avec l\'heure du rendez-vous'], ['journal', '📔 Mon journal du soir', 'Vers 20 h 30, si je ne l\'ai pas encore rempli'], ['bilan', '📝 Mon bilan du samedi', 'Le samedi matin, s\'il n\'est pas fait'], ['messages', '💬 Les réponses de Marjorie', 'Dès qu\'elle m\'écrit']];
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><h1 style="font-size:30px">Mes rappels</h1></div>
+ <section class="card">${e === 'actif' ? '<p style="margin:0">✅ Les rappels sont activés sur ce téléphone.</p>'
+  : e === 'installer' ? "<p style=\"margin:0\">Sur iPhone, les rappels marchent quand l'appli est sur ton écran d'accueil : dans Safari, touche <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b>, ouvre l'appli depuis l'icône et reviens ici.</p>"
+  : e === 'bloque' ? "<p style=\"margin:0\">Les notifications sont bloquées. Va dans <b>Réglages → Notifications → Elite</b> pour les autoriser.</p>"
+  : e === 'impossible' ? '<p style="margin:0">Ce navigateur ne gère pas les notifications.</p>'
+  : '<p style="margin:0 0 12px">Reçois un petit rappel sur ton téléphone pour ne rien oublier.</p><button class="btn" type="button" id="rOn">🔔 Activer mes rappels</button>'}</section>
+ <section class="card"><h2>Ce que je veux recevoir</h2>${L.map(([k, t, d]) => `<div class="todo rp"><label><input type="checkbox" data-rp="${k}" ${R[k] ? 'checked' : ''}><span><b>${t}</b><small class="note" style="display:block">${d}</small></span></label></div>`).join('')}</section>`;
+ const on = $('#rOn'); if (on) on.onclick = async () => { await activerRappels(); rappelsView(); };
+ app.querySelectorAll('[data-rp]').forEach(c => c.onchange = async () => { R[c.dataset.rp] = c.checked; const { error } = await sb.from('profils').update({ rappels: R }).eq('id', user.id); if (error) return toast('Pas enregistré'); profil.rappels = R; toast('Enregistré ✓'); });
+}
+
+/* ---------- Résumé de la semaine ---------- */
+async function resumeSemaine(){
+ const box = $('#resume'); if (!box) return;
+ const d = new Date(); d.setHours(12); const wd = (d.getDay() + 6) % 7;
+ if (wd !== 6 && wd !== 0) return; // dimanche ou lundi
+ const lundi = new Date(d); lundi.setDate(d.getDate() - wd - (wd === 0 ? 7 : 0)); const deb = dISO(lundi), fin = dISO(new Date(lundi.getTime() + 6 * 864e5));
+ const [{ data: j }, { data: r }, { data: s }] = await Promise.all([
+  sb.from('journal').select('*').eq('user_id', user.id).gte('le', deb).lte('le', fin),
+  sb.from('repas').select('le').eq('user_id', user.id).gte('le', deb).lte('le', fin),
+  sb.from('seances').select('debut').eq('email', user.email).neq('statut', 'annule').gte('debut', deb + 'T00:00:00').lte('debut', fin + 'T23:59:59')]);
+ const J = j || [], pas = J.filter(x => x.pas), act = new Set([...J.map(x => x.le), ...(r || []).map(x => x.le)]);
+ const moyPas = pas.length ? Math.round(pas.reduce((a, x) => a + x.pas, 0) / pas.length) : null, eau = J.filter(x => (x.eau_ml || 0) >= 1500).length;
+ box.innerHTML = `<section class="card resume"><h2>${wd === 6 ? 'Ta semaine en résumé' : 'Ta semaine dernière'}</h2>
+  <div class="sem-top"><span><b>${act.size}/7</b><span>jours notés</span></span><span><b>${(s || []).length}</b><span>séance${(s || []).length > 1 ? 's' : ''}</span></span><span><b>${moyPas != null ? (moyPas / 1000).toFixed(1).replace('.', ',') + 'k' : '–'}</b><span>pas / jour</span></span></div>
+  <p class="note" style="margin:0">💧 ${eau} jour${eau > 1 ? 's' : ''} à 1,5 L d'eau · 🍽️ ${(r || []).length} repas notés. ${act.size >= 5 ? 'Superbe régularité, bravo !' : act.size >= 3 ? 'Belle semaine, on vise encore mieux la prochaine !' : 'Chaque petit pas compte : on repart de plus belle cette semaine !'}</p></section>`;
+}
+
+/* ---------- Défi du mois ---------- */
+const MES = { pas: ['pas par jour en moyenne', v => Math.round(v).toLocaleString('fr-FR')], eau: ['jours à 1,5 L', v => Math.round(v)], journal: ['jours de journal', v => Math.round(v)] };
+async function carteDefi(){
+ const box = $('#defi'); if (!box) return;
+ const auj = today();
+ const { data: D } = await sb.from('defis').select('*').lte('debut', auj).gte('fin', auj).order('debut', { ascending: false }).limit(1);
+ const d = D?.[0]; if (!d) return;
+ const [{ data: moi }, { data: cl }] = await Promise.all([sb.from('defi_participants').select('*').eq('defi_id', d.id).eq('user_id', user.id).maybeSingle(), sb.rpc('classement_defi', { d: d.id })]);
+ const m = MES[d.mesure] || MES.journal, mon = (cl || []).find(x => x.moi), rang = (cl || []).findIndex(x => x.moi) + 1;
+ box.innerHTML = `<section class="card defi"><small>🏆 DÉFI DU MOMENT · jusqu'au ${esc(fDate(d.fin))}</small><h2 style="margin:4px 0 4px">${esc(d.titre)}</h2>${d.description ? `<p class="note" style="margin:0 0 10px">${esc(d.description)}</p>` : ''}
+  ${moi ? `<p style="margin:0 0 10px"><b>${m[1](mon?.score || 0)}</b> ${m[0]} · objectif ${m[1](d.cible)}${rang ? ` · ${rang}<sup>${rang === 1 ? 're' : 'e'}</sup> sur ${(cl || []).length}` : ''}</p>
+   <div class="prog"><i style="width:${Math.min(100, Math.round((mon?.score || 0) / d.cible * 100))}%"></i></div><a class="btn ghost small" href="#defi/${d.id}" style="margin-top:8px">Voir le classement</a>`
+  : `<button class="btn" type="button" id="dJoin">Je relève le défi</button>`}</section>`;
+ const b = $('#dJoin'); if (b) b.onclick = async () => { const { error } = await sb.from('defi_participants').insert({ defi_id: d.id, user_id: user.id, visible: true }); if (error) return toast('Inscription impossible, réessaie.'); fete('🏆 C\'est parti pour le défi !'); carteDefi(); };
+}
+async function defiView(id){
+ const [{ data: d }, { data: cl }, { data: moi }] = await Promise.all([sb.from('defis').select('*').eq('id', id).maybeSingle(), sb.rpc('classement_defi', { d: id }), sb.from('defi_participants').select('*').eq('defi_id', id).eq('user_id', user.id).maybeSingle()]);
+ if (!d) { app.innerHTML = '<a class="back" href="#accueil">‹ Mon espace</a><p class="muted">Défi introuvable.</p>'; return; }
+ const m = MES[d.mesure] || MES.journal;
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><small>DÉFI DU MOMENT</small><h1 style="font-size:30px">${esc(d.titre)}</h1></div><p class="note">Du ${esc(fDate(d.debut))} au ${esc(fDate(d.fin))} · objectif ${m[1](d.cible)} ${m[0]}</p>
+ <section class="card"><h2>Classement</h2>${(cl || []).map((x, i) => `<div class="kv" ${x.moi ? 'style="font-weight:800"' : ''}><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.'} ${esc(x.prenom)}${x.moi ? ' (moi)' : ''}</span><b>${m[1](x.score)}</b></div>`).join('') || '<p class="muted">Personne pour le moment.</p>'}</section>
+ ${moi ? `<section class="card"><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="dVis" style="width:22px;min-height:22px" ${moi.visible ? 'checked' : ''}> Afficher mon prénom dans le classement</label></section>` : ''}`;
+ const v = $('#dVis'); if (v) v.onchange = async () => { await sb.from('defi_participants').update({ visible: v.checked }).eq('defi_id', id).eq('user_id', user.id); toast('Enregistré ✓'); };
+}
+
+/* ---------- Parrainage ---------- */
+function parrainView(){
+ const code = profil.code_parrain || '', lien = `https://elitestudionice.fr/?parrain=${code}`;
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><h1 style="font-size:30px">Parraine une amie</h1></div>
+ <section class="card" style="text-align:center"><div style="font-size:48px">🎁</div><h2>Une séance offerte pour vous deux</h2>
+  <p class="note">Envoie ton lien à une amie. Quand elle crée son compte et achète son premier pack, vous recevez <b>chacune une séance offerte</b>, ajoutée automatiquement.</p>
+  <p style="font-size:26px;font-weight:800;letter-spacing:.14em;margin:10px 0">${esc(code)}</p>
+  <button class="btn" type="button" id="pShare">Partager mon lien</button></section>`;
+ $('#pShare').onclick = async () => { const t = `Je m'entraîne chez Elite Studio à Nice avec Marjorie et j'adore 💪 Avec mon lien, on gagne chacune une séance offerte : ${lien}`;
+  try { if (navigator.share) await navigator.share({ title: 'Elite Studio', text: t }); else { await navigator.clipboard.writeText(t); toast('Lien copié !'); } } catch (e) {} };
+}
+
+/* ---------- Suivi des charges ---------- */
+const EXOS = ['Squat', 'Hip thrust', 'Soulevé de terre', 'Soulevé de terre jambes tendues', 'Fentes', 'Presse à cuisses', 'Développé couché', 'Développé militaire', 'Rowing', 'Tirage vertical', 'Curl biceps', 'Extension triceps', 'Élévations latérales', 'Kettlebell swing', 'Abducteurs'];
+async function chargesHTML(){
+ const { data } = await sb.from('charges').select('*').eq('user_id', user.id).order('le');
+ const C = data || [], ex = [...new Set(C.map(x => x.exercice))];
+ return { C, ex, html: `<section class="card" id="charges"><h2>📈 Mes charges</h2><p class="note" style="margin-top:-4px">Note tes poids sur les exercices pour voir ta force progresser.</p>
+  <form id="fC"><div class="f"><label for="cE">Exercice</label><input id="cE" list="cEx" required placeholder="Ex. : Hip thrust"><datalist id="cEx">${EXOS.concat(ex).filter((v, i, a) => a.indexOf(v) === i).map(e => `<option value="${esc(e)}">`).join('')}</datalist></div>
+   <div class="row2"><div class="f"><label for="cP">Poids (kg)</label><input id="cP" inputmode="decimal" required></div><div class="f"><label for="cR">Répétitions</label><input id="cR" inputmode="numeric"></div></div>
+   <button class="btn" type="submit">Ajouter</button></form>
+  ${ex.length ? `<div class="chips" style="margin:14px 0 8px">${ex.map((e, i) => `<button type="button" class="chip" data-ex="${esc(e)}" aria-pressed="${i === 0}">${esc(e)}</button>`).join('')}</div><div id="cG"></div>` : ''}</section>` };
+}
+function lierCharges(C){
+ const g = e => { const L = C.filter(x => x.exercice === e), best = Math.max(...L.map(x => +x.poids));
+  $('#cG').innerHTML = `<p class="note" style="margin:0 0 6px">Record : <b>${String(best).replace('.', ',')} kg</b> · ${L.length} séance${L.length > 1 ? 's' : ''} notée${L.length > 1 ? 's' : ''}</p>` + chart(L.map(x => ({ le: x.le, poids: +x.poids })), null); };
+ const b0 = app.querySelector('[data-ex]'); if (b0) g(b0.dataset.ex);
+ app.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-ex]').forEach(x => x.setAttribute('aria-pressed', x === b)); g(b.dataset.ex); });
+ $('#fC').onsubmit = async e => { e.preventDefault(); const p = num($('#cP').value); if (!p) return;
+  const ex = $('#cE').value.trim(), avant = Math.max(0, ...C.filter(x => x.exercice === ex).map(x => +x.poids));
+  const { error } = await sb.from('charges').insert({ user_id: user.id, exercice: ex, poids: p, reps: num($('#cR').value) }); if (error) return toast('Pas enregistré, réessaie.');
+  if (avant && p > avant) fete(`🏋️‍♀️ Nouveau record sur ${ex} !`); else toast('Enregistré ✓'); entrainementView(); };
+}
+
+/* ---------- Programmes ---------- */
+async function programmesHTML(){
+ const [{ data: P }, { data: A }] = await Promise.all([sb.from('programmes').select('*').eq('actif', true).order('ordre'), sb.from('programme_acces').select('programme_id')]);
+ const acc = new Set((A || []).map(a => a.programme_id));
+ if (!(P || []).length) return '';
+ return `<h2 style="margin:4px 0 10px">Programmes</h2><div class="progs">${P.map(p => `<a class="prog-c" href="${acc.has(p.id) ? '#programme/' + p.id : (p.lien_stripe ? p.lien_stripe + '?prefilled_email=' + encodeURIComponent(user.email) : '#programme/' + p.id)}" style="${p.photo ? `background-image:linear-gradient(to top,rgba(46,39,38,.8),rgba(46,39,38,.1) 60%),url('${pub(p.photo)}')` : ''}">
+  <span class="tag">${acc.has(p.id) ? 'Mon programme' : p.lien_stripe ? (p.prix ? esc(p.prix) : 'Débloquer') : 'Bientôt'}</span><b>${esc(p.titre)}</b><small>${esc(p.sous_titre || p.semaines + ' semaines')}</small></a>`).join('')}</div>`;
+}
+async function programmeView(id){
+ const [{ data: p }, { data: S }, { data: F }, { data: A }] = await Promise.all([sb.from('programmes').select('*').eq('id', id).maybeSingle(), sb.from('programme_seances').select('*').eq('programme_id', id).order('semaine').order('jour'), sb.from('programme_faits').select('seance_id').eq('user_id', user.id), sb.from('programme_acces').select('debut').eq('programme_id', id)]);
+ if (!p) { app.innerHTML = '<a class="back" href="#entrainement">‹ Training</a><p class="muted">Programme introuvable.</p>'; return; }
+ const ok = (A || []).length, faits = new Set((F || []).map(f => f.seance_id)), SS = S || [];
+ const pct = SS.length ? Math.round(SS.filter(x => faits.has(x.id)).length / SS.length * 100) : 0;
+ app.innerHTML = `<a class="back" href="#entrainement">‹ Training</a>
+ <div class="rhero" ${p.photo ? `style="background-image:url('${pub(p.photo)}')"` : ''}>${p.photo ? '' : '🏋️‍♀️'}</div>
+ <div class="ptitle"><small>PROGRAMME · ${p.semaines} SEMAINES</small><h1 style="font-size:30px">${esc(p.titre)}</h1></div>${p.description ? `<p class="msg">${esc(p.description)}</p>` : ''}
+ ${ok ? `<div class="prog" aria-label="Avancement ${pct} %"><i style="width:${pct}%"></i></div><p class="note">${pct} % du programme fait</p>
+  ${[...new Set(SS.map(x => x.semaine))].map(w => `<section class="card"><h2>Semaine ${w}</h2>${SS.filter(x => x.semaine === w).map(x => `<details class="pseance"><summary><input type="checkbox" data-pf="${x.id}" ${faits.has(x.id) ? 'checked' : ''} aria-label="Séance faite"><span><b>Jour ${x.jour} · ${esc(x.titre)}</b><small class="note" style="display:block">${esc(LIEUX[x.lieu] || '')}</small></span></summary>${x.contenu ? `<div class="msg" style="margin-top:8px">${linkify(x.contenu)}</div>` : ''}</details>`).join('')}</section>`).join('') || '<p class="muted">Les séances arrivent très bientôt.</p>'}`
+  : `<section class="card"><p style="margin:0 0 12px">${p.lien_stripe ? 'Débloque ce programme pour accéder à toutes les séances, semaine par semaine.' : 'Ce programme arrive très bientôt. Marjorie te préviendra dès son ouverture !'}</p>${p.lien_stripe ? `<a class="btn" href="${esc(p.lien_stripe)}?prefilled_email=${encodeURIComponent(user.email)}">Débloquer${p.prix ? ' · ' + esc(p.prix) : ''}</a>` : ''}</section>`}`;
+ app.querySelectorAll('[data-pf]').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = async () => {
+  const r = c.checked ? await sb.from('programme_faits').insert({ user_id: user.id, seance_id: c.dataset.pf }) : await sb.from('programme_faits').delete().eq('user_id', user.id).eq('seance_id', c.dataset.pf);
+  if (r.error) { c.checked = !c.checked; return toast('Pas enregistré'); } if (c.checked) { const n = app.querySelectorAll('[data-pf]:checked').length; n === SS.length ? fete('🎉 Programme terminé, bravo !') : toast('Séance cochée ✓'); } }; });
+}
+
+/* ---------- Avant / après ---------- */
+async function avantApres(ph){
+ const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(p => p.chemin), 3600);
+ const L = ph.map((p, i) => ({ le: p.le, u: urls?.[i]?.signedUrl })).filter(x => x.u).sort((a, b) => a.le < b.le ? -1 : 1);
+ if (L.length < 2) return toast('Il faut au moins 2 photos.');
+ const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Avant / après');
+ const opt = sel => L.map((x, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(fDate(x.le))}</option>`).join('');
+ el.innerHTML = `<div class="sheet-h"><b>Avant / après</b><button class="x" type="button" aria-label="Fermer">×</button></div><div class="sheet-b">
+  <div class="row2"><div class="f"><label for="aA">Avant</label><select id="aA">${opt(0)}</select></div><div class="f"><label for="aB">Après</label><select id="aB">${opt(L.length - 1)}</select></div></div>
+  <div class="aa"><figure><img id="iA" alt="Photo avant"><figcaption>Avant</figcaption></figure><figure><img id="iB" alt="Photo après"><figcaption>Après</figcaption></figure></div>
+  <p class="note">Ces photos restent privées : seule Marjorie peut les voir.</p></div>`;
+ const maj = () => { el.querySelector('#iA').src = L[+el.querySelector('#aA').value].u; el.querySelector('#iB').src = L[+el.querySelector('#aB').value].u; };
+ el.querySelector('#aA').onchange = maj; el.querySelector('#aB').onchange = maj; maj();
+ const fermer = () => { el.remove(); document.body.style.overflow = ''; }; el.querySelector('.x').onclick = fermer;
+ document.body.appendChild(el); document.body.style.overflow = 'hidden';
+}
+
 /* ---------- Infos du studio (logo) ---------- */
 $('#logoBtn').onclick = () => {
  const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Infos du studio');
@@ -1282,7 +1457,7 @@ const SKEL = '<div class="skel" aria-hidden="true"><i style="height:64px;width:5
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', parrain: 'accueil', defi: 'accueil', programme: 'entrainement' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1293,7 +1468,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL ? 3600 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a) };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }

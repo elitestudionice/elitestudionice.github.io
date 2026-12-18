@@ -163,7 +163,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:15px;text-align:center}
 </div></footer>
 
 <script src="compte/config.js"></script>
-<script>
+<script>try{const pp=new URLSearchParams(location.search).get('parrain');if(pp)localStorage.setItem('parrain',pp.toUpperCase().slice(0,12))}catch(e){}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card=o=>`<div class="offer"${o.id?` id="o-${o.id}"`:''}><b>${esc(o.t)}${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}</b><span class="price">${o.old?`<s style="font-size:15px;font-weight:600;color:var(--mute);margin-right:6px">${esc(o.old)}</s>`:''}${esc(o.p)}</span><p>${esc(o.d)}</p><a class="btn${o.ghost?' ghost':''}" href="${o.u}">${esc(o.b)}</a></div>`;

@@ -325,10 +325,56 @@ const opt = (L, v) => L.map(([k, l]) => `<option value="${k}" ${k === v ? 'selec
 async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
  return await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); }
+/* ----- Défis & programmes ----- */
+async function defisProgsHTML(){
+ const [{ data: D }, { data: P }, { data: S }, { data: A }] = await Promise.all([sb.from('defis').select('*').order('debut', { ascending: false }), sb.from('programmes').select('*').order('cree_le', { ascending: false }), sb.from('programme_seances').select('*').order('semaine').order('jour'), sb.from('programme_acces').select('*')]);
+ const ME = { pas: 'Pas par jour (moyenne)', eau: 'Jours à 1,5 L d\'eau', journal: 'Jours de journal rempli' };
+ return `<details class="card"><summary>🏆 Défis du mois (${(D || []).length})</summary>
+  <form id="fD"><div class="f"><label for="dT">Titre</label><input id="dT" required placeholder="Ex. : 10 000 pas par jour en janvier"></div>
+   <div class="f"><label for="dX">Description</label><input id="dX" placeholder="Ex. : On bouge ensemble pour bien commencer l'année !"></div>
+   <div class="grid2"><div class="f"><label for="dM">Mesure</label><select id="dM">${Object.entries(ME).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><div class="f"><label for="dC">Objectif</label><input id="dC" inputmode="numeric" required placeholder="Ex. : 10000 ou 21"></div></div>
+   <div class="grid2"><div class="f"><label for="dD">Début</label><input id="dD" type="date" required></div><div class="f"><label for="dF">Fin</label><input id="dF" type="date" required></div></div>
+   <button class="btn small" type="submit">Lancer le défi</button></form>
+  ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>`).join('')}</details>
+ <details class="card"><summary>📘 Programmes (${(P || []).length})</summary>
+  <form id="fP"><div class="f"><label for="pgT">Titre</label><input id="pgT" required placeholder="Ex. : Bikini Body"></div>
+   <div class="f"><label for="pgS">Sous-titre</label><input id="pgS" placeholder="Ex. : 4 semaines · studio ou maison"></div>
+   <div class="f"><label for="pgD">Description</label><textarea id="pgD" style="min-height:70px"></textarea></div>
+   <div class="grid2"><div class="f"><label for="pgW">Semaines</label><input id="pgW" inputmode="numeric" value="4"></div><div class="f"><label for="pgPx">Prix affiché</label><input id="pgPx" placeholder="Ex. : 49 €"></div></div>
+   <div class="f"><label for="pgL">Lien de paiement Stripe (facultatif)</label><input id="pgL" placeholder="https://buy.stripe.com/…"></div>
+   <div class="f"><label for="pgF">Photo</label><input id="pgF" type="file" accept="image/*"></div>
+   <button class="btn small" type="submit">Créer le programme</button></form>
+  ${(P || []).map(p => { const SS = (S || []).filter(x => x.programme_id === p.id), AA = (A || []).filter(a => a.programme_id === p.id);
+   return `<div class="card" style="background:var(--card2);margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.titre)}</b><span><button class="btn ghost small" data-pact="${p.id}" data-v="${p.actif ? 0 : 1}">${p.actif ? 'Masquer' : 'Afficher'}</button> <button class="btn ghost small" data-pdel="${p.id}">Supprimer</button></span></div>
+    <p class="note">${SS.length} séance(s) · ${AA.length} cliente(s) · ${p.lien_stripe ? 'paiement Stripe relié' : 'pas encore de paiement'}</p>
+    ${SS.map(x => `<div class="kv"><span>S${x.semaine} · J${x.jour} · ${esc(x.titre)}</span><button class="btn ghost small" data-sdel="${x.id}">×</button></div>`).join('')}
+    <form data-addS="${p.id}" style="margin-top:8px"><div class="grid5"><div class="f"><label>Semaine</label><input name="w" inputmode="numeric" required></div><div class="f"><label>Jour</label><input name="j" inputmode="numeric" required></div><div class="f" style="grid-column:span 2"><label>Titre de la séance</label><input name="t" required placeholder="Ex. : Fessiers & cardio"></div><div class="f"><label>Où</label><select name="l">${opt(LIEUX)}</select></div></div>
+     <div class="f"><label>Contenu (exercices, séries, liens)</label><textarea name="c" style="min-height:70px"></textarea></div><button class="btn small" type="submit">Ajouter la séance</button></form>
+    <form data-acc="${p.id}" style="margin-top:10px;display:flex;gap:8px"><input name="e" type="email" required placeholder="E-mail de la cliente"><button class="btn small" type="submit">Donner l'accès</button></form>
+    ${AA.map(a => `<div class="kv"><span class="note">${esc(a.email)} · depuis le ${esc(fDate(a.debut))}</span><button class="btn ghost small" data-adel="${p.id}|${esc(a.email)}">Retirer</button></div>`).join('')}</div>`; }).join('')}</details>`;
+}
+function lierDefisProgs(){
+ $('#fD').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('defis').insert({ titre: $('#dT').value.trim(), description: $('#dX').value.trim() || null, mesure: $('#dM').value, cible: num($('#dC').value) || 1, debut: $('#dD').value, fin: $('#dF').value });
+  toast(error ? 'Erreur' : 'Défi lancé 🏆'); contenusView(); };
+ app.querySelectorAll('[data-dd]').forEach(b => b.onclick = async () => { if (!confirm('Retirer ce défi ?')) return; await sb.from('defis').delete().eq('id', b.dataset.dd); contenusView(); });
+ $('#fP').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true;
+  const row = { titre: $('#pgT').value.trim(), sous_titre: $('#pgS').value.trim() || null, description: $('#pgD').value.trim() || null, semaines: +$('#pgW').value || 4, prix: $('#pgPx').value.trim() || null, lien_stripe: $('#pgL').value.trim() || null };
+  try { const f = $('#pgF').files[0]; if (f) { const blob = await versJpeg(f, 1200), ch = `programmes/${Date.now()}.jpg`; const up = await sb.storage.from('medias').upload(ch, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error; row.photo = ch; }
+   const { error } = await sb.from('programmes').insert(row); if (error) throw error; toast('Programme créé'); contenusView(); } catch (err) { b.disabled = false; toast('Erreur'); } };
+ app.querySelectorAll('[data-pact]').forEach(b => b.onclick = async () => { await sb.from('programmes').update({ actif: b.dataset.v === '1' }).eq('id', b.dataset.pact); contenusView(); });
+ app.querySelectorAll('[data-pdel]').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce programme et ses séances ?')) return; await sb.from('programmes').delete().eq('id', b.dataset.pdel); contenusView(); });
+ app.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => { await sb.from('programme_seances').delete().eq('id', b.dataset.sdel); contenusView(); });
+ app.querySelectorAll('[data-adds]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const F = new FormData(f);
+  const { error } = await sb.from('programme_seances').insert({ programme_id: f.dataset.adds, semaine: +F.get('w'), jour: +F.get('j'), titre: F.get('t'), lieu: F.get('l'), contenu: F.get('c') || null }); toast(error ? 'Erreur' : 'Séance ajoutée'); contenusView(); });
+ app.querySelectorAll('[data-acc]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const em = new FormData(f).get('e').trim().toLowerCase();
+  const { error } = await sb.from('programme_acces').upsert({ programme_id: f.dataset.acc, email: em }); toast(error ? 'Erreur' : 'Accès donné'); contenusView(); });
+ app.querySelectorAll('[data-adel]').forEach(b => b.onclick = async () => { const [pid, em] = b.dataset.adel.split('|'); await sb.from('programme_acces').delete().eq('programme_id', pid).eq('email', em); contenusView(); });
+}
+
 async function contenusView(){
  const [{ data: rec }, { data: vid }] = await Promise.all([sb.from('recettes').select('*').order('cree_le', { ascending: false }), sb.from('videos').select('*').order('cree_le', { ascending: false })]);
- const R0 = rec || [], V0 = vid || [];
- app.innerHTML = `<h1>Recettes & vidéos</h1><p class="sub">Ce que tu ajoutes ici apparaît tout de suite dans l'appli des clientes : Nutrition et Training.</p>
+ const R0 = rec || [], V0 = vid || [], DP = await defisProgsHTML();
+ app.innerHTML = `<h1>Contenus</h1><p class="sub">Ce que tu ajoutes ici apparaît tout de suite dans l'appli des clientes : programmes, défis, vidéos et recettes.</p>${DP}
  <details class="card" id="dV"><summary>➕ Ajouter une vidéo</summary>
   <form id="fV"><div class="f"><label for="vT">Titre</label><input id="vT" required placeholder="Ex. : Gainage 10 minutes"></div>
    <div class="grid2"><div class="f"><label for="vC">Catégorie</label><select id="vC">${opt(VCATS)}</select></div><div class="f"><label for="vL">Où</label><select id="vL">${opt(LIEUX)}</select></div></div>
@@ -348,6 +394,7 @@ async function contenusView(){
    <div class="grid5">${[['rK','Calories'],['rPr','Protéines (g)'],['rG','Glucides (g)'],['rL','Lipides (g)']].map(([k, l]) => `<div class="f"><label for="${k}">${l}</label><input id="${k}" inputmode="numeric"></div>`).join('')}</div>
    <button class="btn" type="submit" id="bR">Publier la recette</button> <button class="btn ghost hidden" type="button" id="bRa">Annuler la modification</button></form></details>
  <div class="card"><h2>Mes recettes (${R0.length})</h2>${R0.map(r => `<div class="mini-row">${r.photo ? `<img src="${esc(pub(r.photo))}" alt="" loading="lazy">` : '<span class="ph">🍽️</span>'}<span class="grow"><b>${esc(r.titre)}</b><small>${esc((RCATS.find(c => c[0] === r.categorie) || [, r.categorie])[1])}${r.kcal != null ? ' · ' + r.kcal + ' kcal' : ''}</small></span><button class="btn ghost small" data-er="${r.id}">Modifier</button> <button class="btn ghost small" data-dr="${r.id}">Retirer</button></div>`).join('') || '<p class="muted">Aucune recette.</p>'}</div>`;
+ lierDefisProgs();
  $('#fV').onsubmit = async e => { e.preventDefault(); const b = e.submitter; const url = $('#vU').value.trim(), f = $('#vF').files[0];
   if (!url && !f) return toast('Ajoute un lien ou un fichier vidéo.'); if (f && f.size > 50 * 1024 * 1024) return toast('Vidéo trop lourde (50 Mo maximum). Mets-la sur YouTube en « non répertoriée » et colle le lien.');
   b.disabled = true; b.textContent = 'Envoi…'; let chemin = null;
