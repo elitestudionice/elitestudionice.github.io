@@ -131,6 +131,7 @@ header.top .serie-pill{margin-left:auto;display:flex;align-items:center;gap:6px;
 .player{position:fixed;inset:0;background:rgba(20,16,15,.94);z-index:40;display:flex;flex-direction:column;justify-content:center;padding:18px}
 .player .box{max-width:640px;margin:0 auto;width:100%}
 .player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+.player iframe.ig{aspect-ratio:auto;height:72vh;max-width:420px;margin:0 auto;display:block;background:#fff}
 .player video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 .player h2{color:#fff;margin:14px 0 4px}.player p{color:#D3B9B2;margin:0;white-space:pre-wrap}
 .player .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}
@@ -919,8 +920,9 @@ async function entrainementView(cat){
 }
 function lire(v){
  if (!v) return;
- const u = v.url || '', y = u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
- const media = y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&playsinline=1" title="${esc(v.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+ const u = v.url || '', y = u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/), ig = u.match(/instagram\.com\/(?:reels?|p)\/([\w-]+)/);
+ const media = ig ? `<iframe class="ig" src="https://www.instagram.com/reel/${ig[1]}/embed/" title="${esc(v.titre)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`
+  : y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&playsinline=1" title="${esc(v.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
   : vm ? `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="${esc(v.titre)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
   : `<video src="${esc(v.chemin ? pub(v.chemin) : u)}" controls playsinline preload="metadata"></video>`;
  const el = document.createElement('div'); el.className = 'player'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', v.titre);
