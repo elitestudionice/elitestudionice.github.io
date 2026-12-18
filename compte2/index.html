@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elite Studio · Mon espace</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Elite Studio">
+<meta name="theme-color" content="#E2D1C5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#E2D1C5;--card:#FFFFFF;--card2:#F4EDEA;--line:#E2D6D1;--ink:#2E2726;--mute:#76696A;--acc:#93665F;--acc2:#8A5E57;--clay:#AA7B6B;--poudre:#D3B9B2;--ok:#4F8A63;--bad:#B5544A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;max-width:640px;margin:0 auto}
+header.top img{width:44px;height:44px;border-radius:50%}
+header.top b{font-size:18px;display:block;line-height:1.1}
+header.top small{color:var(--mute)}
+h1{font-size:30px;line-height:1.1;margin:10px 0 4px;font-weight:800}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:0;box-shadow:0 1px 2px rgba(46,39,38,.06);border-radius:24px;padding:18px;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:42px;width:auto;padding:0 14px;font-size:15px}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px}
+.f{margin-bottom:14px}
+input,select,textarea{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#FBF8F6;padding:10px 14px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.big{font-size:44px;font-weight:800;line-height:1;color:var(--acc2)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.muted{color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale .chip{padding:0;font-size:22px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#2E2726;border-top:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:#BBA9A4;padding:6px 0;border-radius:14px;min-height:54px;justify-content:center}
+nav.tabs a[aria-current="page"]{color:#fff;background:#463B39}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs a{position:relative}.badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.bubble-msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap}.bubble-msg.me{margin-left:auto;background:var(--acc);color:#fff;border-bottom-right-radius:6px}.bubble-msg.co{background:var(--card2);border-bottom-left-radius:6px}.bubble-msg small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+.habit{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}.habit:last-child{border-bottom:0}.habit input{width:24px;min-height:24px;accent-color:var(--acc)}
+.hello{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.avatar{width:72px;height:72px;border-radius:50%;flex:none;background:var(--poudre) center/cover no-repeat;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--clay);display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;position:relative;cursor:pointer;overflow:hidden}
+.avatar.lg{width:96px;height:96px;font-size:34px}
+.avatar .cam{position:absolute;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:700;text-align:center;padding:2px 0}
+.bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.bub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:118px;padding:16px;border-radius:24px;background:var(--card);border:0;box-shadow:0 1px 2px rgba(46,39,38,.06);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
+.bub:active{transform:scale(.98)}
+.bub .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:21px}
+.bub small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:3px}
+.bub.main{grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;background:var(--clay);color:#fff}
+.bub.main .ic{background:rgba(255,255,255,.18)}.bub.main small{color:#F6E9E5}
+.bub .badge{top:12px;right:12px}
+.hero{margin:6px 0 16px}
+.hero .brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hero .brand b{font-size:22px;letter-spacing:.06em;font-weight:800}
+.pill2{font-size:12px;font-weight:700;letter-spacing:.12em;background:#E2D6D1;border-radius:999px;padding:5px 12px}
+.hero h1{font-size:38px;line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin:0 0 8px}
+.hero p{margin:0;color:var(--mute)}
+.focus{display:block;background:var(--clay);color:#fff;border-radius:26px;padding:20px 20px 18px;text-decoration:none;margin:0 0 12px}
+.focus small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.focus b{display:block;font-size:30px;line-height:1.05;text-transform:uppercase;margin:8px 0 6px}
+.focus span{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{background:#fff;border-radius:22px;padding:16px 18px}
+.stat b{display:block;font-size:32px;font-weight:800;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.signature{margin:18px 0 6px;background:#2E2726;color:#fff;border-radius:18px;text-align:center;padding:14px;font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.alert{background:#F6E9E5;border:1px solid var(--acc);border-radius:16px;padding:14px;margin-bottom:14px}
+.reply{background:var(--card2);border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:8px}
+.prog{height:12px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px}
+.chart{width:100%;height:auto;display:block}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gallery figure{margin:0;position:relative}
+.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:#222}
+.gallery figcaption{font-size:12px;color:var(--mute);margin-top:3px}
+.msg{white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.err{color:var(--bad)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pt,.ptitle h1,.slide b,.aff p{font-family:'Playfair Display',Georgia,serif}
+header.top .serie-pill{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:800}
+.ptitle{margin:4px 0 14px}.ptitle small{display:block;color:var(--acc);font-weight:700;letter-spacing:.16em;font-size:12px}
+.ptitle h1{font-size:38px;font-weight:700;margin:2px 0 0;line-height:1.05}
+.hi{margin:0 0 10px;font-weight:700;color:var(--mute)}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--acc)}
+.banner{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin-bottom:8px}
+.banner::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:220px;border-radius:26px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-decoration:none;background:linear-gradient(160deg,#2E2726 0%,#5A4541 55%,#AA7B6B 100%)}
+.slide:nth-child(2){background:linear-gradient(160deg,#AA7B6B,#93665F 55%,#2E2726)}
+.slide:nth-child(3){background:linear-gradient(160deg,#93665F,#D3B9B2)}
+.slide b{font-size:29px;line-height:1.1}
+.slide p{margin:8px 0 16px;opacity:.92;font-size:15px}
+.slide .cta{align-self:flex-start;background:#F4EDEA;color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.dots{display:flex;justify-content:center;gap:6px;margin:0 0 16px}.dots i{width:8px;height:8px;border-radius:9px;background:#fff;transition:width .2s}.dots i.on{width:24px;background:var(--acc)}
+.serie-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}.serie-h .ic{width:50px;height:50px;border-radius:16px;background:var(--card2);display:grid;place-items:center;font-size:23px;flex:none}
+.serie-h b{display:block;font-size:19px}.serie-h small{color:var(--acc);font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;color:var(--mute);font-weight:700}
+.week i{display:block;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--card2)}
+.week .on i{background:var(--clay)}.week .now i{box-shadow:inset 0 0 0 2.5px var(--acc)}.week .on.now i{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.mini{display:block;text-decoration:none;color:inherit;margin:0;padding:16px}
+.mini h3{margin:0 0 12px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+.st{display:flex;gap:10px;align-items:center;margin-bottom:10px}.st:last-child{margin-bottom:0}.st .ic{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}.st small{display:block;color:var(--acc);font-size:12px;line-height:1.2}.st b{font-size:17px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;margin:0 0 16px}.seg a{flex:1;text-align:center;padding:10px 0;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;color:var(--mute)}.seg a[aria-current]{background:var(--acc);color:#fff}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.tile{position:relative;min-height:116px;border-radius:22px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;font-weight:800;font-size:17px;line-height:1.15;background:linear-gradient(150deg,#AA7B6B,#5A4541)}
+.tile:nth-child(4n+2){background:linear-gradient(150deg,#93665F,#2E2726)}.tile:nth-child(4n+3){background:linear-gradient(150deg,#C9A89F,#93665F)}.tile:nth-child(4n){background:linear-gradient(150deg,#463B39,#AA7B6B)}
+.tile .e{position:absolute;top:12px;right:14px;font-size:26px}.tile small{font-weight:600;font-size:12px;opacity:.85;margin-top:3px}
+.vid{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-radius:20px;padding:12px;margin-bottom:10px;cursor:pointer;color:inherit}
+.vid .play{width:62px;height:62px;flex:none;border-radius:16px;background:var(--clay);color:#fff;display:grid;place-items:center;font-size:20px}
+.player{position:fixed;inset:0;background:rgba(20,16,15,.94);z-index:40;display:flex;flex-direction:column;justify-content:center;padding:18px}
+.player .box{max-width:640px;margin:0 auto;width:100%}
+.player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+.player video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.player h2{color:#fff;margin:14px 0 4px}.player p{color:#D3B9B2;margin:0;white-space:pre-wrap}
+.player .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rcard{background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit}
+.rcard .ph{aspect-ratio:1;background:var(--poudre) center/cover;display:grid;place-items:center;font-size:36px}
+.rcard .t{padding:10px 12px;font-weight:700;font-size:15px;line-height:1.25}.rcard small{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-top:2px}
+.rhero{aspect-ratio:4/3;border-radius:24px;background:var(--poudre) center/cover;margin-bottom:14px;display:grid;place-items:center;font-size:56px}
+.macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.macros div{background:var(--card2);border-radius:14px;padding:8px 2px}.macros b{display:block;font-size:17px}.macros small{font-size:11.5px;color:var(--mute)}
+ol.steps,ul.ing{padding-left:20px;margin:0}ol.steps li,ul.ing li{margin-bottom:8px}
+.weeknav{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.weeknav a{width:44px;height:44px;display:grid;place-items:center;text-decoration:none;font-size:26px;color:var(--ink)}.weeknav b{letter-spacing:.14em;font-size:13px;color:var(--acc);text-transform:uppercase}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.days a,.days span{display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:14px;background:#FBF8F6;text-decoration:none;color:var(--ink);border:1px solid var(--line)}
+.days small{font-size:12px;color:var(--mute)}.days b{font-size:20px}
+.days .on{background:var(--acc);color:#fff;border-color:var(--acc)}.days .on small{color:#F6E9E5}.days span{opacity:.4}
+.jrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.jrow:last-child{border:0}
+.jrow .ic{width:42px;height:42px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:20px;flex:none}
+.jrow .lab{flex:1;margin:0;color:var(--ink);font-size:16px;font-weight:700}.jrow .lab small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.jrow input{width:110px;min-height:44px;text-align:center}
+.eau{display:flex;align-items:center;gap:6px}.eau button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.aff{border-radius:24px;padding:28px 22px;margin-bottom:14px;background:linear-gradient(150deg,#F4EDEA,#D3B9B2);text-align:center}
+.aff small{font-weight:700;letter-spacing:.14em;font-size:11.5px;color:var(--acc);text-transform:uppercase}
+.aff p{font-size:23px;line-height:1.3;margin:8px 0 0}
+.pcard{text-align:center;margin:6px 0 18px}.pcard .avatar{margin:0 auto 10px}.pcard b{display:block;font-size:21px}.pcard span{color:var(--acc)}
+.menu{padding:2px 16px}.menu a,.menu button{display:flex;align-items:center;gap:14px;padding:14px 0;border:0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;width:100%;background:none;text-align:left;cursor:pointer;font-size:16px}
+.menu > :last-child{border-bottom:0}.menu .ic{width:34px;font-size:21px;text-align:center;flex:none}.menu span.t{flex:1;font-weight:700}.menu small{display:block;color:var(--mute);font-size:13px;font-weight:500}.menu i{color:var(--acc);font-style:normal;font-size:22px}
+.soon{background:#2E2726;color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}.soon small{color:#D3B9B2;font-size:14px}
+nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}nav.tabs a{font-size:11px}
+nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
+.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.meal-h b{font-size:16px}
+.meal-i{display:flex;gap:12px;align-items:center;margin-top:10px;background:var(--card2);border-radius:16px;padding:8px}.meal-i img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#ddd}.meal-i span{flex:1;font-size:15px;white-space:pre-wrap}.meal-i button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:18px;flex:none}
+.mealf{margin-top:10px;background:var(--card2);border-radius:16px;padding:12px}.mealf textarea{min-height:70px;margin-bottom:8px}.ph-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph-pick img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <img src="../logo.jpg" alt="" width="44" height="44">
+ <div><b>Elite Studio</b><small id="who">Mon espace</small></div>
+ <a class="serie-pill hidden" id="serie" href="#journal" aria-label="Ma série de jours">🔥 <b>0</b></a>
+</header>
+<main class="wrap" id="app" aria-live="polite"><p class="muted">Chargement…</p></main>
+<nav class="tabs hidden" id="tabs" aria-label="Navigation">
+ <a href="#reserver" data-tab="reserver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver</a>
+ <a href="#journal" data-tab="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Journal</a>
+ <a href="#accueil" data-tab="accueil" class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Mon espace<span class="badge hidden" id="unread"></span></a>
+ <a href="#nutrition" data-tab="nutrition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 0-6 4.5-6 10a6 6 0 0 0 12 0c0-5.5-3-10-6-10z"/><circle cx="12" cy="14" r="2.5"/></svg>Nutrition</a>
+ <a href="#entrainement" data-tab="entrainement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M4 9l5-5M15 20l5-5M2.5 11.5l2-2M19.5 14.5l2-2M9.5 2.5l2 2M12.5 19.5l2 2"/></svg>Training</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../compte/config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const CAL_PACK = 'https://cal.com/elitestudionice/seance-pack-abonnees';
+const PACKS = [
+ ['Pack 5 séances','250 €','https://buy.stripe.com/3cIbJ12VA0JlfQc7sIdAk02'],
+ ['Pack 10 séances','450 €','https://buy.stripe.com/3cI14n53I63FbzW28odAk00'],
+ ['Pack 20 séances','750 €','https://buy.stripe.com/00w6oHao21Np33qbIYdAk01'],
+ ['Abonnement illimité','350 €/mois','https://buy.stripe.com/00wfZhao263FavS14kdAk03']];
+{ const N = new Date(); if (N >= new Date(2027, 0, 1) && N < new Date(2027, 1, 1)) PACKS[1] = ['Pack 10 séances · offre de lancement janvier', '400 € au lieu de 450 €', 'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04']; }
+const OBJ = {perte_poids:'Perte de poids',tonifier:'Me raffermir / tonifier',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Objectif course',hyrox:'Hyrox',force:'Gagner en force',mobilite:'Mobilité / bien-être',dos:'Soulager mon dos',autre:'Autre'};
+const objList = v => String(v || '').split(',').filter(Boolean);
+const objText = v => objList(v).map(k => OBJ[k] || k).join(' · ');
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const fDate = d => new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'});
+const fDT = d => new Date(d).toLocaleString('fr-FR', {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+const today = () => dISO(Date.now());
+const monday = () => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+const CFG = window.ELITE || {};
+if (!CFG.url || !CFG.key) {
+ app.innerHTML = `<h1>Bientôt disponible</h1><p class="sub">Ton espace personnel ouvre très bientôt. En attendant, tu peux réserver tes séances.</p><a class="btn" href="../">Réserver une séance</a>`;
+ throw new Error('config manquante');
+}
+const sb = createClient(CFG.url, CFG.key, {auth:{persistSession:true, detectSessionInUrl:true, flowType:'pkce', lock: async (n, t, fn) => await fn()}});
+let user = null, profil = null;
+
+/* ---------- Connexion ---------- */
+function loginView(email = '', sent = false){
+ $('#tabs').classList.add('hidden');
+ app.innerHTML = `<section class="hero"><h1>Move with purpose.</h1><p>Réserve tes séances, suis ton évolution et écris à Marjorie, au même endroit.</p></section>
+ <div class="card">${!sent ? `
+  <form id="fMail"><div class="f"><label for="em">Ton adresse e-mail</label><input id="em" type="email" autocomplete="username email" inputmode="email" required value="${esc(email)}" placeholder="prenom@exemple.fr"></div>
+  <div class="f"><label for="pw">Ton mot de passe <span class="note">(si tu en as créé un)</span></label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn" type="submit" id="bPw">Me connecter</button>
+  <button class="btn ghost" type="button" id="bCode" style="margin-top:10px">Recevoir un code par e-mail</button></form>
+  <p class="note"><b>Nouvelle chez Elite Studio ?</b> Tape ton e-mail et touche « Recevoir un code » : ton compte se crée en 1 minute, puis tu réserves ta séance d'essai.</p>
+  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis crée ton mot de passe dans « Mon profil ». Utilise la même adresse que pour tes réservations.</p>` : `
+  <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
+  <button class="btn" type="submit">Me connecter</button></form>
+  <p class="note">Tu ne le vois pas ? Regarde dans tes spams. <button class="btn ghost small" id="back" type="button">Changer d'adresse</button></p>`}
+ </div>`;
+ if (!sent) {
+  const sendCode = async () => { const em = $('#em').value.trim().toLowerCase(); if (!$('#em').checkValidity()) return $('#em').reportValidity();
+   const b = $('#bCode'); b.disabled = true; b.textContent = 'Envoi…';
+   const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + '/compte/' } });
+   if (error) { b.disabled = false; b.textContent = 'Recevoir un code par e-mail'; toast("L'envoi n'a pas marché, réessaie dans une minute."); return; }
+   loginView(em, true); };
+  $('#bCode').onclick = sendCode;
+  $('#fMail').onsubmit = async e => { e.preventDefault();
+   const em = $('#em').value.trim().toLowerCase(), pw = $('#pw').value;
+   if (!pw) return sendCode();
+   const b = $('#bPw'); b.disabled = true;
+   const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+   b.disabled = false; if (error) toast('E-mail ou mot de passe incorrect. Tu peux aussi recevoir un code.'); };
+ }
+ else {
+  $('#back').onclick = () => loginView(email);
+  $('#fCode').onsubmit = async e => {
+   e.preventDefault(); const b = e.submitter; b.disabled = true;
+   const { error } = await sb.auth.verifyOtp({ email, token: $('#code').value.trim(), type: 'email' });
+   if (error) { b.disabled = false; toast('Code incorrect ou expiré.'); return; }
+  };
+ }
+}
+
+/* ---------- Profil / premier accès ---------- */
+async function loadProfil(){
+ const { data } = await sb.from('profils').select('*').eq('id', user.id).maybeSingle();
+ profil = data;
+}
+function profilForm(first){
+ const p = profil || {};
+ const obj = p.objectif || '';
+ app.innerHTML = `<h1>${first ? 'Bienvenue !' : 'Mon profil'}</h1><p class="sub">${first ? "Quelques infos pour que Marjorie suive ton évolution." : 'Tes informations et ton objectif.'}</p>
+ <form id="fProf" class="card">
+  <div class="hello"><label class="avatar lg" id="av" for="avf" title="Ma photo de profil">${initiale()}<span class="cam">📷 Photo</span></label><input type="file" id="avf" accept="image/*" hidden><span class="note">Ajoute ta photo de profil (facultatif) : touche le rond.</span></div>
+  <div class="row2"><div class="f"><label for="pr">Prénom</label><input id="pr" required autocomplete="given-name" value="${esc(p.prenom)}"></div>
+  <div class="f"><label for="no">Nom</label><input id="no" autocomplete="family-name" value="${esc(p.nom)}"></div></div>
+  <div class="f"><label for="te">Téléphone</label><input id="te" type="tel" autocomplete="tel" value="${esc(p.telephone)}"></div>
+  <div class="f"><label id="lobj">Tes objectifs <span class="note">(plusieurs choix possibles)</span></label><div class="chips" role="group" aria-labelledby="lobj">${Object.entries(OBJ).map(([k,l]) => `<button type="button" class="chip" data-obj="${k}" aria-pressed="${objList(obj).includes(k)}">${l}</button>`).join('')}</div></div>
+  <div class="f"><label for="od">Précise en quelques mots</label><input id="od" value="${esc(p.objectif_detail)}" placeholder="Ex. : perdre 6 kg avant l'été et me raffermir, semi-marathon en avril…"></div>
+  <div class="row2"><div class="f"><label for="pd">Poids actuel (kg)</label><input id="pd" inputmode="decimal" value="${esc(p.poids_depart)}"></div>
+  <div class="f"><label for="pc">Poids visé (kg)</label><input id="pc" inputmode="decimal" value="${esc(p.poids_cible)}" placeholder="facultatif"></div></div>
+  <div class="row2"><div class="f"><label for="ta">Taille (cm)</label><input id="ta" inputmode="numeric" value="${esc(p.taille_cm)}"></div>
+  <div class="f"><label for="dob">Objectif pour le</label><input id="dob" type="date" value="${esc(p.date_objectif)}"></div></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="cs" style="width:22px;min-height:22px;margin-top:2px" ${p.consentement_sante ? 'checked' : ''} required>
+  <span>J'accepte qu'Elite Studio conserve mon poids, mes mensurations, mes photos et mes bilans pour mon suivi. Seule Marjorie y a accès. <a href="../confidentialite.html">En savoir plus</a></span></label>
+  <button class="btn" type="submit">${first ? 'Commencer' : 'Enregistrer'}</button>
+  ${first ? '' : '<button class="btn ghost" type="button" id="cancel" style="margin-top:10px">Annuler</button>'}
+ </form>
+ ${first ? '' : `<form id="fPw" class="card"><h2>Mon mot de passe</h2><p class="note">Pour te connecter sans attendre de code. 8 caractères minimum.</p>
+  <input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
+  <div class="f"><label for="np">Nouveau mot de passe</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
+  <button class="btn ghost" type="submit">Enregistrer mon mot de passe</button></form>
+  <button class="btn ghost" id="out2" type="button">Me déconnecter</button>`}`;
+ const choix = new Set(objList(obj));
+ showAvatar($('#av'));
+ let avFile = null;
+ $('#avf').onchange = e => { avFile = e.target.files[0]; if (!avFile) return; const u = URL.createObjectURL(avFile); const a = $('#av'); a.style.backgroundImage = `url(${u})`; a.firstChild.textContent = ''; if (profil?.id) { uploadAvatar(avFile); avFile = null; } };
+ app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { const k = b.dataset.obj; choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute('aria-pressed', choix.has(k)); });
+ if (!first) { $('#cancel').onclick = () => go('accueil'); $('#out2').onclick = async () => { await sb.auth.signOut(); location.hash = ''; };
+  $('#fPw').onsubmit = async e => { e.preventDefault();
+   const { error } = await sb.auth.updateUser({ password: $('#np').value });
+   if (error) return toast(/weak|short|least/i.test(error.message) ? 'Mot de passe trop simple, choisis-en un plus long.' : "Le mot de passe n'a pas pu être enregistré.");
+   toast('Mot de passe enregistré'); e.target.reset(); }; }
+ $('#fProf').onsubmit = async e => {
+  e.preventDefault();
+  if (!choix.size) { toast('Choisis au moins un objectif.'); return; }
+  const row = { id: user.id, email: user.email, prenom: $('#pr').value.trim(), nom: $('#no').value.trim(), telephone: $('#te').value.trim(),
+   objectif: [...choix].join(','), objectif_detail: $('#od').value.trim(), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
+   taille_cm: num($('#ta').value), date_objectif: $('#dob').value || null, consentement_sante: $('#cs').checked,
+   consentement_date: profil?.consentement_date || new Date().toISOString() };
+  const { error } = await sb.from('profils').upsert(row);
+  if (error) { toast("L'enregistrement n'a pas marché."); return; }
+  if (first && row.poids_depart) await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: row.poids_depart, source: 'manuel' }, { onConflict: 'user_id,le,source' });
+  profil = { ...profil, ...row }; if (avFile) await uploadAvatar(avFile); toast('Enregistré');
+  if (first) { santeForm(); return; }
+  go('accueil');
+ };
+}
+
+/* ---------- Photo de profil ---------- */
+const initiale = () => esc((profil?.prenom || user?.email || '?').trim().charAt(0).toUpperCase());
+async function avatarUrl(){
+ if (!profil?.avatar) return null;
+ if (avatarUrl.c?.[0] === profil.avatar) return avatarUrl.c[1];
+ const { data } = await sb.storage.from('photos').createSignedUrl(profil.avatar, 3600);
+ avatarUrl.c = [profil.avatar, data?.signedUrl]; return data?.signedUrl || null;
+}
+async function showAvatar(el){ const u = await avatarUrl(); if (u && el) { el.style.backgroundImage = `url("${u}")`; if (el.firstChild?.nodeType === 3) el.firstChild.textContent = ''; } }
+async function uploadAvatar(file){
+ if (!file) return; toast('Envoi de ta photo…');
+ try {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const side = Math.min(bmp.width, bmp.height), out = Math.min(500, side);
+  const c = document.createElement('canvas'); c.width = c.height = out;
+  c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, out, out);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  const path = `${user.id}/avatar-${Date.now()}.jpg`;
+  const up = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+  if (up.error) throw up.error;
+  const { error } = await sb.from('profils').update({ avatar: path }).eq('id', user.id);
+  if (error) throw error;
+  profil = { ...profil, avatar: path }; toast('Photo de profil enregistrée');
+ } catch (err) { toast("La photo n'a pas pu être envoyée."); }
+}
+
+
+/* ---------- Mon compte ---------- */
+async function reservationsView(){
+ const [{ data: solde }, { data: seances }] = await Promise.all([
+  sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
+  sb.from('seances').select('*').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(10)]);
+ const reste = solde?.seances_restantes ?? 0;
+ app.innerHTML = `<h1>Mes réservations</h1><p class="sub">Tes séances restantes et à venir.</p>
+ <section class="card" aria-labelledby="hS"><h2 id="hS">Mes séances</h2>
+  ${solde?.abonnee ? `<div class="big">Illimité</div><p class="muted">Abonnement mensuel actif</p>` :
+   `<div class="big">${reste}</div><p class="muted">${reste > 1 ? 'séances restantes' : 'séance restante'} dans ton pack</p>`}
+  ${!solde?.abonnee && reste <= 1 ? `<p class="note" style="color:var(--acc2)">Ton pack est presque terminé : <a href="#packs">pense à le renouveler</a>.</p>` : ''}
+  <a class="btn" href="${avecMoi(CAL_PACK)}" style="margin-top:8px">Réserver avec mon pack</a>
+ </section>
+ <section class="card" aria-labelledby="hN"><h2 id="hN">Mes prochaines séances</h2>
+  ${seances?.length ? seances.map(s => { const tard = new Date(s.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(s.id)}" data-quand="${esc(fDT(s.debut))}">Annuler</button>`}</div>`; }).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
+  <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation. <b>Gratuit jusqu'à 24 h avant</b> ; moins de 24 h avant ou absence, la séance est décomptée de ton pack.</p>
+ </section>
+ <section class="card" aria-labelledby="hA"><h2 id="hA">Créneau complet ?</h2>
+  <p class="note">Mets-toi sur liste d'attente : si une place se libère, Marjorie te prévient tout de suite.</p>
+  <form id="fA"><div class="row2"><div class="f"><label for="aj">Jour</label><input id="aj" type="date" required min="${today()}"></div><div class="f"><label for="ah">Heure</label><input id="ah" type="time" step="1800" required></div></div><button class="btn ghost" type="submit">Me mettre en liste d'attente</button></form>
+  <div id="mesAttentes"></div>
+ </section>
+ <a class="btn ghost" href="#accueil">‹ Retour à mon espace</a>`;
+ const loadAtt = async () => { const { data } = await sb.from('attente').select('*').eq('user_id', user.id).gte('le', today()).order('le');
+  $('#mesAttentes').innerHTML = (data || []).length ? '<p class="note" style="margin-top:10px">Tes demandes :</p>' + data.map(a => `<div class="kv"><span>${esc(fDate(a.le))} à ${esc(a.heure)}<br><span class="note">${a.statut === 'propose' ? 'Une place s\'est libérée : regarde tes messages' : 'En attente'}</span></span><button class="btn ghost small" data-del="${a.id}">Retirer</button></div>`).join('') : '';
+  $('#mesAttentes').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('attente').delete().eq('id', b.dataset.del); loadAtt(); }); };
+ loadAtt();
+ $('#fA').onsubmit = async e => { e.preventDefault();
+  const { error } = await sb.from('attente').insert({ user_id: user.id, email: user.email, le: $('#aj').value, heure: $('#ah').value });
+  if (error) return toast("La demande n'a pas pu être enregistrée."); toast("C'est noté, tu es sur liste d'attente"); e.target.reset(); loadAtt(); };
+}
+const avecMoi = (u, stripe) => { const em = encodeURIComponent(user?.email || ''), nm = encodeURIComponent([profil?.prenom, profil?.nom].filter(Boolean).join(' ')); return stripe ? `${u}?prefilled_email=${em}` : `${u}?email=${em}&name=${nm}`; };
+async function reserverView(){
+ const [{ data: solde }, ess, { data: aVenir }] = await Promise.all([
+  sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
+  sb.rpc('essai_possible', { e: user.email }),
+  sb.from('seances').select('*').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(10)]);
+ const reste = solde?.seances_restantes ?? 0, abo = !!solde?.abonnee, essai = ess?.data === true;
+ const card = (t, p, d, btn, href, main = false, tag = '') => `<div class="card" style="margin-bottom:12px${main ? ';background:var(--clay);color:#fff' : ''}"><div class="kv" style="border:0;padding:0"><span><b style="font-size:18px">${t}</b>${tag ? ` <span class="pill2" style="font-size:11px;padding:3px 9px">${tag}</span>` : ''}</span><b style="font-size:18px">${p}</b></div><p class="note" style="margin:6px 0 12px${main ? ';color:#F6E9E5' : ''}">${d}</p><a class="btn" ${main ? 'style="background:#fff;color:var(--acc)"' : ''} href="${href}" ${href.startsWith('#') ? '' : 'data-ext'}>${btn}</a></div>`;
+ app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Réserver</h1></div>
+ ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
+ <p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
+ ${abo || reste > 0 ? card('Séance avec mon pack', abo ? 'Illimité' : `${reste} ${reste > 1 ? 'restantes' : 'restante'}`, 'Ta séance est décomptée automatiquement de ton pack.', 'Choisir mon créneau', avecMoi(CAL_PACK), true) : ''}
+ ${essai ? card("Séance d'essai", '25 €', "Ta toute première séance : on fait connaissance et le point sur tes objectifs. Une seule fois.", 'Réserver mon essai', '#essai', !(abo || reste > 0), 'Nouvelle cliente') : ''}
+ ${card('Séance solo', '50 €', "Le créneau est rien que pour toi. Tu paies en ligne en réservant.", 'Choisir mon créneau', avecMoi('https://cal.com/elitestudionice/seance-solo'))}
+ <h2 style="margin:22px 0 10px">Packs et abonnement</h2>
+ <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
+  <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
+ <p class="note">Annulation gratuite jusqu'à 24 h avant ta séance.</p>`;
+ const be = app.querySelector('a[href="#essai"]');
+ if (be) be.onclick = async e => { e.preventDefault(); be.textContent = 'Un instant…';
+  const { data: ok } = await sb.rpc('prendre_essai', { e: user.email });
+  if (ok === true) location.href = avecMoi('https://cal.com/elitestudionice/essai-es7k2m');
+  else { toast("Ta séance d'essai a déjà été utilisée."); reserverView(); } };
+}
+function packsView(){
+ app.innerHTML = `<h1>Mes packs</h1><p class="sub">Rachète des séances en quelques secondes.</p>
+ <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
+  <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
+ <a class="btn ghost" href="#accueil">‹ Retour à mon espace</a>`;
+}
+
+/* ---------- Mon évolution ---------- */
+function chart(points, cible){
+ if (points.length < 2) return `<p class="muted">Ajoute au moins deux pesées pour voir ta courbe.</p>`;
+ const W = 600, H = 220, P = 34;
+ const ys = points.map(p => +p.poids).concat(cible ? [+cible] : []);
+ let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 2) { lo -= 1; hi += 1; }
+ const t0 = +new Date(points[0].le), t1 = +new Date(points.at(-1).le) || t0 + 1;
+ const X = t => P + (W - 2 * P) * ((+new Date(t) - t0) / Math.max(1, t1 - t0));
+ const Y = v => H - P - (H - 2 * P) * ((v - lo) / (hi - lo));
+ const d = points.map((p, i) => (i ? 'L' : 'M') + X(p.le).toFixed(1) + ' ' + Y(p.poids).toFixed(1)).join(' ');
+ const last = points.at(-1);
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de poids : de ${points[0].poids} kg à ${last.poids} kg">
+  ${cible ? `<line x1="${P}" x2="${W-P}" y1="${Y(cible)}" y2="${Y(cible)}" stroke="#4F8A63" stroke-dasharray="6 6" stroke-width="2"/><text x="${W-P}" y="${Y(cible)-8}" fill="#4F8A63" font-size="15" text-anchor="end">objectif ${cible} kg</text>` : ''}
+  <path d="${d}" fill="none" stroke="#AA7B6B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  ${points.map(p => `<circle cx="${X(p.le)}" cy="${Y(p.poids)}" r="5" fill="#fff" stroke="#AA7B6B" stroke-width="3"/>`).join('')}
+  <text x="${P}" y="${H-8}" fill="#76696A" font-size="14">${esc(fDate(points[0].le))}</text>
+  <text x="${W-P}" y="${H-8}" fill="#76696A" font-size="14" text-anchor="end">${esc(fDate(last.le))}</text>
+  <text x="${X(last.le)}" y="${Y(last.poids)-14}" fill="#2E2726" font-size="17" font-weight="700" text-anchor="end">${last.poids} kg</text>
+ </svg>`;
+}
+const SC = [['energie','Énergie'],['sommeil','Sommeil'],['moral','Moral'],['faim','Faim / envies']];
+const FACES = ['😣','😕','😐','🙂','🤩'];
+
+async function evolutionView(){
+ const [{ data: pes }, { data: men }, { data: bil }, { data: ph }, { data: co }] = await Promise.all([
+  sb.from('pesees').select('*').eq('user_id', user.id).order('le'),
+  sb.from('mensurations').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(6),
+  sb.from('bilans').select('*').eq('user_id', user.id).order('semaine', { ascending: false }).limit(8),
+  sb.from('photos').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(24),
+  sb.from('suivi_coach').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(20)]);
+ const { data: hab } = await sb.from('habitudes').select('*').eq('user_id', user.id).gte('le', new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)).order('le', { ascending: false });
+ const P = pes || [], depart = profil.poids_depart ?? P[0]?.poids, actuel = P.at(-1)?.poids ?? depart, cible = profil.poids_cible;
+ let pct = null;
+ if (depart != null && cible != null && actuel != null && +depart !== +cible) pct = Math.max(0, Math.min(100, Math.round(100 * (depart - actuel) / (depart - cible))));
+ const diff = depart != null && actuel != null ? (actuel - depart) : null;
+ const diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme'), notes = (co || []).filter(x => x.type === 'note');
+ const H = hab || [], hToday = H.find(h => h.le === today()) || {};
+ const nbH = h => HAB.filter(([k]) => h[k]).length;
+ let serie = 0; { const byDay = Object.fromEntries(H.map(h => [h.le, h])); let d = new Date(); if (!(byDay[today()] && nbH(byDay[today()]) >= 3)) d.setDate(d.getDate() - 1);
+  for (;;) { const k = d.toISOString().slice(0, 10); if (byDay[k] && nbH(byDay[k]) >= 3) { serie++; d.setDate(d.getDate() - 1); } else break; } }
+ const wk = monday(), bThis = (bil || []).find(b => b.semaine === wk);
+
+ const box = $('#suivi'); if (!box) return;
+ box.innerHTML = `<h2 style="margin:24px 0 12px">Mes progrès</h2>
+
+ <section class="card" aria-labelledby="hO"><h2 id="hO">Mon objectif</h2>
+  <div class="row2"><div><div class="note">Départ</div><b style="font-size:22px">${depart != null ? depart + ' kg' : '–'}</b></div><div><div class="note">Aujourd'hui</div><b style="font-size:22px">${actuel != null ? actuel + ' kg' : '–'}</b>${diff ? ` <span class="note">(${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg)</span>` : ''}</div></div>
+  ${pct != null ? `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progression vers l'objectif"><i style="width:${pct}%"></i></div><p class="note">${pct} % du chemin vers ${cible} kg${profil.date_objectif ? ' · objectif le ' + esc(fDate(profil.date_objectif)) : ''}</p>` : ''}
+ </section>
+
+
+
+ <section class="card" aria-labelledby="hW"><h2 id="hW">Mon poids</h2>${chart(P, cible)}
+  <form id="fW" class="row2" style="margin-top:12px;align-items:end"><div><label for="w">Poids du jour (kg)</label><input id="w" inputmode="decimal" required placeholder="ex. 64,2"></div><button class="btn" type="submit">Ajouter</button></form>
+  <details style="margin-top:8px"><summary>Importer depuis ma balance Renpho</summary>
+   <p class="note">Dans l'appli Renpho : Moi › Paramètres › Exporter les données. Tu reçois un fichier par e-mail : ajoute-le ici.</p>
+   <input type="file" id="csv" accept=".csv,text/csv" aria-label="Fichier exporté depuis Renpho">
+  </details>
+ </section>
+
+ <section class="card" aria-labelledby="hB"><h2 id="hB">Mon bilan de la semaine</h2>
+  <p class="note">${bThis ? 'Tu as déjà rempli ton bilan cette semaine, tu peux le modifier.' : 'Chaque semaine, dis à Marjorie comment tu te sens.'}</p>
+  <form id="fB">
+   ${SC.map(([k,l]) => `<div class="f"><label id="l${k}">${l}</label><div class="scale" role="radiogroup" aria-labelledby="l${k}">${FACES.map((f,i) => `<button type="button" class="chip" role="radio" data-k="${k}" data-v="${i+1}" aria-checked="${bThis?.[k] === i+1}" aria-pressed="${bThis?.[k] === i+1}" aria-label="${i+1} sur 5">${f}</button>`).join('')}</div></div>`).join('')}
+   <div class="f"><label for="nb">Nombre d'entraînements cette semaine</label><input id="nb" inputmode="numeric" value="${esc(bThis?.entrainements)}"></div>
+   <div class="f"><label for="rs">Comment je me sens, ce qui a été facile ou difficile</label><textarea id="rs">${esc(bThis?.ressenti)}</textarea></div>
+   <button class="btn" type="submit">Envoyer mon bilan</button>
+  </form>
+  ${bThis?.reponse ? `<div class="reply"><b>Réponse de Marjorie</b><div class="msg">${esc(bThis.reponse)}</div></div>` : ''}
+  ${(bil || []).filter(b => b.semaine !== wk).length ? `<details style="margin-top:8px"><summary>Mes bilans précédents</summary>${bil.filter(b => b.semaine !== wk).map(b => `<div class="kv"><span><b>Semaine du ${esc(fDate(b.semaine))}</b><br><span class="note">${SC.map(([k,l]) => b[k] ? l + ' ' + FACES[b[k]-1] : '').filter(Boolean).join(' · ')}</span>${b.ressenti ? `<br><span class="msg">${esc(b.ressenti)}</span>` : ''}${b.reponse ? `<div class="reply"><b>Marjorie :</b> <span class="msg">${esc(b.reponse)}</span></div>` : ''}</span></div>`).join('')}</details>` : ''}
+ </section>
+
+
+ <section class="card" aria-labelledby="hM"><h2 id="hM">Mes mensurations (cm)</h2>
+  ${men?.length ? `<div class="kv"><span class="note">Dernières le ${esc(fDate(men[0].le))}</span></div>${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="kv"><span>${k[0].toUpperCase() + k.slice(1)}</span><b>${men[0][k] ?? '–'}${men.length > 1 && men.at(-1)[k] && men[0][k] ? ` <span class="note">(${(men[0][k] - men.at(-1)[k] > 0 ? '+' : '') + (men[0][k] - men.at(-1)[k]).toFixed(1)})</span>` : ''}</b></div>`).join('')}` : '<p class="muted">Pas encore de mensurations.</p>'}
+  <details style="margin-top:8px"><summary>Ajouter mes mensurations</summary>
+   <form id="fM"><div class="row2">${['taille','hanches','poitrine','cuisse','bras'].map(k => `<div class="f"><label for="m_${k}">${k[0].toUpperCase() + k.slice(1)}</label><input id="m_${k}" inputmode="decimal"></div>`).join('')}</div><button class="btn" type="submit">Enregistrer</button></form>
+  </details>
+ </section>
+
+ <section class="card" aria-labelledby="hF"><h2 id="hF">Mes photos</h2>
+  <p class="note">Privées : seule Marjorie peut les voir. Idéalement de face, de profil et de dos, toujours au même endroit.</p>
+  <div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted" style="grid-column:1/-1">Aucune photo pour le moment.</p>'}</div>
+  <label class="btn ghost" style="margin-top:12px;color:var(--ink)" for="pf">Ajouter une photo</label>
+  <input id="pf" type="file" accept="image/*" class="hidden">
+ </section>`;
+
+ // photos (liens privés temporaires)
+ if (ph?.length) {
+  const { data: urls } = await sb.storage.from('photos').createSignedUrls(ph.map(p => p.chemin), 3600);
+  $('#gal').innerHTML = ph.map((p, i) => `<figure><img src="${esc(urls?.[i]?.signedUrl || '')}" alt="Photo du ${esc(fDate(p.le))}" loading="lazy"><figcaption>${esc(fDate(p.le))}</figcaption></figure>`).join('');
+ }
+ $('#fW').onsubmit = async e => { e.preventDefault(); const v = num($('#w').value); if (!v) return;
+  const { error } = await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: v, source: 'manuel' }, { onConflict: 'user_id,le,source' });
+  if (error) return toast("L'enregistrement n'a pas marché."); toast('Pesée ajoutée'); evolutionView(); };
+ $('#csv').onchange = e => importRenpho(e.target.files[0]);
+ app.querySelectorAll('[data-h]').forEach(c => c.onchange = async () => { const row = { user_id: user.id, le: today() };
+  app.querySelectorAll('[data-h]').forEach(x => row[x.dataset.h] = x.checked);
+  const { error } = await sb.from('habitudes').upsert(row, { onConflict: 'user_id,le' }); if (error) toast("Pas enregistré, réessaie."); else if (HAB.filter(([k]) => row[k]).length === 3) toast('Bravo, journée validée !'); });
+ const vals = {}; SC.forEach(([k]) => vals[k] = bThis?.[k] ?? null);
+ app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { vals[b.dataset.k] = +b.dataset.v;
+  app.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
+ $('#fB').onsubmit = async e => { e.preventDefault();
+  const { error } = await sb.from('bilans').upsert({ user_id: user.id, semaine: wk, ...vals, entrainements: num($('#nb').value), ressenti: $('#rs').value.trim() }, { onConflict: 'user_id,semaine' });
+  if (error) return toast("L'envoi n'a pas marché."); toast('Bilan envoyé à Marjorie'); evolutionView(); };
+ $('#fM').onsubmit = async e => { e.preventDefault(); const row = { user_id: user.id, le: today() };
+  ['taille','hanches','poitrine','cuisse','bras'].forEach(k => row[k] = num($('#m_' + k).value));
+  const { error } = await sb.from('mensurations').insert(row); if (error) return toast("L'enregistrement n'a pas marché."); toast('Mensurations ajoutées'); evolutionView(); };
+ $('#pf').onchange = e => uploadPhoto(e.target.files[0]);
+ app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(b.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; });
+}
+
+async function uploadPhoto(file){
+ if (!file) return; toast('Envoi de la photo…');
+ try {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  const path = `${user.id}/${Date.now()}.jpg`;
+  const up = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+  if (up.error) throw up.error;
+  const { error } = await sb.from('photos').insert({ user_id: user.id, le: today(), chemin: path });
+  if (error) throw error;
+  toast('Photo ajoutée'); evolutionView();
+ } catch (err) { toast("La photo n'a pas pu être envoyée."); }
+}
+
+async function importRenpho(file){
+ if (!file) return;
+ const text = await file.text();
+ const lines = text.split(/\r?\n/).filter(l => l.trim());
+ if (lines.length < 2) return toast('Fichier vide.');
+ const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+ const split = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === sep && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(x => x.trim()); };
+ const head = split(lines[0]).map(h => h.toLowerCase());
+ const iD = head.findIndex(h => /time|date|heure/.test(h)), iW = head.findIndex(h => /weight|poids/.test(h)), iF = head.findIndex(h => /fat|graisse/.test(h));
+ if (iD < 0 || iW < 0) return toast("Je ne reconnais pas ce fichier Renpho.");
+ const byDay = {};
+ for (const l of lines.slice(1)) {
+  const c = split(l); const w = num((c[iW] || '').replace(/[^\d.,]/g, ''));
+  const raw = c[iD] || ''; let d = null;
+  let m = raw.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/); if (m) d = `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  else if ((m = raw.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/))) d = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  if (!d || !w || w < 25 || w > 300) continue;
+  byDay[d] = { user_id: user.id, le: d, poids: w, masse_grasse: iF >= 0 ? num((c[iF] || '').replace(/[^\d.,]/g, '')) : null, source: 'renpho' };
+ }
+ const rows = Object.values(byDay); if (!rows.length) return toast('Aucune pesée trouvée dans le fichier.');
+ const { error } = await sb.from('pesees').upsert(rows, { onConflict: 'user_id,le,source' });
+ if (error) return toast("L'import n'a pas marché."); toast(rows.length + ' pesées importées'); evolutionView();
+}
+
+
+/* ---------- Questionnaire santé ---------- */
+const QS = [
+ ['coeur', "Un médecin t'a-t-il déjà dit que tu avais un problème cardiaque ou de tension ?"],
+ ['douleur', "Ressens-tu des douleurs à la poitrine, des vertiges ou des malaises à l'effort ?"],
+ ['articulations', "As-tu une blessure, une douleur au dos ou aux articulations en ce moment ?"],
+ ['operation', "As-tu été opérée ou blessée dans les 12 derniers mois ?"],
+ ['enceinte', "Es-tu enceinte ou as-tu accouché il y a moins de 6 mois ?"],
+ ['traitement', "Prends-tu un traitement médical qui peut gêner l'effort ?"],
+ ['autre', "Y a-t-il une autre raison pour laquelle tu devrais éviter certains exercices ?"]];
+function santeForm(){
+ $('#tabs').classList.add('hidden');
+ const sa = profil?.sante || {};
+ app.innerHTML = `<h1>Ta santé</h1><p class="sub">Dernière étape. Ces réponses restent entre toi et Marjorie et lui permettent d'adapter tes séances.</p>
+ <form id="fS" class="card">
+  ${QS.map(([k, q]) => `<div class="f"><label id="q_${k}" style="color:var(--ink)">${q}</label><div class="chips" role="radiogroup" aria-labelledby="q_${k}"><button type="button" class="chip" role="radio" data-q="${k}" data-v="non" aria-pressed="${sa[k] === 'non'}" aria-checked="${sa[k] === 'non'}">Non</button><button type="button" class="chip" role="radio" data-q="${k}" data-v="oui" aria-pressed="${sa[k] === 'oui'}" aria-checked="${sa[k] === 'oui'}">Oui</button></div></div>`).join('')}
+  <div class="f"><label for="sp">Si tu as répondu oui, précise (et indique si ton médecin est d'accord pour le sport)</label><textarea id="sp">${esc(sa.precisions)}</textarea></div>
+  <div class="f"><label for="urg">Personne à prévenir en cas d'urgence (nom et téléphone)</label><input id="urg" value="${esc(sa.urgence)}"></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="dc" style="width:22px;min-height:22px;margin-top:2px" ${profil?.decharge ? 'checked' : ''} required>
+  <span>Je certifie que ces réponses sont exactes, que je suis apte à pratiquer une activité sportive et que je préviendrai Marjorie de tout changement de mon état de santé. Je pratique sous ma responsabilité et je respecte les consignes données pendant les séances.</span></label>
+  <button class="btn" type="submit">Valider et réserver ma séance</button>
+ </form>`;
+ const rep = { ...sa };
+ app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { rep[b.dataset.q] = b.dataset.v;
+  app.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
+ $('#fS').onsubmit = async e => { e.preventDefault();
+  if (QS.some(([k]) => !rep[k])) return toast('Réponds à toutes les questions.');
+  const sante = { ...rep, precisions: $('#sp').value.trim(), urgence: $('#urg').value.trim(), alerte: QS.some(([k]) => rep[k] === 'oui') };
+  const { error } = await sb.from('profils').update({ sante, decharge: true, decharge_le: new Date().toISOString() }).eq('id', user.id);
+  if (error) return toast("L'enregistrement n'a pas marché.");
+  profil = { ...profil, sante, decharge: true };
+  location.hash = 'reserver'; };
+}
+
+/* ---------- Habitudes ---------- */
+const HAB = [['eau', '💧 Boire 1,5 L d\'eau'], ['pas', '🚶 Marcher 8 000 pas'], ['sommeil', '😴 Dormir 7 h'], ['alimentation', '🥗 Respecter ma diète'], ['etirements', '🧘 10 min d\'étirements']];
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+/* ---------- Messages ---------- */
+async function majBadge(){
+ const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false);
+ ['#unread', '#unread2'].forEach(id => { const b = $(id); if (b) { b.textContent = count || ''; b.classList.toggle('hidden', !count); } });
+}
+async function messagesView(){
+ const { data } = await sb.from('messages').select('*').eq('user_id', user.id).order('cree_le').limit(200);
+ app.innerHTML = `<h1>Messages</h1><p class="sub">Écris à Marjorie : une question, une douleur, une séance à décaler…</p>
+ <section class="card" id="fil" aria-live="polite">${(data || []).length ? data.map(m => `<div class="bubble-msg ${m.de === 'cliente' ? 'me' : 'co'}">${linkify(m.texte)}<small>${m.de === 'coach' ? 'Marjorie · ' : ''}${esc(new Date(m.cree_le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div>`).join('') : '<p class="muted">Pas encore de message.</p>'}</section>
+ <form id="fMsg" class="card"><label for="mt">Ton message</label><textarea id="mt" required></textarea><button class="btn" type="submit" style="margin-top:10px">Envoyer</button></form>`;
+ if ((data || []).some(m => m.de === 'coach' && !m.lu)) { await sb.from('messages').update({ lu: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false); majBadge(); }
+ $('#fMsg').onsubmit = async e => { e.preventDefault(); const t = $('#mt').value.trim(); if (!t) return;
+  const { error } = await sb.from('messages').insert({ user_id: user.id, de: 'cliente', texte: t });
+  if (error) return toast("Le message n'est pas parti."); messagesView(); };
+ window.scrollTo(0, document.body.scrollHeight);
+}
+/* ---------- Contenus ---------- */
+const CATS = [['abdos','Abdos & gainage','🔥'],['haut','Haut du corps','💪'],['bas','Bas du corps','🦵'],['fessiers','Fessiers','🍑'],['cardio','Cardio','❤️'],['full','Full body','⚡'],['mobilite','Mobilité & étirements','🧘'],['echauffement','Échauffement','🌅']];
+const RCATS = [['petitdej','Petit-déj','🥣'],['plat','Plats','🍲'],['snack','Snacks','🥜'],['dessert','Desserts','🍓'],['boisson','Boissons','🥤']];
+const LIEUX = { maison: 'À la maison', salle: 'En salle', les2: 'Maison ou salle' };
+const pub = p => CFG.url + '/storage/v1/object/public/medias/' + String(p).split('/').map(encodeURIComponent).join('/');
+const AFF = [
+ "La régularité compte plus que la perfection.",
+ "Chaque séance compte, même la plus courte.",
+ "Je prends soin de mon corps parce qu'il le mérite.",
+ "Je suis fière du chemin déjà parcouru.",
+ "Mon énergie d'aujourd'hui construit mon corps de demain.",
+ "Un pas après l'autre, j'avance vers mon objectif.",
+ "Je bouge pour me sentir vivante et forte.",
+ "Je suis capable de bien plus que je ne le crois.",
+ "Je ne me compare qu'à celle que j'étais hier.",
+ "Aujourd'hui, je me donne la priorité.",
+ "La discipline, c'est me rappeler ce que je veux vraiment.",
+ "Mon corps me porte chaque jour : je le respecte.",
+ "Les petites habitudes font les grands changements.",
+ "Je choisis la santé, encore et encore."];
+const HUM = ['😣','😕','😐','🙂','🤩'];
+const ENE = ['🪫','😴','🙂','💪','⚡'];
+const MOMENTS = [['petitdej','Petit-déjeuner','🥣'],['dejeuner','Déjeuner','🍽️'],['collation','Collation','🍎'],['diner','Dîner','🌙']];
+async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+ const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+ return await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); }
+const dISO = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const JOURS = ['L','M','M','J','V','S','D'];
+function semaine(base){ const d = new Date(base + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return [...Array(7)].map((_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return dISO(x); }); }
+
+/* ---------- Série ---------- */
+async function loadSerie(){
+ const depuis = dISO(Date.now() - 60 * 864e5);
+ const [{ data: j }, { data: s }] = await Promise.all([
+  sb.from('journal').select('le,pas,eau_ml,sommeil_h,humeur,energie,activite').eq('user_id', user.id).gte('le', depuis),
+  sb.from('seances').select('debut').eq('email', user.email).neq('statut', 'annule').gte('debut', depuis + 'T00:00:00').lte('debut', new Date().toISOString())]);
+ const actifs = new Set();
+ (j || []).forEach(r => { if (r.pas || r.eau_ml || r.sommeil_h || r.humeur || r.energie || r.activite) actifs.add(r.le); });
+ { const { data: rp } = await sb.from('repas').select('le').eq('user_id', user.id).gte('le', depuis); (rp || []).forEach(r => actifs.add(r.le)); }
+ (s || []).forEach(r => actifs.add(dISO(r.debut)));
+ let n = 0; const d = new Date(); d.setHours(12); if (!actifs.has(dISO(d))) d.setDate(d.getDate() - 1);
+ while (actifs.has(dISO(d))) { n++; d.setDate(d.getDate() - 1); }
+ const pill = $('#serie'); if (pill) { pill.querySelector('b').textContent = n; pill.classList.remove('hidden'); }
+ return { n, actifs, jour: (j || []).find(r => r.le === today()) || {} };
+}
+
+/* ---------- Accueil ---------- */
+async function accueilView(){
+ const [{ data: solde }, { data: bw }, { data: seances }, { data: der }, serie, { count: nl }] = await Promise.all([
+  sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
+  sb.from('bilans').select('id').eq('user_id', user.id).eq('semaine', monday()).maybeSingle(),
+  sb.from('seances').select('id,debut').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(1),
+  sb.from('pesees').select('poids').eq('user_id', user.id).order('le', { ascending: false }).limit(1),
+  loadSerie(),
+  sb.from('messages').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('de', 'coach').eq('lu', false)]);
+ const reste = solde?.seances_restantes ?? 0;
+ const wd = new Date().getDay(), bilanDu = !bw && (wd === 0 || wd === 1 || wd >= 5);
+ const dep = num(profil.poids_depart), cib = num(profil.poids_cible), act = num(der?.[0]?.poids);
+ const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
+ const proch = seances?.[0]?.debut, J = serie.jour, n = serie.n, auj = today();
+ const N = new Date(), slides = [];
+ if (N < new Date(2027, 0, 1)) slides.push(['Offre de décembre', 'Pack 10 : 2 séances offertes. Pack 20 : 3 séances offertes.', "J'en profite", '#packs']);
+ else if (N < new Date(2027, 1, 1)) slides.push(['Offre de lancement', 'Le pack 10 séances à 400 € au lieu de 450 €, tout le mois de janvier.', "J'en profite", '#packs']);
+ slides.push(['Bientôt : Bikini Body', "Un programme d'un mois, au studio ou à la maison avec les vidéos de Marjorie.", 'Découvrir', '#entrainement']);
+ slides.push(['Mon journal', 'Pas, eau, sommeil, humeur : 30 secondes par jour pour rester régulière.', "J'y vais", '#journal']);
+ const st = (ic, l, v) => `<div class="st"><span class="ic" aria-hidden="true">${ic}</span><span><small>${l}</small><b>${v}</b></span></div>`;
+ const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
+ app.innerHTML = `<div class="hello"><label class="avatar" id="av" for="avf" style="width:58px;height:58px;font-size:22px" title="Ma photo de profil">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</label><input type="file" id="avf" accept="image/*" hidden><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b></div></div>
+ <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h}"><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
+ <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+ ${bilanDu ? `<div class="alert"><b>Ton bilan de la semaine t'attend</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine.</p><a class="btn" href="#journal">Faire mon bilan</a></div>` : ''}
+ <a class="focus" href="${proch ? '#reservations' : '#reserver'}"><small>Ta prochaine séance</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserver'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau'}</span></a>
+ ${proch ? (new Date(proch).getTime() - Date.now() < 24 * 3600e3 ? '<p class="note" style="margin:-4px 0 12px;text-align:center">Moins de 24 h avant ta séance : pour annuler, écris à Marjorie.</p>' : `<button class="btn ghost" type="button" style="margin:-2px 0 14px" data-annul="${esc(seances[0].id)}" data-quand="${esc(fDT(proch))}">Annuler cette séance</button>`) : ''}
+ <div class="stats"><div class="stat"><b>${solde?.abonnee ? '∞' : String(reste).padStart(2, '0')}</b><span>${solde?.abonnee ? 'Illimité' : 'Séances restantes'}</span></div>
+  <div class="stat"><b>${prog != null ? prog + '%' : '–'}</b><span>Progression</span></div></div>
+ <a class="card" href="#journal" style="display:block;text-decoration:none;color:inherit"><div class="serie-h"><span class="ic" aria-hidden="true">🔥</span><div><b>${n ? `Série de ${n} jour${n > 1 ? 's' : ''}` : 'Lance ta série'}</b><small>${n ? 'Continue comme ça !' : 'Remplis ton journal chaque jour'}</small></div></div>
+  <div class="week" aria-label="Ma semaine">${semaine(auj).map((d, i) => `<span class="${serie.actifs.has(d) ? 'on' : ''} ${d === auj ? 'now' : ''}"><i></i>${JOURS[i]}</span>`).join('')}</div></a>
+ <div class="duo">
+  <a class="card mini" href="#journal"><h3>Mes stats</h3>${st('👟', 'Pas', J.pas ? Number(J.pas).toLocaleString('fr-FR') : '–')}${st('💧', 'Eau', (J.eau_ml || 0) + ' ml')}${st('🌙', 'Sommeil', J.sommeil_h ? String(J.sommeil_h).replace('.', ',') + ' h' : '–')}</a>
+  <a class="card mini" href="#messages"><h3>Messages</h3><div style="font-size:32px" aria-hidden="true">💬</div><p class="note" style="margin:8px 0 0">${nl ? `<b style="color:var(--acc)">${nl} nouveau${nl > 1 ? 'x' : ''} message${nl > 1 ? 's' : ''}</b> de Marjorie` : 'Une question ? Écris à Marjorie.'}</p></a>
+ </div>
+ <h2 style="margin:22px 0 10px">Mon compte</h2>
+ <nav class="card menu" aria-label="Mon compte">
+  ${M('#messages', '💬', 'Messages', nl ? `${nl} nouveau${nl > 1 ? 'x' : ''} message${nl > 1 ? 's' : ''}` : 'Écrire à Marjorie')}
+  ${M('#reservations', '🗓️', 'Mes réservations', "À venir, annulation, liste d'attente")}
+  ${M('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
+  ${M('#edition', '✏️', 'Modifier mon profil', 'Infos, objectifs, mot de passe')}
+  ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
+  ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
+ </nav>
+ <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
+ <div class="signature">ELITE STUDIO · NICE</div>`;
+ showAvatar($('#av'));
+ $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
+ $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
+ const ban = $('#ban'), dots = [...$('#dots').children];
+ ban.onscroll = () => { const i = Math.round(ban.scrollLeft / (ban.clientWidth + 12)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+}
+
+/* ---------- Entraînement ---------- */
+let lieu = 'tout';
+async function entrainementView(cat){
+ const [{ data: vids }, { data: co }] = await Promise.all([
+  sb.from('videos').select('*').order('ordre').order('cree_le', { ascending: false }),
+  sb.from('suivi_coach').select('*').eq('user_id', user.id).in('type', ['pdf', 'programme']).order('le', { ascending: false }).limit(20)]);
+ const all = vids || [], V = all.filter(v => lieu === 'tout' || v.lieu === lieu || v.lieu === 'les2');
+ const seg = `<div class="seg" role="group" aria-label="Où je m'entraîne">${[['tout', 'Tout'], ['maison', 'À la maison'], ['salle', 'En salle']].map(([k, l]) => `<a href="#" data-lieu="${k}" ${lieu === k ? 'aria-current="true"' : ''}>${l}</a>`).join('')}</div>`;
+ if (cat) {
+  const c = CATS.find(x => x[0] === cat) || [cat, 'Vidéos', '▶️'];
+  const L = V.filter(v => v.categorie === cat);
+  app.innerHTML = `<a class="back" href="#entrainement">‹ Entraînement</a><div class="ptitle"><h1>${c[1]}</h1></div>${seg}
+  ${L.length ? L.map(v => `<button class="vid" type="button" data-vid="${v.id}"><span class="play" aria-hidden="true">▶</span><span><b>${esc(v.titre)}</b><small class="note" style="display:block">${[v.duree, v.niveau, LIEUX[v.lieu]].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')
+   : `<div class="card"><p class="muted" style="margin:0">Marjorie prépare ses vidéos « ${esc(c[1])} »${lieu !== 'tout' ? ' ' + LIEUX[lieu].toLowerCase() : ''}. Elles arrivent très bientôt ici ✨</p></div>`}`;
+ } else {
+  const pdfs = (co || []).filter(x => x.type === 'pdf'), pr = (co || []).find(x => x.type === 'programme');
+  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Entraînement</h1></div>${seg}
+  ${pdfs.length || pr ? `<section class="card"><h2>Mes programmes</h2>${pdfs.map(d => `<div class="kv"><span>📄 <b>${esc(d.texte)}</b><br><span class="note">Envoyé le ${esc(fDate(d.le))}</span></span><button class="btn small" type="button" data-pdf="${esc(d.chemin)}">Ouvrir</button></div>`).join('')}
+   ${pr ? `<h3 style="margin:12px 0 4px;font-size:16px">Mes exercices de Marjorie <span class="note">· ${esc(fDate(pr.le))}</span></h3><div class="msg">${linkify(pr.texte)}</div>` : ''}</section>` : ''}
+  <div class="tiles">${CATS.map(([k, l, e]) => { const nb = V.filter(v => v.categorie === k).length; return `<a class="tile" href="#entrainement/${k}"><span class="e" aria-hidden="true">${e}</span>${l}<small>${nb ? nb + ' vidéo' + (nb > 1 ? 's' : '') : 'Bientôt'}</small></a>`; }).join('')}</div>`;
+ }
+ app.querySelectorAll('[data-lieu]').forEach(a => a.onclick = e => { e.preventDefault(); lieu = a.dataset.lieu; entrainementView(cat); });
+ app.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => lire(all.find(v => v.id === b.dataset.vid)));
+}
+function lire(v){
+ if (!v) return;
+ const u = v.url || '', y = u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+ const media = y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&playsinline=1" title="${esc(v.titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+  : vm ? `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="${esc(v.titre)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+  : `<video src="${esc(v.chemin ? pub(v.chemin) : u)}" controls playsinline preload="metadata"></video>`;
+ const el = document.createElement('div'); el.className = 'player'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', v.titre);
+ el.innerHTML = `<button class="x" type="button" aria-label="Fermer">×</button><div class="box">${media}<h2>${esc(v.titre)}</h2><p>${[v.duree, v.niveau, LIEUX[v.lieu]].filter(Boolean).map(esc).join(' · ')}</p>${v.description ? `<p style="margin-top:10px">${esc(v.description)}</p>` : ''}</div>`;
+ const fermer = () => { el.remove(); document.removeEventListener('keydown', k); };
+ const k = e => { if (e.key === 'Escape') fermer(); };
+ el.querySelector('.x').onclick = fermer; document.addEventListener('keydown', k);
+ document.body.appendChild(el); el.querySelector('.x').focus();
+}
+
+/* ---------- Nutrition ---------- */
+let rcat = 'tout';
+async function nutritionView(sub, id){
+ if (sub === 'recette') return recetteView(id);
+ const onglet = sub === 'diete' ? 'diete' : 'recettes';
+ const head = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Nutrition</h1></div>
+ <div class="seg"><a href="#nutrition" ${onglet === 'recettes' ? 'aria-current="true"' : ''}>Recettes</a><a href="#nutrition/diete" ${onglet === 'diete' ? 'aria-current="true"' : ''}>Ma diète</a></div>`;
+ if (onglet === 'diete') {
+  const { data: co } = await sb.from('suivi_coach').select('*').eq('user_id', user.id).in('type', ['diete', 'note']).order('le', { ascending: false }).limit(20);
+  const diete = (co || []).find(x => x.type === 'diete'), notes = (co || []).filter(x => x.type === 'note');
+  app.innerHTML = head + `<section class="card"><h2>Ma diète</h2>${diete ? `<p class="note">De Marjorie, le ${esc(fDate(diete.le))}</p><div class="msg">${linkify(diete.texte)}</div>` : "<p class=\"muted\" style=\"margin:0\">Ta diète apparaîtra ici dès que Marjorie l'aura préparée.</p>"}</section>
+  ${notes.length ? `<section class="card"><h2>Les conseils de Marjorie</h2>${notes.map(x => `<div class="kv"><span><span class="note">${esc(fDate(x.le))}</span><br><span class="msg">${linkify(x.texte)}</span></span></div>`).join('')}</section>` : ''}
+  <div class="soon"><b>📸 Bientôt : ton assiette en photo</b><br><small>Prends ton repas en photo, l'appli l'analyse et Marjorie peut le voir.</small></div>`;
+  return;
+ }
+ const { data: rec } = await sb.from('recettes').select('id,titre,categorie,photo,temps,kcal').order('cree_le', { ascending: false });
+ const R = (rec || []).filter(r => rcat === 'tout' || r.categorie === rcat);
+ app.innerHTML = head + `<div class="chips" style="margin-bottom:14px">${[['tout', 'Toutes', '']].concat(RCATS).map(([k, l, e]) => `<button class="chip" type="button" data-rc="${k}" aria-pressed="${rcat === k}">${e} ${l}</button>`).join('')}</div>
+ ${R.length ? `<div class="rgrid">${R.map(r => `<a class="rcard" href="#nutrition/recette/${r.id}"><div class="ph" ${r.photo ? `style="background-image:url('${pub(r.photo)}')"` : ''}>${r.photo ? '' : (RCATS.find(c => c[0] === r.categorie)?.[2] || '🍽️')}</div><div class="t">${esc(r.titre)}<small>${[r.temps, !profil.masquer_kcal && r.kcal ? r.kcal + ' kcal' : ''].filter(Boolean).map(esc).join(' · ')}</small></div></a>`).join('')}</div>`
+  : '<div class="card"><p class="muted" style="margin:0">Les recettes de Marjorie arrivent très bientôt ici 🥗</p></div>'}`;
+ app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { rcat = b.dataset.rc; nutritionView(); });
+}
+async function recetteView(id){
+ const { data: r } = await sb.from('recettes').select('*').eq('id', id).maybeSingle();
+ if (!r) { app.innerHTML = '<a class="back" href="#nutrition">‹ Nutrition</a><p class="muted">Recette introuvable.</p>'; return; }
+ const ing = String(r.ingredients || '').split(/\n+/).map(s => s.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+ const eta = String(r.etapes || '').split(/\n+/).map(s => s.replace(/^\s*\d+\s*[.)-]\s*/, '').trim()).filter(Boolean);
+ const M = [['kcal', 'kcal', r.kcal], ['p', 'Protéines', r.proteines], ['g', 'Glucides', r.glucides], ['l', 'Lipides', r.lipides]].filter(m => m[2] != null && !(m[0] === 'kcal' && profil.masquer_kcal));
+ app.innerHTML = `<a class="back" href="#nutrition">‹ Nutrition</a>
+ <div class="rhero" ${r.photo ? `style="background-image:url('${pub(r.photo)}')"` : ''}>${r.photo ? '' : '🍽️'}</div>
+ <div class="ptitle"><small>${esc(RCATS.find(c => c[0] === r.categorie)?.[1] || 'Recette')}</small><h1 style="font-size:30px">${esc(r.titre)}</h1></div>
+ ${r.temps || r.portions ? `<p class="note">${[r.temps && '⏱ ' + r.temps, r.portions && '🍽 ' + r.portions].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
+ ${M.length ? `<div class="macros card">${M.map(m => `<div><b>${m[2]}${m[0] === 'kcal' ? '' : ' g'}</b><small>${m[1]}</small></div>`).join('')}</div>` : ''}
+ ${ing.length ? `<section class="card"><h2>Ingrédients</h2><ul class="ing">${ing.map(l => `<li>${esc(l)}</li>`).join('')}</ul></section>` : ''}
+ ${eta.length ? `<section class="card"><h2>Préparation</h2><ol class="steps">${eta.map(l => `<li>${esc(l)}</li>`).join('')}</ol></section>` : ''}`;
+}
+
+/* ---------- Mon journal ---------- */
+async function journalView(jour){
+ const auj = today();
+ jour = /^\d{4}-\d{2}-\d{2}$/.test(jour || '') && jour <= auj ? jour : auj;
+ const S = semaine(jour), dec = k => { const d = new Date(S[0] + 'T12:00:00'); d.setDate(d.getDate() + k); return dISO(d); };
+ const [{ data: J0 }, { data: RP }] = await Promise.all([
+  sb.from('journal').select('*').eq('user_id', user.id).eq('le', jour).maybeSingle(),
+  sb.from('repas').select('*').eq('user_id', user.id).eq('le', jour).order('cree_le')]);
+ const J = J0 || {}, REP = RP || [];
+ const aff = AFF[Math.floor(new Date(jour + 'T12:00:00').getTime() / 864e5) % AFF.length];
+ const suiv = dec(7) <= auj ? dec(7) : null;
+ app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Mon journal</h1></div>
+ <div class="weeknav"><a href="#journal/${dec(-7)}" aria-label="Semaine précédente">‹</a><b>${esc(new Date(jour + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</b>${suiv ? `<a href="#journal/${suiv}" aria-label="Semaine suivante">›</a>` : '<span style="width:44px"></span>'}</div>
+ <div class="days">${S.map(d => { const x = new Date(d + 'T12:00:00'), lab = `<small>${x.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${x.getDate()}</b>`; return d > auj ? `<span>${lab}</span>` : `<a href="#journal/${d}" class="${d === jour ? 'on' : ''}" ${d === jour ? 'aria-current="date"' : ''}>${lab}</a>`; }).join('')}</div>
+ <section class="card"><h2>${jour === auj ? 'Ma journée' : esc(fDate(jour))}</h2>
+  <div class="jrow"><span class="ic" aria-hidden="true">👟</span><label class="lab" for="jPas">Pas<small>Ton nombre de pas</small></label><input id="jPas" inputmode="numeric" value="${J.pas ?? ''}" placeholder="0"></div>
+  <div class="jrow"><span class="ic" aria-hidden="true">💧</span><span class="lab">Eau<small>Objectif : 1,5 L</small></span><div class="eau"><button type="button" data-eau="-250" aria-label="Retirer 250 ml">−</button><b id="eauV" style="min-width:66px;text-align:center" aria-live="polite">${J.eau_ml || 0} ml</b><button type="button" data-eau="250" aria-label="Ajouter 250 ml">+</button></div></div>
+  <div class="jrow"><span class="ic" aria-hidden="true">🌙</span><label class="lab" for="jSom">Sommeil<small>En heures</small></label><input id="jSom" inputmode="decimal" value="${J.sommeil_h != null ? String(J.sommeil_h).replace('.', ',') : ''}" placeholder="ex. 7,5"></div>
+  <div class="jrow"><span class="ic" aria-hidden="true">🏃‍♀️</span><label class="lab" for="jAct">Mon sport du jour<small>Séance, marche, vélo…</small></label></div>
+  <input id="jAct" value="${esc(J.activite)}" placeholder="Ex. séance au studio, 30 min de marche" style="margin:-4px 0 10px">
+  <div class="jrow" style="display:block"><span class="lab" id="lEne" style="display:block;margin-bottom:8px">Mon énergie</span><div class="scale" role="radiogroup" aria-labelledby="lEne">${ENE.map((f, i) => `<button type="button" class="chip" role="radio" data-ene="${i + 1}" aria-pressed="${J.energie === i + 1}" aria-checked="${J.energie === i + 1}" aria-label="${i + 1} sur 5">${f}</button>`).join('')}</div></div>
+  <div class="jrow" style="display:block"><span class="lab" id="lHum" style="display:block;margin-bottom:8px">Mon humeur</span><div class="scale" role="radiogroup" aria-labelledby="lHum">${HUM.map((f, i) => `<button type="button" class="chip" role="radio" data-hum="${i + 1}" aria-pressed="${J.humeur === i + 1}" aria-checked="${J.humeur === i + 1}" aria-label="${i + 1} sur 5">${f}</button>`).join('')}</div></div>
+ </section>
+ <section class="card"><h2>Mes repas</h2>
+  ${MOMENTS.map(([k, l, e]) => `<div class="meal"><div class="meal-h"><span>${e} <b>${l}</b></span><button class="btn ghost small" type="button" data-addrep="${k}">+ Ajouter</button></div>
+   ${REP.filter(x => x.moment === k).map(x => `<div class="meal-i">${x.photo ? `<img data-ph="${esc(x.photo)}" alt="Photo du repas">` : ''}<span>${esc(x.texte || '')}</span><button type="button" data-delrep="${x.id}" aria-label="Supprimer ce repas">×</button></div>`).join('')}
+   <form class="mealf hidden" data-m="${k}"><div class="ph-pick"><label class="btn ghost small" style="color:var(--ink)">📷 Photo<input type="file" accept="image/*" hidden></label><img class="hidden" alt=""></div>
+    <textarea placeholder="Ce que j'ai mangé (ex. salade de quinoa, poulet, avocat)" aria-label="Ce que j'ai mangé au ${l.toLowerCase()}"></textarea>
+    <div class="row2"><button class="btn ghost" type="button" data-cancel>Annuler</button><button class="btn" type="submit">Enregistrer</button></div></form></div>`).join('')}
+ </section>
+ <section class="aff"><small>Ma phrase du jour</small><p>${esc(aff)}</p></section>
+ <section class="card"><h2>Gratitude</h2><label for="jGra">Aujourd'hui, je suis reconnaissante pour…</label><textarea id="jGra">${esc(J.gratitude)}</textarea></section>
+ ${jour === auj ? '<div id="suivi"></div>' : `<a class="btn ghost" href="#journal">Revenir à aujourd'hui</a>`}`;
+ let eau = J.eau_ml || 0;
+ const save = async patch => { const { error } = await sb.from('journal').upsert({ user_id: user.id, le: jour, ...patch, maj: new Date().toISOString() }, { onConflict: 'user_id,le' }); if (error) toast('Pas enregistré, réessaie.'); else { toast('Enregistré ✓'); loadSerie(); } };
+ $('#jPas').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ pas: v != null ? Math.round(v) : null }); };
+ $('#jSom').onchange = e => save({ sommeil_h: num(e.target.value) });
+ $('#jGra').onchange = e => save({ gratitude: e.target.value.trim() || null });
+ $('#jAct').onchange = e => save({ activite: e.target.value.trim() || null });
+ app.querySelectorAll('[data-ene]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-ene]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ energie: +b.dataset.ene }); });
+ const phs = [...app.querySelectorAll('img[data-ph]')];
+ if (phs.length) { const { data: urls } = await sb.storage.from('photos').createSignedUrls(phs.map(i => i.dataset.ph), 3600); phs.forEach((im, i) => { if (urls?.[i]?.signedUrl) im.src = urls[i].signedUrl; }); }
+ app.querySelectorAll('[data-addrep]').forEach(b => b.onclick = () => { const f = app.querySelector(`.mealf[data-m="${b.dataset.addrep}"]`); f.classList.remove('hidden'); b.classList.add('hidden'); f.querySelector('textarea').focus(); });
+ app.querySelectorAll('.mealf').forEach(f => {
+  let file = null; const inp = f.querySelector('input[type=file]'), pv = f.querySelector('.ph-pick img');
+  inp.onchange = () => { file = inp.files[0] || null; if (file) { pv.src = URL.createObjectURL(file); pv.classList.remove('hidden'); } };
+  f.querySelector('[data-cancel]').onclick = () => { f.classList.add('hidden'); app.querySelector(`[data-addrep="${f.dataset.m}"]`).classList.remove('hidden'); };
+  f.onsubmit = async e => { e.preventDefault(); const texte = f.querySelector('textarea').value.trim(); if (!texte && !file) return toast('Ajoute une photo ou quelques mots.');
+   const bt = f.querySelector('[type=submit]'); bt.disabled = true; bt.textContent = 'Envoi…';
+   try { let photo = null;
+    if (file) { const blob = await versJpeg(file, 1200); photo = `${user.id}/repas-${Date.now()}.jpg`; const up = await sb.storage.from('photos').upload(photo, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error; }
+    const { error } = await sb.from('repas').insert({ user_id: user.id, le: jour, moment: f.dataset.m, texte: texte || null, photo }); if (error) throw error;
+    toast('Repas ajouté ✓'); loadSerie(); journalView(jour);
+   } catch (err) { bt.disabled = false; bt.textContent = 'Enregistrer'; toast("Le repas n'a pas pu être enregistré."); } };
+ });
+ app.querySelectorAll('[data-delrep]').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce repas ?')) return; const r = REP.find(x => x.id === b.dataset.delrep);
+  const { error } = await sb.from('repas').delete().eq('id', r.id); if (error) return toast("La suppression n'a pas marché."); if (r.photo) sb.storage.from('photos').remove([r.photo]); journalView(jour); });
+ app.querySelectorAll('[data-eau]').forEach(b => b.onclick = () => { eau = Math.max(0, eau + +b.dataset.eau); $('#eauV').textContent = eau + ' ml'; clearTimeout(save.t); save.t = setTimeout(() => save({ eau_ml: eau }), 700); });
+ app.querySelectorAll('[data-hum]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-hum]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ humeur: +b.dataset.hum }); });
+ if (jour === auj) await evolutionView();
+}
+
+/* ---------- Profil ---------- */
+async function profilMenuView(){
+ const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
+ app.innerHTML = `<div class="pcard"><label class="avatar lg" id="av" for="avf" title="Changer ma photo">${initiale()}${profil.avatar ? '' : '<span class="cam">📷 Photo</span>'}</label><input type="file" id="avf" accept="image/*" hidden>
+  <b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>${esc(user.email)}</span></div>
+ <nav class="card menu" aria-label="Mon compte">
+  ${M('#reservations', '🗓️', 'Mes réservations', "À venir, annulation, liste d'attente")}
+  ${M('#reserver', '📅', 'Réserver', 'Une nouvelle séance')}
+  ${M('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
+  ${M('#messages', '💬', 'Messages', 'Écrire à Marjorie')}
+  ${M('#journal', '📈', 'Mes progrès', 'Poids, photos, bilans')}
+ </nav>
+ <nav class="card menu" aria-label="Réglages">
+  ${M('#edition', '✏️', 'Modifier mon profil', 'Infos, objectifs, mot de passe')}
+  ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
+  ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
+ </nav>
+ <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
+ <div class="signature">ELITE STUDIO · NICE</div>`;
+ showAvatar($('#av'));
+ $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); await uploadAvatar(f); };
+ $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
+}
+
+/* ---------- Navigation ---------- */
+function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil' };
+let serieChargee = false;
+async function route(){
+ if (!user) return;
+ if (!profil?.objectif || !profil?.consentement_sante) return profilForm(true);
+ if (!profil.decharge) return santeForm();
+ const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
+ $('#tabs').classList.remove('hidden');
+ document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+ majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); }
+ const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false) };
+ try { await V[tab](); }
+ catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
+ if (tab !== 'messages') window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', route);
+app.addEventListener('click', async e => {
+ const p = e.target.closest('[data-pdf]');
+ if (p) { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(p.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; return; }
+ const b = e.target.closest('[data-annul]'); if (!b) return;
+ if (!confirm(`Annuler ta séance du ${b.dataset.quand} ?`)) return;
+ b.disabled = true; b.textContent = 'Annulation…';
+ try {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(CFG.url + '/functions/v1/annuler-seance', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ id: b.dataset.annul }) });
+  const j = await r.json(); toast(j.msg || 'Terminé');
+  if (j.ok) setTimeout(route, 1500); else { b.disabled = false; b.textContent = 'Annuler'; }
+ } catch (err) { b.disabled = false; b.textContent = 'Annuler'; toast("L'annulation n'a pas marché, réessaie."); }
+});
+sb.auth.onAuthStateChange((_e, session) => setTimeout(() => onSession(session), 0));
+async function onSession(session){
+ const u = session?.user || null;
+ if (u?.id === user?.id && profil) return;
+ user = u;
+ if (!user) { profil = null; loginView(); return; }
+ await loadProfil(); route();
+}
+const { data: { session } } = await sb.auth.getSession();
+if (!session) loginView();
+</script>
+</body>
+</html>
