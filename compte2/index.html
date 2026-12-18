@@ -173,6 +173,7 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.minis button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;color:var(--ink)}.minis span{font-size:22px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
+.diete p{margin:0 0 6px;line-height:1.45}.diete .dhead{display:flex;flex-direction:column;gap:2px;background:var(--card2,#F4EDEA);border-radius:14px;padding:12px 14px;margin-bottom:12px}.diete .dhead b{font-family:'Playfair Display',serif;font-size:19px}.diete .dhead span{font-size:14px;color:var(--clay)}.diete .dh{font-size:13px;letter-spacing:.08em;color:var(--acc);margin:14px 0 6px}.diete .db{padding-left:14px;position:relative}.diete .db:before{content:'•';position:absolute;left:2px;color:var(--acc)}.diete .dr{margin:10px 0 2px}.diete .dr small{color:var(--clay)}.diete .dd{color:#5a4d4a;font-size:14px;margin:0 0 4px 16px}.diete .dm{background:#fff;border:1px solid rgba(147,102,95,.25);border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px}.dphase{border:1px solid rgba(147,102,95,.2);border-radius:14px;margin:12px 0;background:#fff}.dphase summary{padding:12px 14px;font-weight:800;color:var(--acc);cursor:pointer;font-size:14px}.dphase>div{padding:0 14px 12px}
 .etapes{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.etapes div{flex:1 0 64px;text-align:center;background:var(--card2,#F4EDEA);border-radius:14px;padding:8px 4px}.etapes i{display:block;font-style:normal;font-size:18px}.etapes b{display:block;font-size:12px}.etapes small{font-size:11px;color:var(--clay)}.etapes .ok{background:#E8F1EA}.etapes .ok i{color:#3d7a4f}.etapes .next{outline:2px solid var(--acc)}
 .kcalhero{background:linear-gradient(160deg,#fff,#F4EDEA);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center;color:var(--ink)}.kcalhero>small{display:block;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--acc);font-weight:700}.kcalhero>b{display:block;font-family:'Playfair Display',serif;font-size:46px;line-height:1.1;color:var(--ink)}.kcalhero>b span{font-size:18px;font-family:Urbanist,sans-serif;color:var(--clay)}.kh3{display:flex;justify-content:center;gap:22px;margin-top:8px}.kh3 b{display:block;font-size:20px}.kh3 small{font-size:12px;color:var(--clay)}
 .scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}.scanbox video{display:block;width:100%;max-height:52vh;object-fit:cover}.scanbox i{position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox .btn{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:auto;background:#fff}
@@ -962,9 +963,8 @@ async function nutritionView(sub, id){
  if (onglet === 'diete') {
   const { data: co } = await sb.from('suivi_coach').select('*').eq('user_id', user.id).in('type', ['diete', 'note']).order('le', { ascending: false }).limit(20);
   const diete = (co || []).find(x => x.type === 'diete'), notes = (co || []).filter(x => x.type === 'note');
-  app.innerHTML = head + `<section class="card"><h2>Ma diète</h2>${diete ? `<p class="note">De Marjorie, le ${esc(fDate(diete.le))}</p><div class="msg">${linkify(diete.texte)}</div>` : "<p class=\"muted\" style=\"margin:0\">Ta diète apparaîtra ici dès que Marjorie l'aura préparée.</p>"}</section>
-  ${notes.length ? `<section class="card"><h2>Les conseils de Marjorie</h2>${notes.map(x => `<div class="kv"><span><span class="note">${esc(fDate(x.le))}</span><br><span class="msg">${linkify(x.texte)}</span></span></div>`).join('')}</section>` : ''}
-  <div class="soon"><b>📸 Bientôt : ton assiette en photo</b><br><small>Prends ton repas en photo, l'appli l'analyse et Marjorie peut le voir.</small></div>`;
+  app.innerHTML = head + `<section class="card"><h2>Ma diète</h2>${diete ? `<p class="note">De Marjorie, le ${esc(fDate(diete.le))}</p>${dieteHTML(diete.texte)}` : "<p class=\"muted\" style=\"margin:0\">Ta diète apparaîtra ici dès que Marjorie l'aura préparée.</p>"}</section>
+  ${notes.length ? `<section class="card"><h2>Les conseils de Marjorie</h2>${notes.map(x => `<div class="kv"><span><span class="note">${esc(fDate(x.le))}</span><br><span class="msg">${linkify(x.texte)}</span></span></div>`).join('')}</section>` : ''}`;
   return;
  }
  const { data: rec } = await sb.from('recettes').select('id,titre,categorie,photo,temps,kcal').order('cree_le', { ascending: false });
@@ -975,6 +975,35 @@ async function nutritionView(sub, id){
   : '<div class="card"><p class="muted" style="margin:0">Les recettes de Marjorie arrivent très bientôt ici 🥗</p></div>'}`;
  app.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => { rcat = b.dataset.rc; nutritionView(); });
 }
+/* Mise en forme de la diète : titres, phases repliables, repas au choix */
+function dieteHTML(t){
+ const paras = String(t || '').replace(/\n(?=(Routine|R[èe]gles d|Collations|PETIT-D|D[ÉE]JEUNER|D[ÎI]NER|PHASE \d|MODE \d|LISTE DE COURSES|Suppl))/g, '\n\n').split(/\n{2,}/).map(p => { const out = [];
+  p.split('\n').forEach(l => { const x = l.trim(); if (!x) return; const indent = /^\s{2,}/.test(l);
+   if (out.length && !indent && /^[a-zà-ÿ(]/.test(x)) out[out.length - 1].t += ' ' + x; else out.push({ t: x, indent }); }); return out; }).filter(p => p.length);
+ const puce = x => /^[•\-–]\s*/.test(x);
+ const ligne = o => { const x = esc(o.t);
+  const m = o.t.match(/^(\d)\.\s+(.*?)\s*\((\d[\d\s]*kcal)\)\s*$/); if (m) return `<p class="dr"><b>${m[1]}. ${esc(m[2])}</b> <small>${profil.masquer_kcal ? '' : esc(m[3])}</small></p>`;
+  if (o.indent) return `<p class="dd">${x}</p>`;
+  if (puce(o.t)) return `<p class="db">${esc(o.t.replace(/^[•\-–]\s*/, ''))}</p>`;
+  if (/kcal\s*\/\s*jour/.test(o.t)) return profil.masquer_kcal ? '' : `<p class="dm">${esc(o.t.replace(/^[~≈]\s*/, ''))}</p>`;
+  return `<p>${x}</p>`; };
+ const grand = h => /^(PHASE|MODE)\s*\d/i.test(h) || /^(LISTE DE COURSES|SUPPL|BOUGER|PROTOCOLE|JE[ÛU]NE)/i.test(h);
+ const titre = (p) => p.length > 1 && !puce(p[0].t) && p[0].t.length < 70 && (puce(p[1].t) || /^\d\./.test(p[1].t) || /^[A-ZÀ-Ý]{4,}/.test(p[0].t));
+ let i = 0, head = [];
+ while (i < paras.length && !grand(paras[i][0].t) && !/^(Routine|R[èe]gles|Mes r[èe]gles)/i.test(paras[i][0].t) && !(paras[i][1] && puce(paras[i][1].t))) { head.push(...paras[i]); i++; }
+ let html = head.length ? `<div class="dhead">${head.map((o, k) => k === 0 && /^(PLAN|MENU)/i.test(o.t) ? '' : k <= 1 ? `<b>${esc(o.t)}</b>` : `<span>${esc(o.t)}</span>`).join('')}</div>` : '';
+ let ouvert = false, n = 0;
+ const fermer = () => { if (ouvert) { html += '</div></details>'; ouvert = false; } };
+ for (; i < paras.length; i++) { const p = paras[i], h = p[0].t;
+  if (grand(h)) { fermer(); let sous = ''; if (p[1] && !puce(p[1].t) && !/kcal/.test(p[1].t) && /^\(/.test(p[1].t)) { sous = ' ' + p[1].t; p.splice(1, 1); }
+   html += `<details class="dphase" ${/^(PHASE|MODE)/i.test(h) && n++ === 0 ? 'open' : ''}><summary>${esc(h + sous)}</summary><div>`; ouvert = true; html += p.slice(1).map(ligne).join(''); continue; }
+  if (!ouvert) { html += `<details class="dphase"><summary>Ma routine &amp; mes règles d'or</summary><div>`; ouvert = true; }
+  if (titre(p)) { html += `<h3 class="dh">${esc(h)}</h3>` + p.slice(1).map(ligne).join(''); continue; }
+  html += p.map(ligne).join(''); }
+ fermer();
+ return `<div class="diete">${html}</div>`;
+}
+
 const RAYONS = [
  ['Fruits', '🍓', ['Bananes', 'Pommes', 'Poires', 'Oranges', 'Clémentines', 'Citrons', 'Citrons verts', 'Kiwis', 'Fruits rouges', 'Fraises', 'Myrtilles', 'Framboises', 'Raisin', 'Mangue', 'Ananas', 'Melon', 'Pastèque', 'Pêches', 'Abricots', 'Grenade', 'Avocats', 'Dattes', 'Figues']],
  ['Légumes', '🥦', ['Tomates', 'Tomates cerises', 'Concombre', 'Salade', 'Roquette', 'Mâche', 'Épinards', 'Courgettes', 'Brocolis', 'Chou-fleur', 'Haricots verts', 'Carottes', 'Poivrons', 'Aubergines', 'Champignons', 'Poireaux', 'Oignons', 'Échalotes', 'Ail', 'Gingembre', 'Patates douces', 'Pommes de terre', 'Betteraves', 'Radis', 'Céleri', 'Asperges', 'Petits pois', 'Maïs', 'Herbes fraîches (persil, basilic, coriandre, menthe)']],
