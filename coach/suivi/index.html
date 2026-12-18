@@ -328,14 +328,14 @@ async function versJpeg(file, max){ const bmp = await createImageBitmap(file, { 
 /* ----- Défis & programmes ----- */
 async function defisProgsHTML(){
  const [{ data: D }, { data: P }, { data: S }, { data: A }] = await Promise.all([sb.from('defis').select('*').order('debut', { ascending: false }), sb.from('programmes').select('*').order('cree_le', { ascending: false }), sb.from('programme_seances').select('*').order('semaine').order('jour'), sb.from('programme_acces').select('*')]);
- const ME = { pas: 'Pas par jour (moyenne)', eau: 'Jours à 1,5 L d\'eau', journal: 'Jours de journal rempli' };
+ const ME = { temps: 'Chrono (ex. 100 burpees, le plus rapide gagne)', pas: 'Pas par jour (moyenne)', eau: 'Jours à 1,5 L d\'eau', journal: 'Jours de journal rempli' };
  return `<details class="card"><summary>🏆 Défis du mois (${(D || []).length})</summary>
   <form id="fD"><div class="f"><label for="dT">Titre</label><input id="dT" required placeholder="Ex. : 10 000 pas par jour en janvier"></div>
    <div class="f"><label for="dX">Description</label><input id="dX" placeholder="Ex. : On bouge ensemble pour bien commencer l'année !"></div>
-   <div class="grid2"><div class="f"><label for="dM">Mesure</label><select id="dM">${Object.entries(ME).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><div class="f"><label for="dC">Objectif</label><input id="dC" inputmode="numeric" required placeholder="Ex. : 10000 ou 21"></div></div>
+   <div class="grid2"><div class="f"><label for="dM">Mesure</label><select id="dM">${Object.entries(ME).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><div class="f"><label for="dC">Objectif</label><input id="dC" inputmode="numeric" required placeholder="Ex. : 10000, 21, ou 7:00 pour un chrono"></div></div>
    <div class="grid2"><div class="f"><label for="dD">Début</label><input id="dD" type="date" required></div><div class="f"><label for="dF">Fin</label><input id="dF" type="date" required></div></div>
    <button class="btn small" type="submit">Lancer le défi</button></form>
-  ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>`).join('')}</details>
+  ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.mesure === 'temps' ? Math.floor(d.cible / 60) + ' min ' + String(d.cible % 60).padStart(2, '0') : d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>`).join('')}</details>
  <details class="card"><summary>📘 Programmes (${(P || []).length})</summary>
   <form id="fP"><div class="f"><label for="pgT">Titre</label><input id="pgT" required placeholder="Ex. : Bikini Body"></div>
    <div class="f"><label for="pgS">Sous-titre</label><input id="pgS" placeholder="Ex. : 4 semaines · studio ou maison"></div>
@@ -354,7 +354,7 @@ async function defisProgsHTML(){
     ${AA.map(a => `<div class="kv"><span class="note">${esc(a.email)} · depuis le ${esc(fDate(a.debut))}</span><button class="btn ghost small" data-adel="${p.id}|${esc(a.email)}">Retirer</button></div>`).join('')}</div>`; }).join('')}</details>`;
 }
 function lierDefisProgs(){
- $('#fD').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('defis').insert({ titre: $('#dT').value.trim(), description: $('#dX').value.trim() || null, mesure: $('#dM').value, cible: num($('#dC').value) || 1, debut: $('#dD').value, fin: $('#dF').value });
+ $('#fD').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('defis').insert({ titre: $('#dT').value.trim(), description: $('#dX').value.trim() || null, mesure: $('#dM').value, cible: /:/.test($('#dC').value) ? $('#dC').value.split(':').reduce((a, x) => a * 60 + (+x || 0), 0) : num($('#dC').value) || 1, debut: $('#dD').value, fin: $('#dF').value });
   toast(error ? 'Erreur' : 'Défi lancé 🏆'); contenusView(); };
  app.querySelectorAll('[data-dd]').forEach(b => b.onclick = async () => { if (!confirm('Retirer ce défi ?')) return; await sb.from('defis').delete().eq('id', b.dataset.dd); contenusView(); });
  $('#fP').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true;

@@ -173,6 +173,7 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.minis button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;color:var(--ink)}.minis span{font-size:22px}
 .profil-mini{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(46,39,38,.06)}.profil-mini>span:nth-child(2){flex:1}.profil-mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.profil-mini b{display:block;font-size:16px;line-height:1.2}.profil-mini span span{font-size:12.5px;color:var(--mute)}.profil-mini i{font-style:normal;font-size:22px;color:var(--acc)}
 .profil-big{display:flex;align-items:center;gap:16px;background:#2E2726;color:#fff;border-radius:26px;padding:20px;margin:0 0 14px;text-decoration:none}.profil-big>span:nth-child(2){flex:1}.profil-big small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3B9B2}.profil-big b{display:block;font-size:22px;line-height:1.2}.profil-big span span{font-size:13.5px;color:#E9D8D2}.profil-big i{font-style:normal;font-size:26px;color:#D3B9B2}
+.offre.par{background:#fff;color:var(--ink);border:1px solid rgba(147,102,95,.25);margin-top:-6px}.offre.par b{color:var(--acc)}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
 .logo-btn{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.logo-btn small{display:block;color:var(--mute)}
 .map{width:100%;aspect-ratio:4/3;border:0;border-radius:18px;display:block;background:var(--card2)}
@@ -464,6 +465,7 @@ async function reserverView(){
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Réserver</h1></div>
  ${offre ? `<a class="offre" href="#packs"><b>${offre[0]}</b><i aria-hidden="true">›</i><span>${offre[1]}</span></a>` : ''}
  ${N0 < new Date(2027, 0, 7) ? `<div class="offre evt"><b>📅 Prochain événement : mercredi 6 janvier</b><span>Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent bientôt, tu verras ! ✨</span></div>` : ''}
+ <a class="offre par" href="#parrain"><b>👭 Invite une amie</b><i aria-hidden="true">›</i><span>Quand elle prend son premier pack, vous recevez chacune une séance offerte.</span></a>
  ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
  <p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
  ${abo || reste > 0 ? card('Séance avec mon pack', abo ? 'Illimité' : `${reste} ${reste > 1 ? 'restantes' : 'restante'}`, 'Ta séance est décomptée automatiquement de ton pack.', 'Choisir mon créneau', avecMoi(CAL_PACK), true) : ''}
@@ -1306,7 +1308,8 @@ async function resumeSemaine(){
 }
 
 /* ---------- Défi du mois ---------- */
-const MES = { pas: ['pas par jour en moyenne', v => Math.round(v).toLocaleString('fr-FR')], eau: ['jours à 1,5 L', v => Math.round(v)], journal: ['jours de journal', v => Math.round(v)] };
+const chrono = v => v ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')}` : '—';
+const MES = { temps: ['mon meilleur temps', chrono], pas: ['pas par jour en moyenne', v => Math.round(v).toLocaleString('fr-FR')], eau: ['jours à 1,5 L', v => Math.round(v)], journal: ['jours de journal', v => Math.round(v)] };
 async function carteDefi(){
  const box = $('#defi'); if (!box) return;
  const auj = today();
@@ -1315,17 +1318,24 @@ async function carteDefi(){
  const [{ data: moi }, { data: cl }] = await Promise.all([sb.from('defi_participants').select('*').eq('defi_id', d.id).eq('user_id', user.id).maybeSingle(), sb.rpc('classement_defi', { d: d.id })]);
  const m = MES[d.mesure] || MES.journal, mon = (cl || []).find(x => x.moi), rang = (cl || []).findIndex(x => x.moi) + 1;
  box.innerHTML = `<section class="card defi"><small>🏆 DÉFI DU MOMENT · jusqu'au ${esc(fDate(d.fin))}</small><h2 style="margin:4px 0 4px">${esc(d.titre)}</h2>${d.description ? `<p class="note" style="margin:0 0 10px">${esc(d.description)}</p>` : ''}
-  ${moi ? `<p style="margin:0 0 10px"><b>${m[1](mon?.score || 0)}</b> ${m[0]} · objectif ${m[1](d.cible)}${rang ? ` · ${rang}<sup>${rang === 1 ? 're' : 'e'}</sup> sur ${(cl || []).length}` : ''}</p>
+  ${moi && d.mesure === 'temps' ? `<p style="margin:0 0 10px">${moi.resultat ? `Mon meilleur temps : <b>${chrono(moi.resultat)}</b>${+moi.resultat <= +d.cible ? ' · défi réussi ✅' : ` · objectif ${chrono(d.cible)}`}${rang ? ` · ${rang}<sup>${rang === 1 ? 're' : 'e'}</sup> sur ${(cl || []).filter(x => x.score).length}` : ''}` : `Lance ton chrono, puis note ton temps. Objectif : moins de ${chrono(d.cible)}.`}</p>
+   <form id="dT" style="display:flex;gap:8px;align-items:flex-end"><div class="f" style="flex:1;margin:0"><label for="dMin">Minutes</label><input id="dMin" inputmode="numeric" required placeholder="6"></div><div class="f" style="flex:1;margin:0"><label for="dSec">Secondes</label><input id="dSec" inputmode="numeric" placeholder="45"></div><button class="btn small" type="submit">Noter</button></form>
+   <a class="btn ghost small" href="#defi/${d.id}" style="margin-top:10px">Voir le classement</a>`
+  : moi ? `<p style="margin:0 0 10px"><b>${m[1](mon?.score || 0)}</b> ${m[0]} · objectif ${m[1](d.cible)}${rang ? ` · ${rang}<sup>${rang === 1 ? 're' : 'e'}</sup> sur ${(cl || []).length}` : ''}</p>
    <div class="prog"><i style="width:${Math.min(100, Math.round((mon?.score || 0) / d.cible * 100))}%"></i></div><a class="btn ghost small" href="#defi/${d.id}" style="margin-top:8px">Voir le classement</a>`
   : `<button class="btn" type="button" id="dJoin">Je relève le défi</button>`}</section>`;
  const b = $('#dJoin'); if (b) b.onclick = async () => { const { error } = await sb.from('defi_participants').insert({ defi_id: d.id, user_id: user.id, visible: true }); if (error) return toast('Inscription impossible, réessaie.'); fete('🏆 C\'est parti pour le défi !'); carteDefi(); };
+ const f = $('#dT'); if (f) f.onsubmit = async e => { e.preventDefault(); const t = (num($('#dMin').value) || 0) * 60 + (num($('#dSec').value) || 0); if (!t || t > 3600) return toast('Vérifie ton temps.');
+  if (moi.resultat && t >= +moi.resultat) { toast(`Noté ! Ton record reste ${chrono(moi.resultat)} 💪`); return; }
+  const { error } = await sb.from('defi_participants').update({ resultat: t }).eq('defi_id', d.id).eq('user_id', user.id); if (error) return toast('Pas enregistré, réessaie.');
+  if (t <= +d.cible) fete(`🏆 ${chrono(t)} : défi réussi !`); else if (moi.resultat) fete(`🔥 Nouveau record : ${chrono(t)} !`); else toast('Temps noté ✓'); carteDefi(); };
 }
 async function defiView(id){
  const [{ data: d }, { data: cl }, { data: moi }] = await Promise.all([sb.from('defis').select('*').eq('id', id).maybeSingle(), sb.rpc('classement_defi', { d: id }), sb.from('defi_participants').select('*').eq('defi_id', id).eq('user_id', user.id).maybeSingle()]);
  if (!d) { app.innerHTML = '<a class="back" href="#accueil">‹ Mon espace</a><p class="muted">Défi introuvable.</p>'; return; }
  const m = MES[d.mesure] || MES.journal;
- app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><small>DÉFI DU MOMENT</small><h1 style="font-size:30px">${esc(d.titre)}</h1></div><p class="note">Du ${esc(fDate(d.debut))} au ${esc(fDate(d.fin))} · objectif ${m[1](d.cible)} ${m[0]}</p>
- <section class="card"><h2>Classement</h2>${(cl || []).map((x, i) => `<div class="kv" ${x.moi ? 'style="font-weight:800"' : ''}><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.'} ${esc(x.prenom)}${x.moi ? ' (moi)' : ''}</span><b>${m[1](x.score)}</b></div>`).join('') || '<p class="muted">Personne pour le moment.</p>'}</section>
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><small>DÉFI DU MOMENT</small><h1 style="font-size:30px">${esc(d.titre)}</h1></div><p class="note">Du ${esc(fDate(d.debut))} au ${esc(fDate(d.fin))} · ${d.mesure === 'temps' ? `objectif : moins de ${chrono(d.cible)}` : `objectif ${m[1](d.cible)} ${m[0]}`}</p>
+ <section class="card"><h2>Classement</h2>${(cl || []).map((x, i) => `<div class="kv" ${x.moi ? 'style="font-weight:800"' : ''}><span>${x.score || d.mesure !== 'temps' ? (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.') : '·'} ${esc(x.prenom)}${x.moi ? ' (moi)' : ''}</span><b>${m[1](x.score)}</b></div>`).join('') || '<p class="muted">Personne pour le moment.</p>'}</section>
  ${moi ? `<section class="card"><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="dVis" style="width:22px;min-height:22px" ${moi.visible ? 'checked' : ''}> Afficher mon prénom dans le classement</label></section>` : ''}`;
  const v = $('#dVis'); if (v) v.onchange = async () => { await sb.from('defi_participants').update({ visible: v.checked }).eq('defi_id', id).eq('user_id', user.id); toast('Enregistré ✓'); };
 }
