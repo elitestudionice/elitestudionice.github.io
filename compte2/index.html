@@ -207,6 +207,26 @@ const PACKS = [
 const OBJ = {perte_poids:'Perte de poids',tonifier:'Me raffermir / tonifier',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Objectif course',hyrox:'Hyrox',force:'Gagner en force',mobilite:'Mobilité / bien-être',dos:'Soulager mon dos',autre:'Autre'};
 const objList = v => String(v || '').split(',').filter(Boolean);
 const objText = v => objList(v).map(k => OBJ[k] || k).join(' · ');
+const ACT = [['sedentaire','Sédentaire (bureau, peu de marche)',1.2],['leger','Un peu active (1 à 2 séances par semaine)',1.375],['modere','Active (3 à 4 séances par semaine)',1.55],['actif','Très active (5 à 6 séances par semaine)',1.725],['intense','Sport intense ou métier physique',1.9]];
+const ageDe = d => { if (!d) return null; const n = new Date(d + 'T12:00:00'), t = new Date(); let a = t.getFullYear() - n.getFullYear(); if (t < new Date(t.getFullYear(), n.getMonth(), n.getDate())) a--; return a > 0 && a < 110 ? a : null; };
+// Mifflin-St Jeor × activité, ajusté selon l'objectif, jamais sous le métabolisme de base
+function calcObjectifs(p, poids){
+ const w = num(poids), h = num(p.taille_cm), a = ageDe(p.date_naissance), f = ACT.find(x => x[0] === p.activite)?.[2];
+ if (!w || !h || !a || !p.sexe || !f) return null;
+ const bmr = Math.round(10 * w + 6.25 * h - 5 * a + (p.sexe === 'homme' ? 5 : -161)), tdee = Math.round(bmr * f);
+ const o = objList(p.objectif);
+ const k = o.includes('perte_poids') ? 0.85 : o.includes('prise_masse') ? 1.1 : o.includes('tonifier') ? 0.92 : 1;
+ const kcal = Math.max(bmr, Math.round(tdee * k / 10) * 10);
+ const pg = o.includes('prise_masse') ? 2 : (o.includes('perte_poids') || o.includes('tonifier')) ? 1.8 : 1.6;
+ const P = Math.round(w * pg), L = Math.max(Math.round(w * 0.8), Math.round(kcal * 0.3 / 9)), G = Math.max(50, Math.round((kcal - P * 4 - L * 9) / 4));
+ return { metabolisme: bmr, depense: tdee, obj_kcal: kcal, obj_proteines: P, obj_glucides: G, obj_lipides: L, obj_fibres: p.sexe === 'homme' ? 30 : 25 };
+}
+async function majObjectifs(){
+ if (!profil || profil.obj_auto === false) return;
+ const { data: der } = await sb.from('pesees').select('poids').eq('user_id', user.id).order('le', { ascending: false }).limit(1);
+ const o = calcObjectifs(profil, der?.[0]?.poids ?? profil.poids_depart); if (!o) return;
+ const { error } = await sb.from('profils').update(o).eq('id', user.id); if (!error) profil = { ...profil, ...o };
+}
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -285,6 +305,10 @@ function profilForm(first){
   <div class="f"><label for="pc">Poids visé (kg)</label><input id="pc" inputmode="decimal" value="${esc(p.poids_cible)}" placeholder="facultatif"></div></div>
   <div class="row2"><div class="f"><label for="ta">Taille (cm)</label><input id="ta" inputmode="numeric" value="${esc(p.taille_cm)}"></div>
   <div class="f"><label for="dob">Objectif pour le</label><input id="dob" type="date" value="${esc(p.date_objectif)}"></div></div>
+  <div class="row2"><div class="f"><label for="dn">Date de naissance</label><input id="dn" type="date" required value="${esc(p.date_naissance)}"></div>
+  <div class="f"><label id="lsx">Je suis</label><div class="chips" role="radiogroup" aria-labelledby="lsx">${[['femme', 'Une femme'], ['homme', 'Un homme']].map(([k, l]) => `<button type="button" class="chip" role="radio" data-sx="${k}" aria-pressed="${p.sexe === k}" aria-checked="${p.sexe === k}">${l}</button>`).join('')}</div></div></div>
+  <div class="f"><label for="act">Mon niveau d'activité</label><select id="act" required><option value="">Choisis…</option>${ACT.map(([k, l]) => `<option value="${k}" ${p.activite === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div id="besoins" aria-live="polite"></div>
   <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="cs" style="width:22px;min-height:22px;margin-top:2px" ${p.consentement_sante ? 'checked' : ''} required>
   <span>J'accepte qu'Elite Studio conserve mon poids, mes mensurations, mes photos et mes bilans pour mon suivi. Seule Marjorie y a accès. <a href="../confidentialite.html">En savoir plus</a></span></label>
   <button class="btn" type="submit">${first ? 'Commencer' : 'Enregistrer'}</button>
@@ -299,7 +323,15 @@ function profilForm(first){
  showAvatar($('#av'));
  let avFile = null;
  $('#avf').onchange = e => { avFile = e.target.files[0]; if (!avFile) return; const u = URL.createObjectURL(avFile); const a = $('#av'); a.style.backgroundImage = `url(${u})`; a.firstChild.textContent = ''; if (profil?.id) { uploadAvatar(avFile); avFile = null; } };
- app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { const k = b.dataset.obj; choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute('aria-pressed', choix.has(k)); });
+ app.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { const k = b.dataset.obj; choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute('aria-pressed', choix.has(k)); besoins(); });
+ let sexe = p.sexe || '';
+ app.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sexe = b.dataset.sx; app.querySelectorAll('[data-sx]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); besoins(); });
+ const besoins = () => { const o = calcObjectifs({ taille_cm: $('#ta').value, date_naissance: $('#dn').value, sexe, activite: $('#act').value, objectif: [...choix].join(',') }, $('#pd').value);
+  $('#besoins').innerHTML = o ? `<div class="card" style="background:var(--card2);box-shadow:none"><h2 style="font-size:17px">Mes besoins du jour</h2>
+   <div class="kv"><span>Métabolisme de base</span><b>${o.metabolisme} kcal</b></div><div class="kv"><span>Dépense avec mon activité</span><b>${o.depense} kcal</b></div>
+   ${profil?.masquer_kcal ? '' : `<div class="kv"><span>Mon objectif calories</span><b>${o.obj_kcal} kcal</b></div>`}<div class="kv"><span>Protéines · Glucides · Lipides</span><b>${o.obj_proteines} · ${o.obj_glucides} · ${o.obj_lipides} g</b></div>
+   <p class="note" style="margin:8px 0 0">Calcul indicatif, que Marjorie peut ajuster.</p></div>` : ''; };
+ ['#ta', '#dn', '#act', '#pd'].forEach(x => $(x).addEventListener('input', besoins)); besoins();
  if (!first) { $('#cancel').onclick = () => go('accueil'); $('#out2').onclick = async () => { await sb.auth.signOut(); location.hash = ''; };
   $('#fPw').onsubmit = async e => { e.preventDefault();
    const { error } = await sb.auth.updateUser({ password: $('#np').value });
@@ -308,14 +340,16 @@ function profilForm(first){
  $('#fProf').onsubmit = async e => {
   e.preventDefault();
   if (!choix.size) { toast('Choisis au moins un objectif.'); return; }
+  if (!sexe) { toast('Indique si tu es une femme ou un homme.'); return; }
   const row = { id: user.id, email: user.email, prenom: $('#pr').value.trim(), nom: $('#no').value.trim(), telephone: $('#te').value.trim(),
    objectif: [...choix].join(','), objectif_detail: $('#od').value.trim(), poids_depart: num($('#pd').value), poids_cible: num($('#pc').value),
    taille_cm: num($('#ta').value), date_objectif: $('#dob').value || null, consentement_sante: $('#cs').checked,
-   consentement_date: profil?.consentement_date || new Date().toISOString() };
+   consentement_date: profil?.consentement_date || new Date().toISOString(),
+   date_naissance: $('#dn').value || null, sexe, activite: $('#act').value || null };
   const { error } = await sb.from('profils').upsert(row);
   if (error) { toast("L'enregistrement n'a pas marché."); return; }
   if (first && row.poids_depart) await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: row.poids_depart, source: 'manuel' }, { onConflict: 'user_id,le,source' });
-  profil = { ...profil, ...row }; if (avFile) await uploadAvatar(avFile); toast('Enregistré');
+  profil = { ...profil, ...row }; await majObjectifs(); if (avFile) await uploadAvatar(avFile); toast('Enregistré');
   if (first) { santeForm(); return; }
   go('accueil');
  };
@@ -506,7 +540,7 @@ async function evolutionView(){
  }
  $('#fW').onsubmit = async e => { e.preventDefault(); const v = num($('#w').value); if (!v) return;
   const { error } = await sb.from('pesees').upsert({ user_id: user.id, le: today(), poids: v, source: 'manuel' }, { onConflict: 'user_id,le,source' });
-  if (error) return toast("L'enregistrement n'a pas marché."); toast('Pesée ajoutée'); evolutionView(); };
+  if (error) return toast("L'enregistrement n'a pas marché."); toast('Pesée ajoutée'); await majObjectifs(); evolutionView(); };
  $('#csv').onchange = e => importRenpho(e.target.files[0]);
  app.querySelectorAll('[data-h]').forEach(c => c.onchange = async () => { const row = { user_id: user.id, le: today() };
   app.querySelectorAll('[data-h]').forEach(x => row[x.dataset.h] = x.checked);
@@ -912,7 +946,7 @@ async function journalView(jour){
   <div class="prog" role="progressbar" aria-label="Calories de la journée" aria-valuenow="${kcal}" aria-valuemin="0" aria-valuemax="${okcal || kcal || 1}"><i style="width:${okcal ? Math.min(100, Math.round(kcal / okcal * 100)) : 0}%;${okcal && kcal > okcal ? 'background:var(--bad)' : ''}"></i></div>
   ${okcal ? `<p class="note" style="margin:0 0 12px">${kcal <= okcal ? `Il te reste <b>${okcal - kcal} kcal</b> aujourd'hui.` : `Tu as dépassé de ${kcal - okcal} kcal.`}</p>` : ''}`}
   <div class="rings">${MAC.map(([k, l, o, ic]) => `<div>${anneau(tot(k), +profil[o] || 0, ic)}<b>${l}</b><small>${tot(k)}${profil[o] ? ' / ' + profil[o] : ''} g</small></div>`).join('')}</div>
-  ${okcal || profil.obj_proteines ? '' : '<p class="note" style="margin:10px 0 0;text-align:center">Marjorie va définir tes objectifs du jour.</p>'}
+  ${okcal || profil.obj_proteines ? '' : '<p class="note" style="margin:10px 0 0;text-align:center"><a href="#edition">Complète ton profil</a> (date de naissance, activité) pour calculer tes objectifs du jour.</p>'}
  </section>
 
  <section class="card"><h2>Mes repas</h2>
@@ -1036,7 +1070,7 @@ async function route(){
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
- majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); }
+ majBadge(); if (!serieChargee) { serieChargee = true; loadSerie(); if (!profil.obj_kcal) await majObjectifs(); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
   reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false) };
  try { await V[tab](); }
