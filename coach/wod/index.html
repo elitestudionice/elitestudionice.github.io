@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elite Studio · WOD de la semaine</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E2D1C5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#E2D1C5;--card:#fff;--card2:#F4EDEA;--line:#E2D6D1;--ink:#2E2726;--mute:#76696A;--acc:#93665F;--acc2:#8A5E57;--clay:#AA7B6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;max-width:900px;margin:0 auto}
+header.top img{width:44px;height:44px;border-radius:50%}header.top b{display:block;font-size:18px;line-height:1.1}header.top small{color:var(--mute)}
+.back{margin-left:auto;font-weight:700;text-decoration:none;background:#fff;border-radius:999px;padding:10px 16px;color:inherit}
+h1{font-size:28px;line-height:1.1;margin:10px 0 4px;font-weight:800}.sub{color:var(--mute);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.small{min-height:38px;padding:0 12px;font-size:14px}.btn[disabled]{opacity:.5}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tabs button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#fff;font-weight:700;cursor:pointer;min-height:42px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(46,39,38,.06)}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--acc2);background:#F1E4E0;border-radius:999px;padding:3px 10px}
+.card h2{font-size:22px;margin:8px 0 2px;line-height:1.2}.fmt{font-weight:800;color:var(--clay);margin:0 0 10px}
+.txt{white-space:pre-wrap;font-size:16px;line-height:1.6;background:var(--card2);border-radius:16px;padding:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{text-align:center;padding:30px 18px}
+/* Mode tableau : gros texte plein écran */
+#board{position:fixed;inset:0;background:#1F1A19;color:#fff;z-index:50;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 24px 40px}
+#board h2{font-size:clamp(28px,6vw,56px);margin:0;line-height:1.1}#board .fmt{color:#E7B9AE;font-size:clamp(20px,4vw,34px);margin:8px 0 18px}
+#board .txt{background:none;padding:0;font-size:clamp(20px,4.2vw,38px);line-height:1.45}
+#board .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#1F1A19;font-size:26px;cursor:pointer}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><img src="../../logo.jpg" alt="" width="44" height="44"><div><b>Elite Studio</b><small>WOD de la semaine</small></div><a class="back" href="../">‹ Gestion</a></header>
+<main class="wrap" id="app" aria-live="polite"><p class="sub">Chargement…</p></main>
+<div id="board" class="hidden" role="dialog" aria-modal="true" aria-label="Mode tableau"></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="../../compte/config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (n, t, fn) => await fn() } });
+const TYPES = [['haut','💪 Haut du corps'],['bas','🦵 Bas du corps'],['fessiers','🍑 Fessiers'],['cardio','🔥 Cardio'],['hyrox','🏁 Hyrox']];
+const lab = t => (TYPES.find(x => x[0] === t) || [t, t])[1];
+const iso = d => d.toISOString().slice(0, 10);
+const lundi = (dec = 0) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + dec * 7); return iso(d); };
+const fWeek = s => 'Semaine du ' + new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+let dec = 0, W = [], filtre = 'tous', occupe = '';
+
+async function charger(){
+ const { data, error } = await sb.from('wods').select('*').eq('semaine', lundi(dec));
+ if (error) { app.innerHTML = `<div class="card empty"><p>Impossible de charger les WOD.</p><a class="btn" href="../">Me reconnecter</a></div>`; return; }
+ W = TYPES.map(([t]) => data.find(w => w.type === t)).filter(Boolean);
+ rendu();
+}
+const texteWod = w => `${lab(w.type).replace(/^\S+\s/, '')} · ${w.titre}\n${w.format}\n\n${w.texte}`;
+function rendu(){
+ const vis = filtre === 'tous' ? W : W.filter(w => w.type === filtre);
+ app.innerHTML = `<h1>WOD de la semaine</h1><p class="sub">${fWeek(lundi(dec))}. Une nouvelle série arrive chaque lundi matin, avec une notification.</p>
+ <div class="bar"><button class="btn ghost small" data-act="prev" aria-label="Semaine précédente">‹ Avant</button>${dec < 0 ? '<button class="btn ghost small" data-act="now">Cette semaine</button><button class="btn ghost small" data-act="next" aria-label="Semaine suivante">Après ›</button>' : ''}
+ ${dec === 0 ? `<button class="btn small" data-act="tout" ${occupe ? 'disabled' : ''} style="margin-left:auto">${occupe === 'tous' ? '⏳ Création… (≈1 min)' : W.length ? '↻ Tout refaire' : '✨ Créer les WOD'}</button>` : ''}</div>
+ ${W.length ? `<div class="tabs" role="group" aria-label="Thème">${[['tous','Tous'], ...TYPES].map(([v, l]) => `<button data-f="${v}" aria-pressed="${filtre === v}">${l}</button>`).join('')}</div>` : ''}
+ ${!W.length ? `<div class="card empty"><p><b>Pas encore de WOD${dec === 0 ? ' cette semaine' : ' pour cette semaine'}.</b></p>${dec === 0 ? '<p class="sub">Touche « Créer les WOD » : haut du corps, bas du corps, fessiers, cardio et Hyrox.</p>' : ''}</div>` : ''}
+ ${vis.map(w => `<article class="card"><span class="tag">${esc(lab(w.type))}</span><h2>${esc(w.titre)}</h2><p class="fmt">${esc(w.format)}</p><div class="txt">${esc(w.texte)}</div>
+  <div class="acts"><button class="btn small" data-board="${w.type}">📺 Mode tableau</button><button class="btn ghost small" data-copy="${w.type}">Copier</button>${dec === 0 ? `<button class="btn ghost small" data-redo="${w.type}" ${occupe ? 'disabled' : ''}>${occupe === w.type ? '⏳ Création…' : '↻ Refaire ce WOD'}</button>` : ''}</div></article>`).join('')}`;
+}
+async function generer(type){
+ if (W.length && type === 'tous' && !confirm('Remplacer les 5 WOD de cette semaine par des nouveaux ?')) return;
+ occupe = type; rendu();
+ try {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(window.ELITE.url + '/functions/v1/wod-semaine', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: window.ELITE.key, Authorization: 'Bearer ' + (session?.access_token || '') }, body: JSON.stringify(type === 'tous' ? {} : { type }) });
+  const j = await r.json();
+  if (!j.ok) toast(j.msg || 'La création n\'a pas marché.'); else toast(type === 'tous' ? 'Nouveaux WOD prêts 💪' : 'Nouveau WOD prêt 💪');
+ } catch (e) { toast('La création n\'a pas marché, réessaie.'); }
+ occupe = ''; await charger();
+}
+function tableau(type){
+ const w = W.find(x => x.type === type); if (!w) return;
+ const b = $('#board'); b.innerHTML = `<button class="x" aria-label="Fermer">×</button><h2>${esc(w.titre)}</h2><p class="fmt">${esc(w.format)}</p><div class="txt">${esc(w.texte)}</div>`;
+ b.classList.remove('hidden'); b.querySelector('.x').onclick = () => b.classList.add('hidden'); b.querySelector('.x').focus();
+ try { navigator.wakeLock?.request('screen'); } catch (e) {}
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#board').classList.add('hidden'); });
+app.addEventListener('click', async e => {
+ const b = e.target.closest('button'); if (!b) return;
+ if (b.dataset.f) { filtre = b.dataset.f; return rendu(); }
+ if (b.dataset.board) return tableau(b.dataset.board);
+ if (b.dataset.copy) { const w = W.find(x => x.type === b.dataset.copy); try { await navigator.clipboard.writeText(texteWod(w)); toast('WOD copié'); } catch (er) { toast('Copie impossible'); } return; }
+ if (b.dataset.redo) return generer(b.dataset.redo);
+ const a = b.dataset.act;
+ if (a === 'tout') return generer('tous');
+ if (a === 'prev') { dec--; filtre = 'tous'; return charger(); }
+ if (a === 'next') { dec = Math.min(0, dec + 1); return charger(); }
+ if (a === 'now') { dec = 0; return charger(); }
+});
+const { data: { session } } = await sb.auth.getSession();
+if (!session) app.innerHTML = `<div class="card empty"><p>Connecte-toi d'abord dans ton appli coach.</p><a class="btn" href="../">Aller à la connexion</a></div>`;
+else charger();
+</script>
+</body>
+</html>
