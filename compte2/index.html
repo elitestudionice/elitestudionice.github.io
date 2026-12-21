@@ -1477,13 +1477,16 @@ async function santeView(){
  const code = p?.pas_token || '';
  app.innerHTML = `<a class="back" href="#journal">‹ Mon journal</a><div class="ptitle"><h1>Pas & calories automatiques</h1></div>
  <section class="card"><p style="margin:0">Chaque soir, ton iPhone envoie tout seul tes <b>pas</b> et tes <b>calories brûlées</b> (celles de l'app Santé ou de ta montre) dans ton journal. Tu n'as plus rien à noter.</p></section>
- ${ios || !/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur iPhone, en 3 étapes</h2>
-  <ol class="msg" style="padding-left:20px;margin:0">
-   <li><b>Copie ton code personnel :</b><div style="display:flex;gap:8px;margin:8px 0 12px"><input id="sCode" readonly value="${esc(code)}" aria-label="Mon code personnel" style="font-size:12px"><button class="btn small" type="button" id="sCopy">Copier</button></div></li>
-   <li><b>Installe le raccourci Elite Studio</b> et colle ton code quand il te le demande.<br>${RACCOURCI ? `<a class="btn" href="${RACCOURCI}" style="margin:8px 0 12px">Installer le raccourci</a>` : '<span class="note">Le raccourci arrive très bientôt ✨</span>'}</li>
-   <li><b>Programme-le chaque soir :</b> app Raccourcis → Automatisation → + → Heure de la journée → 21 h 30, tous les jours → « Exécuter immédiatement » → choisis « Elite Studio · Santé ».</li>
-  </ol><p class="note" style="margin:10px 0 0">La première fois, ton iPhone te demande d'autoriser l'accès aux pas et à l'énergie active : réponds « Autoriser ». Ton code est personnel, ne le partage pas.</p></section>` : ''}
+ ${ios || !/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur iPhone, en 2 étapes</h2>
+  <h3 style="margin:4px 0 6px;font-size:16px">1. Active la synchro</h3>
+  ${RACCOURCI ? `<a class="btn" href="${RACCOURCI}" id="sGo">📲 Activer sur mon iPhone</a>` : '<p class="note">Le bouton d\'activation arrive très bientôt ✨</p>'}
+  <p class="note" style="margin:8px 0 14px">Ton code personnel est copié tout seul. Quand ton iPhone te demande ton code, touche la case puis <b>« Coller »</b>, et enfin <b>« Ajouter le raccourci »</b>.</p>
+  <h3 style="margin:4px 0 6px;font-size:16px">2. Programme-le chaque soir</h3>
+  <ol style="padding-left:20px;margin:0"><li>Ouvre l'app <b>Raccourcis</b> → onglet <b>Automatisation</b> → <b>+</b></li><li><b>Heure de la journée</b> → 21:30, tous les jours</li><li>Coche <b>« Exécuter immédiatement »</b> → Suivant</li><li>Choisis <b>« Elite Studio · Santé »</b>. C'est fini !</li></ol>
+  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Mon code personnel</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="sCode" readonly value="${esc(code)}" aria-label="Mon code personnel" style="font-size:12px"><button class="btn small" type="button" id="sCopy">Copier</button></div></details>
+  <p class="note" style="margin:10px 0 0">La première fois, ton iPhone demande l'accès aux pas et à l'énergie active : réponds « Autoriser ». Ton code est personnel, ne le partage pas.</p></section>` : ''}
  ${/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur Android</h2><p style="margin:0">Le remplissage automatique n'est pas encore possible sur Android. Regarde tes pas et tes calories dans ton appli santé (Google Fit, Samsung Health…) et note-les dans ton journal, ça prend 10 secondes 😉</p></section>` : ''}`;
+ const g = $('#sGo'); if (g) g.onclick = async () => { try { await navigator.clipboard.writeText(code); } catch (e) {} };
  const b = $('#sCopy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Code copié ✓'); } catch (e) { $('#sCode').select(); toast('Sélectionne et copie le code'); } };
 }
 
