@@ -1095,20 +1095,61 @@ function alimPicker(jour, mode){
   const T = normTxt(q).split(/\s+/).filter(Boolean).map(t => t.replace(/s$/, ''));
   const L = A.map((a, i) => [a, i]).filter(([a]) => (!cat || a[1] === cat) && T.every(t => normTxt(a[0]).includes(t))).slice(0, 120);
   return L.length ? L.map(([a, i]) => `<button type="button" class="alim" data-i="${i}"><span><b>${esc(a[0])}</b><small>${profil.masquer_kcal ? '' : a[2] + ' kcal · '}P ${fmt(a[3])} · G ${fmt(a[4])} · L ${fmt(a[5])} · pour 100 g</small></span><i aria-hidden="true">+</i></button>`).join('')
-   : '<p class="note">Aucun aliment trouvé. Essaie un autre mot, scanne le code-barres ou note-le à la main.</p>';
+   : (q.trim().length >= 3 ? '' : '<p class="note">Aucun aliment trouvé. Essaie un autre mot ou scanne le code-barres.</p>');
+ };
+ // Produits du commerce (Open Food Facts) + produits ajoutés par les clientes
+ const ligneProd = (pr, i) => `<button type="button" class="alim" data-o="${i}"><span><b>${esc(pr.nom)}</b><small>${pr.marque ? esc(pr.marque) + ' · ' : ''}${profil.masquer_kcal ? '' : Math.round(pr.kcal) + ' kcal · '}P ${fmt(pr.p)} · G ${fmt(pr.g)} · L ${fmt(pr.l)} · pour 100 g</small></span><i aria-hidden="true">+</i></button>`;
+ let enLigne = [], tEnLigne = null;
+ const chercherEnLigne = async (txt) => {
+  const zone = el.querySelector('#aW'); if (!zone) return;
+  if (txt.trim().length < 3) { zone.innerHTML = ''; return; }
+  zone.innerHTML = '<p class="note">Recherche dans les produits du commerce…</p>';
+  const res = [];
+  try { const { data } = await sb.from('aliments_ajoutes').select('*').ilike('nom', '%' + txt.trim() + '%').limit(10); (data || []).forEach(x => res.push({ nom: x.nom, marque: x.marque, kcal: +x.kcal, p: +x.p, g: +x.g, l: +x.l, f: x.f })); } catch (e) {}
+  const essai = async mots => { const r = await fetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(mots) + '&page_size=24&langs=fr&fields=code,product_name,product_name_fr,brands,nutriments'); const j = await r.json(); return j.hits || []; };
+  try { let mots = txt.trim(), H = await essai(mots);
+   while (!H.length && mots.includes(' ')) { mots = mots.split(' ').slice(0, -1).join(' '); H = await essai(mots); }
+   H.forEach(h => { const n = h.nutriments || {}; let k = n['energy-kcal_100g']; if (k == null && n['energy_100g'] != null) k = n['energy_100g'] / 4.184; if (k == null) return;
+    res.push({ nom: h.product_name_fr || h.product_name || 'Produit', marque: String(h.brands || '').split(',')[0].replace(/^\w\w:/, '').trim(), kcal: Math.round(k), p: n.proteins_100g ?? 0, g: n.carbohydrates_100g ?? 0, l: n.fat_100g ?? 0, f: n.fiber_100g ?? null }); });
+  } catch (e) {}
+  if (txt !== q) return;
+  enLigne = res;
+  zone.innerHTML = res.length ? `<h3 class="h3" style="margin:16px 0 6px">🛒 Produits du commerce</h3>` + res.map(ligneProd).join('')
+   : '<p class="note" style="margin-top:12px">Aucun produit trouvé en ligne. Crée-le en dessous, il sera enregistré pour la prochaine fois.</p>';
+  zone.querySelectorAll('[data-o]').forEach(b => b.onclick = () => vueDetail(enLigne[+b.dataset.o]));
  };
  const vueListe = () => {
   el.innerHTML = `<div class="sheet-h"><b>Ajouter un aliment</b><button class="x" type="button" aria-label="Fermer">×</button></div>
   <div class="sheet-b"><input id="aQ" type="search" placeholder="Rechercher : poulet, riz, banane…" value="${esc(q)}" aria-label="Rechercher un aliment" autocomplete="off">
   <div class="chips cats">${[['', 'Tout', '']].concat(C).map(([c, l, e]) => `<button type="button" class="chip" data-c="${c}" aria-pressed="${cat === c}">${e} ${l}</button>`).join('')}</div>
-  <div id="aL">${liste()}</div>
-  <button class="btn ghost" type="button" id="aCode" style="margin-top:12px">▮▯▮ Scanner un code-barres</button></div>`;
+  <div id="aL">${liste()}</div><div id="aW"></div>
+  <button class="btn ghost" type="button" id="aCode" style="margin-top:12px">▮▯▮ Scanner un code-barres</button>
+  <button class="btn ghost" type="button" id="aNew" style="margin-top:8px">＋ Créer un aliment</button></div>`;
   el.querySelector('.x').onclick = fermer;
-  el.querySelector('#aCode').onclick = vueCode;
+  el.querySelector('#aCode').onclick = vueCode; el.querySelector('#aNew').onclick = () => vueAjout('', q);
   const lier = () => el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const a = A[+b.dataset.i]; vueDetail({ nom: a[0], kcal: a[2], p: a[3], g: a[4], l: a[5], f: a[6], unite: a[7], gu: a[8] }); });
-  const qi = el.querySelector('#aQ'); qi.oninput = () => { q = qi.value; el.querySelector('#aL').innerHTML = liste(); lier(); };
+  const qi = el.querySelector('#aQ'); qi.oninput = () => { q = qi.value; el.querySelector('#aL').innerHTML = liste(); lier(); clearTimeout(tEnLigne); tEnLigne = setTimeout(() => chercherEnLigne(q), 450); };
+  if (q.trim().length >= 3) chercherEnLigne(q);
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; vueListe(); });
   lier();
+ };
+ const vueAjout = (code, nom) => {
+  el.innerHTML = `<div class="sheet-h"><button class="back" type="button" id="aBack">‹ Liste</button><button class="x" type="button" aria-label="Fermer">×</button></div>
+  <form class="sheet-b" id="fAj"><h2 style="margin:4px 0 6px">Créer un aliment</h2><p class="note">Recopie les valeurs <b>pour 100 g</b> du tableau nutritionnel de l'emballage. Il sera enregistré pour toutes les clientes.</p>
+  <div class="f"><label for="jN">Nom</label><input id="jN" required value="${esc(nom || '')}" placeholder="Ex. : Skyr nature"></div>
+  <div class="f"><label for="jMq">Marque (facultatif)</label><input id="jMq"></div>
+  ${code ? `<p class="note">Code-barres : ${esc(code)}</p>` : ''}
+  <div class="grid2"><div class="f"><label for="jK">Calories (kcal)</label><input id="jK" inputmode="decimal" required></div><div class="f"><label for="jP">Protéines (g)</label><input id="jP" inputmode="decimal" required></div></div>
+  <div class="grid2"><div class="f"><label for="jG">Glucides (g)</label><input id="jG" inputmode="decimal" required></div><div class="f"><label for="jL">Lipides (g)</label><input id="jL" inputmode="decimal" required></div></div>
+  <div class="f"><label for="jF">Fibres (g, facultatif)</label><input id="jF" inputmode="decimal"></div>
+  <button class="btn" type="submit">Enregistrer et ajouter</button></form>`;
+  el.querySelector('#aBack').onclick = vueListe; el.querySelector('.x').onclick = fermer;
+  el.querySelector('#fAj').onsubmit = async e => { e.preventDefault();
+   const x = { nom: el.querySelector('#jN').value.trim(), marque: el.querySelector('#jMq').value.trim() || null, kcal: num(el.querySelector('#jK').value), p: num(el.querySelector('#jP').value) || 0, g: num(el.querySelector('#jG').value) || 0, l: num(el.querySelector('#jL').value) || 0, f: num(el.querySelector('#jF').value) };
+   if (!x.nom || x.kcal == null) return toast('Indique au moins le nom et les calories.');
+   const { error } = await sb.from('aliments_ajoutes').insert(code ? { ...x, code } : x);
+   if (error && !/duplicate/i.test(error.message || '')) toast("Enregistré pour toi seulement."); else toast('Aliment enregistré ✓');
+   vueDetail(x); };
  };
  const vueDetail = a => {
   const portions = (a.unite && a.gu ? [[a.gu, `1 ${a.unite} (${a.gu} g)`], [a.gu * 2, `2 (${a.gu * 2} g)`]] : []).concat([[50, '50 g'], [100, '100 g'], [150, '150 g'], [200, '200 g']]);
@@ -1138,7 +1179,7 @@ function alimPicker(jour, mode){
  };
  const vueCode = () => {
   el.innerHTML = `<div class="sheet-h"><button class="back" type="button" id="aBack">‹ Liste</button><button class="x" type="button" aria-label="Fermer">×</button></div>
-  <div class="sheet-b"><h2 style="margin:4px 0 6px">Code-barres</h2><p class="note">Prends en photo le code-barres du produit, bien net et de près.</p>
+  <div class="sheet-b"><h2 style="margin:4px 0 6px">Code-barres</h2><p class="note">Scanne le code-barres : plus de 3 millions de produits sont référencés. S'il manque, tu pourras l'ajouter.</p>
   <button class="btn" type="button" id="cCam" style="margin-bottom:10px">📷 Scanner avec la caméra</button>
   <div id="cVid" class="scanbox" hidden><video id="cV" playsinline muted autoplay></video><i aria-hidden="true"></i><button type="button" class="btn ghost small" id="cStop">Arrêter</button></div>
   <label class="btn ghost small" style="margin-bottom:12px">🖼️ Ou choisir une photo du code-barres<input type="file" id="cF" accept="image/*" hidden></label>
@@ -1155,10 +1196,12 @@ function alimPicker(jour, mode){
   const etat = t => { el.querySelector('#cEtat').textContent = t; };
   const chercher = async code => { code = String(code || '').replace(/\D/g, ''); if (code.length < 8) return etat('Code-barres non reconnu. Réessaie ou tape les chiffres.');
    etat('Recherche du produit…');
-   try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_fr,generic_name_fr,brands,nutriments,serving_quantity`); const j = await r.json();
+   try { const { data: aj } = await sb.from('aliments_ajoutes').select('*').eq('code', code).maybeSingle();
+    if (aj) return vueDetail({ nom: aj.nom, marque: aj.marque, kcal: +aj.kcal, p: +aj.p, g: +aj.g, l: +aj.l, f: aj.f });
+    let j = {}; for (const base of ['https://world.openfoodfacts.org/api/v2/product/', 'https://fr.openfoodfacts.org/api/v0/product/']) { try { const r = await fetch(`${base}${code}.json?fields=product_name,product_name_fr,generic_name_fr,brands,nutriments,serving_quantity`); j = await r.json(); if (j.product) break; } catch (e) {} }
     const p = j.product, n = p?.nutriments || {};
     if (n['energy-kcal_100g'] == null && n['energy_100g'] != null) n['energy-kcal_100g'] = n['energy_100g'] / 4.184;
-    if (!p || n['energy-kcal_100g'] == null) return etat('Produit introuvable ou sans valeurs nutritionnelles. Note-le à la main.');
+    if (!p || n['energy-kcal_100g'] == null) { toast('Produit pas encore référencé : ajoute-le, il sera enregistré pour la prochaine fois.'); return vueAjout(code, p?.product_name_fr || p?.product_name || ''); }
     const sq = Math.round(+p.serving_quantity || 0);
     vueDetail({ nom: p.product_name_fr || p.product_name || p.generic_name_fr || 'Produit', marque: String(p.brands || '').split(',')[0].trim(), kcal: Math.round(n['energy-kcal_100g']), p: n.proteins_100g ?? 0, g: n.carbohydrates_100g ?? 0, l: n.fat_100g ?? 0, f: n.fiber_100g ?? null, unite: sq ? 'portion' : null, gu: sq || null });
    } catch (e) { etat("La recherche n'a pas marché, vérifie ta connexion."); } };
