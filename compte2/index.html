@@ -210,7 +210,7 @@ a.week{text-decoration:none}
 .confetti{position:fixed;left:50%;top:45%;z-index:60;pointer-events:none}.confetti i{position:absolute;width:8px;height:12px;border-radius:2px}
 .guide{position:fixed;inset:0;z-index:55;background:rgba(46,39,38,.55);display:grid;place-items:center;padding:20px}
 .guide-c{background:var(--bg);border-radius:28px;padding:28px 22px 22px;max-width:380px;width:100%;text-align:center}
-.guide-e{font-size:54px;margin-bottom:6px}.guide-c h2{font-family:'Playfair Display',Georgia,serif;font-size:26px;margin:0 0 8px}.guide-c p{color:var(--mute);margin:0 0 16px}
+.guide-e{font-size:54px;margin-bottom:6px}.guide-c h2{font-family:'Playfair Display',Georgia,serif;font-size:26px;margin:0 0 8px}.guide-c p{color:var(--mute);margin:0 0 16px}.guide-c .guide-t{color:var(--mute);margin:0 0 16px}.guide-c ul{text-align:left;margin:0 0 16px;padding-left:20px;color:var(--ink);font-size:15px;line-height:1.45}.guide-c li{margin:0 0 6px}.guide-c{max-height:calc(100dvh - 40px);overflow:auto}
 .guide-c .dots i{background:#fff}.guide-c .dots i.on{background:var(--acc)}
 @media (prefers-reduced-motion:reduce){.skel i{animation:none}}
 .focus-reste{display:block;font-style:normal;font-size:12px;opacity:.85;margin-top:6px}
@@ -894,10 +894,11 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
   ${M('#motdepasse', '🔑', 'Mot de passe', 'Me connecter sans code')}
   ${M('../confidentialite.html', '🔒', 'Confidentialité', 'Tes données et tes droits')}
  </nav>
- <button class="btn ghost" type="button" id="outP">Me déconnecter</button>
+ <button class="btn ghost" type="button" id="gRev" style="margin-bottom:8px">📖 Revoir le guide de l'appli</button><button class="btn ghost" type="button" id="outP">Me déconnecter</button>
  <div class="signature">ELITE STUDIO · NICE</div>`;
  showAvatar($('#av')); showAvatar($('#av2'));
  $('#avf').onchange = async e => { const f = e.target.files[0]; if (!f) return; const a = $('#av'); a.style.backgroundImage = `url(${URL.createObjectURL(f)})`; a.firstChild.textContent = ''; a.querySelector('.cam')?.remove(); document.querySelector('.addph')?.remove(); await uploadAvatar(f); showAvatar($('#av2')); };
+ $('#gRev').onclick = () => guide(true);
  $('#outP').onclick = async () => { if (!confirm('Te déconnecter de ton espace ?')) return; await sb.auth.signOut(); location.hash = ''; location.reload(); };
  majBadge(); carteDefi(); resumeSemaine();
  app.querySelectorAll('.slide[data-go]').forEach(x => x.onclick = e => { e.preventDefault(); const t = $('#' + x.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
@@ -1614,15 +1615,20 @@ function fete(msg){
 const unefois = k => { try { if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); return true; } catch (e) { return false; } };
 
 /* ---------- Guide de bienvenue ---------- */
-function guide(){
- if (!unefois('guide-v1')) return;
- const P = [['👋', 'Bienvenue dans ton appli Elite Studio', 'Tout ton coaching au même endroit. Voici les essentiels en 20 secondes.'],
-  ['📅', 'Réserve tes séances', "Dans « Réserver » : choisis ton créneau, ton pack est décompté tout seul. Tu peux annuler jusqu'à 24 h avant."],
-  ['📔', 'Note ta journée', "Dans « Journal » : ton humeur, tes repas, ton eau, tes pas. Le bouton + en bas à droite va encore plus vite."],
-  ['🥗', 'Recettes, courses et training', 'Dans « Nutrition » et « Training » : les recettes et les vidéos de Marjorie, et ta liste de courses.'],
-  ['💬', 'Marjorie te suit', 'Elle voit ton journal et tes bilans, et tu peux lui écrire à tout moment depuis « Mon espace ».']];
+function guide(force){
+ if (!force && !unefois('guide-v2')) return;
+ const L = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+ const P = [['👋', 'Bienvenue dans ton appli Elite Studio', "Tout ton coaching avec Marjorie, au même endroit. Voici en quelques écrans tout ce que tu peux y faire. Tu pourras revoir ce guide quand tu veux depuis « Mon espace »."],
+  ['🏠', 'Mon espace', L(["Tes <b>messages</b> avec Marjorie : écris-lui quand tu veux", "Ton <b>pack</b> et tes <b>séances restantes</b>", "Ton <b>bilan du samedi</b> : énergie, sommeil, moral, faim", "Le <b>défi du moment</b> et son classement", "Le <b>parrainage</b> : une séance offerte pour toi et ton amie", "Tes <b>rappels</b> sur ton téléphone et ton <b>profil</b>"])],
+  ['📅', 'Réserver', L(["Choisis ton <b>créneau</b> en un tap", "Ton pack est <b>décompté tout seul</b>", "Annulation possible jusqu'à <b>24 h avant</b>", "Achète ou renouvelle ton <b>pack</b> directement", "Une <b>liste d'attente</b> si le créneau est complet"])],
+  ['📔', 'Mon journal', L(["Ton <b>objectif calories et macros</b> du jour, calculé pour toi", "Ton <b>humeur</b>, ton <b>eau</b>, ton <b>sommeil</b>, ta gratitude", "Tes <b>pas et calories brûlées</b>, remplis tout seuls depuis ton iPhone", "Ta <b>série de jours</b> 🔥 : ne la casse pas !"])],
+  ['📸', 'Mes repas en 3 secondes', L(["<b>Scanne ton assiette</b> : l'appli estime calories et macros", "<b>Scanne le code-barres</b> d'un produit (plus de 3 millions référencés)", "Ou <b>cherche un aliment</b> : la base de données est intégrée", "Tout se range dans ton journal, Marjorie le voit"])],
+  ['🥗', 'Nutrition', L(["<b>Ta diète personnalisée</b> préparée par Marjorie", "Les <b>recettes</b> de Marjorie, avec tes favoris ❤️", "Ta <b>liste de courses</b> remplie en un tap depuis les recettes"])],
+  ['💪', 'Training', L(["Les <b>vidéos</b> de Marjorie, à la maison ou en salle", "Tes <b>programmes</b> et tes documents", "<b>Mes charges</b> : note tes poids et vois ta force progresser", "<b>Running</b> : fais ton test, découvre tes allures et ton plan selon ton objectif"])],
+  ['📈', 'Ton évolution', L(["Ton <b>poids</b> et tes <b>mensurations</b> en courbes", "Tes <b>photos avant / après</b> : avant, 1 mois, 2 mois, 3 mois, 6 mois", "Tout reste <b>privé</b> : seule Marjorie y a accès"])],
+  ['🔔', 'Un dernier conseil', "Active les <b>notifications</b> dans « Mon espace » : rappel la veille de ta séance, réponse de Marjorie, rappel du journal. Et ajoute l'appli à ton écran d'accueil pour l'ouvrir en un tap. C'est parti ! 💪"]];
  let i = 0; const el = document.createElement('div'); el.className = 'guide'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Découvrir l\'appli');
- const rendre = () => { const [e, t, x] = P[i]; el.innerHTML = `<div class="guide-c"><div class="guide-e" aria-hidden="true">${e}</div><h2>${t}</h2><p>${x}</p>
+ const rendre = () => { const [e, t, x] = P[i]; el.innerHTML = `<div class="guide-c"><div class="guide-e" aria-hidden="true">${e}</div><h2>${t}</h2><div class="guide-t">${x}</div>
   <div class="dots" aria-hidden="true">${P.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
   <button class="btn" type="button" id="gN">${i < P.length - 1 ? 'Suivant' : "C'est parti !"}</button>${i < P.length - 1 ? '<button class="btn ghost" type="button" id="gX" style="margin-top:8px">Passer</button>' : ''}</div>`;
   el.querySelector('#gN').onclick = () => { if (i < P.length - 1) { i++; rendre(); } else el.remove(); };
