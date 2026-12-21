@@ -192,7 +192,7 @@ function chart(points, cible){
 const chrono = v => v ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')}` : '—';
 async function activiteAppHTML(p){
  const id = p.id, ok = r => (r && !r.error ? r.data || [] : []);
- const [dp, ch, pa, pf, ps, pu, fav, sc] = await Promise.all([
+ const [dp, ch, pa, pf, ps, pu, fav, sc, rpr, rco] = await Promise.all([
   sb.from('defi_participants').select('*, defis(titre,mesure,cible,fin)').eq('user_id', id),
   sb.from('charges').select('*').eq('user_id', id).order('le'),
   sb.from('programme_acces').select('*, programmes(id,titre)').eq('email', (p.email || '').toLowerCase()),
@@ -200,7 +200,9 @@ async function activiteAppHTML(p){
   sb.from('programme_seances').select('id,programme_id'),
   sb.from('push_clientes').select('endpoint', { count: 'exact', head: true }).eq('user_id', id),
   sb.from('favoris').select('*', { count: 'exact', head: true }).eq('user_id', id),
-  sb.from('scans').select('*', { count: 'exact', head: true }).eq('user_id', id)]);
+  sb.from('scans').select('*', { count: 'exact', head: true }).eq('user_id', id),
+  sb.from('running_profil').select('*').eq('user_id', id).maybeSingle(),
+  sb.from('courses').select('*').eq('user_id', id).order('le', { ascending: false }).limit(5)]);
  const D = ok(dp), C = ok(ch), A = ok(pa), F = new Set(ok(pf).map(x => x.seance_id)), S = ok(ps);
  const ex = [...new Set(C.map(x => x.exercice))];
  const filles = P.filter(x => p.code_parrain && x.parrain && x.parrain.toUpperCase() === String(p.code_parrain).toUpperCase());
@@ -210,6 +212,9 @@ async function activiteAppHTML(p){
   <h3 class="h3">🏆 Défis</h3>${D.length ? D.map(d => `<div class="kv"><span>${esc(d.defis?.titre || 'Défi')}</span><b>${d.defis?.mesure === 'temps' ? (d.resultat ? chrono(d.resultat) + (+d.resultat <= +d.defis.cible ? ' ✅' : '') : 'inscrite, pas encore de temps') : 'inscrite'}</b></div>`).join('') : '<p class="note">Pas inscrite à un défi.</p>'}
   <h3 class="h3">📈 Ses charges</h3>${ex.length ? ex.map(e => { const L = C.filter(x => x.exercice === e), best = L.reduce((a, x) => +x.poids > +a.poids ? x : a, L[0]), last = L.at(-1);
    return `<div class="kv"><span>${esc(e)}<br><span class="note">${L.length} fois · dernière : ${String(last.poids).replace('.', ',')} kg${last.reps ? ' × ' + last.reps : ''} le ${esc(fDate(last.le))}</span></span><b>Record ${String(best.poids).replace('.', ',')} kg</b></div>`; }).join('') : '<p class="note">Aucune charge notée.</p>'}
+  <h3 class="h3">🏃‍♀️ Running</h3>${(() => { const r = rpr?.data, L = ok(rco), O = { forme: 'Reprise / forme', vitesse: 'Vitesse 5–10 km', semi: 'Semi-marathon', marathon: 'Marathon', hyrox: 'Hyrox' };
+   const al = (km, s) => { const x = Math.round(s / km); return Math.floor(x / 60) + "'" + String(x % 60).padStart(2, '0') + '/km'; };
+   return r?.vma ? `<div class="kv"><span>VMA ${String(r.vma).replace('.', ',')} km/h${r.test_le ? '<br><span class="note">test du ' + esc(fDate(r.test_le)) + '</span>' : ''}</span><b>${esc(O[r.objectif] || 'objectif à choisir')}</b></div>${L.map(c => `<div class="kv"><span>${String(c.km).replace('.', ',')} km · ${esc(c.type || '')}<br><span class="note">${esc(fDate(c.le))}</span></span><b>${al(+c.km, +c.secondes)}</b></div>`).join('')}` : '<p class="note">Pas encore fait son test.</p>'; })()}
   <h3 class="h3">📘 Programmes</h3>${A.length ? A.map(a => { const tot = S.filter(x => x.programme_id === a.programme_id), fait = tot.filter(x => F.has(x.id)).length;
    return `<div class="kv"><span>${esc(a.programmes?.titre || 'Programme')}</span><b>${fait} / ${tot.length} séances</b></div>`; }).join('') : '<p class="note">Aucun programme.</p>'}
   <h3 class="h3">🎁 Parrainage</h3><p class="note" style="margin:0">Son code : <b>${esc(p.code_parrain || '—')}</b>${marraine ? ` · parrainée par <a href="#c/${marraine.id}">${esc(nom(marraine))}</a>` : ''}${filles.length ? `<br>A parrainé : ${filles.map(f => `<a href="#c/${f.id}">${esc(nom(f))}</a>`).join(', ')}` : ''}</p>

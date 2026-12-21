@@ -177,6 +177,9 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .etapes{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.etapes div{flex:1 0 64px;text-align:center;background:var(--card2,#F4EDEA);border-radius:14px;padding:8px 4px}.etapes i{display:block;font-style:normal;font-size:18px}.etapes b{display:block;font-size:12px}.etapes small{font-size:11px;color:var(--clay)}.etapes .ok{background:#E8F1EA}.etapes .ok i{color:#3d7a4f}.etapes .next{outline:2px solid var(--acc)}
 .kcalhero{background:linear-gradient(160deg,#fff,#F4EDEA);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center;color:var(--ink)}.kcalhero>small{display:block;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--acc);font-weight:700}.kcalhero>b{display:block;font-family:'Playfair Display',serif;font-size:46px;line-height:1.1;color:var(--ink)}.kcalhero>b span{font-size:18px;font-family:Urbanist,sans-serif;color:var(--clay)}.kh3{display:flex;justify-content:center;gap:22px;margin-top:8px}.kh3 b{display:block;font-size:20px}.kh3 small{font-size:12px;color:var(--clay)}
 .scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}.scanbox video{display:block;width:100%;max-height:52vh;object-fit:cover}.scanbox i{position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox .btn{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:auto;background:#fff}
+.choix{display:grid;gap:8px}.chx{display:block;width:100%;text-align:left;background:#FBF8F6;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}.chx small{display:block;color:var(--mute);font-size:13px}.chx.on{border-color:var(--acc);background:#F6ECE9}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.grid2 .mini{background:#FBF8F6;border-radius:14px;padding:10px 12px}.grid2 .mini small{display:block;color:var(--mute);font-size:13px}.grid2 .mini b{font-size:20px;color:var(--acc)}
 .offre.par{background:#fff;color:var(--ink);border:1px solid rgba(147,102,95,.25);margin-top:-6px}.offre.par b{color:var(--acc)}
 .offre.evt{background:linear-gradient(120deg,#AA7B6B,#D3B9B2);margin-top:-6px}
 .logo-btn{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit}.logo-btn small{display:block;color:var(--mute)}
@@ -927,7 +930,7 @@ async function entrainementView(cat){
  } else {
   const pdfs = (co || []).filter(x => x.type === 'pdf'), pr = (co || []).find(x => x.type === 'programme');
   const [progH, ch] = await Promise.all([programmesHTML(), chargesHTML()]);
-  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Entraînement</h1></div>${progH}${seg}
+  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Entraînement</h1></div><a class="offre" href="#running"><b>🏃‍♀️ Running</b><i aria-hidden="true">›</i><span>Fais ton test, découvre tes allures et ton programme selon ton objectif</span></a>${progH}${seg}
   ${pdfs.length || pr ? `<section class="card"><h2>Mes documents de Marjorie</h2>${pdfs.map(d => `<div class="kv"><span>📄 <b>${esc(d.texte)}</b><br><span class="note">Envoyé le ${esc(fDate(d.le))}</span></span><button class="btn small" type="button" data-pdf="${esc(d.chemin)}">Ouvrir</button></div>`).join('')}
    ${pr ? `<h3 style="margin:12px 0 4px;font-size:16px">Mes exercices de Marjorie <span class="note">· ${esc(fDate(pr.le))}</span></h3><div class="msg">${linkify(pr.texte)}</div>` : ''}</section>` : ''}
   <div class="tiles">${CATS.map(([k, l, e]) => { const nb = V.filter(v => v.categorie === k).length; return `<a class="tile photo" href="#entrainement/${k}" style="background-image:linear-gradient(to top,rgba(46,39,38,.78),rgba(46,39,38,.08) 62%),url('/training/${k}.jpg')">${l}<small>${nb ? nb + ' vidéo' + (nb > 1 ? 's' : '') : 'Bientôt'}</small></a>`; }).join('')}</div>${ch.html}`;
@@ -1624,9 +1627,68 @@ function guide(){
 }
 const SKEL = '<div class="skel" aria-hidden="true"><i style="height:64px;width:55%"></i><i style="height:200px"></i><i style="height:110px"></i><i style="height:90px"></i><i style="height:140px"></i></div>';
 
+/* ---------- Running : test demi-Cooper, allures, plan, carnet ---------- */
+const RUN_OBJ = [['forme', '🌱 Reprise / forme', 'Courir régulièrement, brûler des calories, prendre du plaisir'], ['vitesse', '⚡ Vitesse 5–10 km', 'Courir plus vite sur 5 ou 10 km'], ['semi', '🏅 Semi-marathon', 'Préparer un 21 km'], ['marathon', '🏆 Marathon', 'Préparer un 42 km'], ['hyrox', '🏁 Hyrox', 'Courir vite entre les stations']];
+const ZONES = [['EF', 'Footing (endurance)', .70, 'Tu peux parler sans être essoufflée'], ['MARA', 'Allure marathon', .80, ''], ['SEMI', 'Allure semi', .85, ''], ['SEUIL', 'Seuil / allure 10 km', .90, 'Difficile mais tenable 20–30 min'], ['VMA95', 'VMA longue (800 m–1 km)', .95, ''], ['VMA', 'VMA courte (30/30, 200–400 m)', 1.0, 'Très rapide, fractionné court']];
+const PLANS = {
+ forme: [['Footing tranquille', '30 à 40 min à allure {EF}. Si besoin, alterne 4 min de course / 1 min de marche.'], ['Fartlek', '10 min à {EF}, puis 8 × (1 min un peu vite à {SEUIL} + 2 min à {EF}), 5 min retour au calme.'], ['Sortie plaisir', '45 min à {EF}, sans regarder la montre sur la fin.']],
+ vitesse: [['Footing + lignes droites', '40 min à {EF} + 5 accélérations progressives de 80 m.'], ['VMA courte', '15 min à {EF}, puis 2 × (10 × 30 s à {VMA} / 30 s trot), 3 min entre les séries. 10 min retour au calme.'], ['Seuil', '15 min à {EF}, puis 3 × 8 min à {SEUIL}, 2 min de trot entre. 10 min retour au calme.']],
+ semi: [['Footing', '45 min à {EF}.'], ['Allure semi', '15 min à {EF}, puis 4 × 2 km à {SEMI}, 2 min de trot entre. 10 min retour au calme.'], ['Sortie longue', '1 h 15 à {EF}, dont 3 × 10 min à {SEMI} dans la 2ᵉ moitié.']],
+ marathon: [['Footing', '50 min à {EF}.'], ['Seuil', '15 min à {EF}, puis 3 × 12 min à {SEUIL}, 3 min de trot entre.'], ['Sortie longue', '1 h 30 à 2 h à {EF}, avec les 30 dernières minutes à {MARA}.']],
+ hyrox: [['Footing', '40 min à {EF}.'], ['Course « compromised »', '6 × (1 km à {SEMI} + 20 wall balls ou 15 burpees), sans pause : comme en compétition.'], ['VMA longue', '15 min à {EF}, puis 5 × 1 km à {VMA95}, 2 min de trot entre.']]
+};
+const allure = (vma, pct) => { const s = Math.round(3600 / (vma * pct)); return `${Math.floor(s / 60)}'${String(s % 60).padStart(2, '0')}/km`; };
+const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m}'${String(x).padStart(2, '0')}`; };
+const lireDuree = t => { const p = String(t || '').trim().replace(/[hH]/g, ':').replace(/[’'′]/g, ':').split(/[:\s]+/).filter(Boolean).map(Number); if (!p.length || p.some(isNaN)) return null; return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 60; };
+async function runningView(){
+ const [{ data: rp }, { data: C }] = await Promise.all([sb.from('running_profil').select('*').eq('user_id', user.id).maybeSingle(), sb.from('courses').select('*').eq('user_id', user.id).order('le', { ascending: false }).limit(30)]);
+ const R = rp || {}, vma = num(R.vma), obj = R.objectif || '', L = (C || []).filter(c => +c.km > 0 && +c.secondes > 0);
+ const mois = today().slice(0, 7), kmMois = L.filter(c => String(c.le).startsWith(mois)).reduce((a, c) => a + (+c.km || 0), 0);
+ const vieux = R.test_le && (Date.now() - new Date(R.test_le + 'T12:00:00')) / 864e5 > 42;
+ const sub = s => s.replace(/\{(\w+)\}/g, (_, k) => { const z = ZONES.find(x => x[0] === k); return z && vma ? `<b>${allure(vma, z[2])}</b>` : ''; });
+ const testH = `<section class="card" id="rTest"><h2>⏱️ ${vma ? 'Refaire mon test' : 'Étape 1 : le test demi-Cooper'}</h2>
+  <p>Il sert à trouver ta <b>VMA</b> (ta vitesse maximale), pour calculer toutes tes allures.</p>
+  <ol style="padding-left:20px;margin:0 0 12px"><li>Échauffe-toi 15 min en courant tranquillement.</li><li>Cours <b>6 minutes</b> le plus loin possible, à une vitesse régulière (piste, tapis ou montre GPS).</li><li>Note la distance parcourue en mètres.</li></ol>
+  <form id="fTest"><div class="f"><label for="tM">Distance parcourue en 6 min (mètres)</label><input id="tM" inputmode="numeric" placeholder="ex. 1150" value="${esc(R.test_m || '')}"></div>
+  <details style="margin:-4px 0 12px"><summary class="note" style="cursor:pointer">Je connais déjà ma VMA</summary><div class="f" style="margin-top:8px"><label for="tV">Ma VMA (km/h)</label><input id="tV" inputmode="decimal" placeholder="ex. 12,5"></div></details>
+  <button class="btn" type="submit">Calculer mes allures</button></form></section>`;
+ const objH = `<section class="card"><h2>🎯 ${obj ? 'Mon objectif' : 'Étape 2 : mon objectif'}</h2><div class="choix">${RUN_OBJ.map(([k, l, d]) => `<button type="button" class="chx ${obj === k ? 'on' : ''}" data-obj="${k}" aria-pressed="${obj === k}"><b>${l}</b><small>${d}</small></button>`).join('')}</div></section>`;
+ const resH = vma ? `<section class="card"><h2>📊 Mes allures</h2><p class="note" style="margin-top:-4px">VMA : <b>${String(vma).replace('.', ',')} km/h</b>${R.test_le ? ' · test du ' + esc(fDate(R.test_le)) : ''}</p>
+  ${ZONES.map(([k, l, p, d]) => `<div class="kv"><span><b>${l}</b>${d ? `<br><span class="note">${d}</span>` : ''}</span><span style="text-align:right;white-space:nowrap"><b>${allure(vma, p)}</b><br><span class="note">${(vma * p).toFixed(1).replace('.', ',')} km/h</span></span></div>`).join('')}
+  <h3 style="margin:14px 0 4px;font-size:16px">Mes temps possibles</h3><div class="grid2">${[['5 km', 5, .93], ['10 km', 10, .89], ['Semi', 21.0975, .84], ['Marathon', 42.195, .78]].map(([l, d, p]) => `<div class="mini"><small>${l}</small><b>${hms(d / (vma * p) * 3600)}</b></div>`).join('')}</div>
+  <p class="note" style="margin:8px 0 0">Estimations à partir de ta VMA : elles s'améliorent avec l'entraînement !</p></section>` : '';
+ const planH = vma && obj ? `<section class="card"><h2>🗓️ Ma semaine type</h2><p class="note" style="margin-top:-4px">${esc(RUN_OBJ.find(x => x[0] === obj)[1])} · 3 sorties par semaine, avec un jour de repos entre deux.</p>
+  ${PLANS[obj].map(([t, d], i) => `<div class="kv" style="display:block"><b>Séance ${i + 1} · ${t}</b><br><span>${sub(esc(d))}</span></div>`).join('')}</section>` : '';
+ const logH = `<section class="card"><h2>📒 Mes sorties</h2>${L.length ? `<p class="note" style="margin-top:-4px">Ce mois-ci : <b>${kmMois.toFixed(1).replace('.', ',')} km</b> en ${L.filter(c => String(c.le).startsWith(mois)).length} sortie(s)</p>` : ''}
+  <form id="fRun" class="grid2"><div class="f"><label for="rD">Date</label><input id="rD" type="date" value="${today()}" max="${today()}"></div><div class="f"><label for="rT">Type</label><select id="rT">${['Footing', 'Fractionné', 'Sortie longue', 'Course / compétition', 'Tapis'].map(x => `<option>${x}</option>`).join('')}</select></div>
+  <div class="f"><label for="rK">Distance (km)</label><input id="rK" inputmode="decimal" placeholder="ex. 7,5"></div><div class="f"><label for="rS">Durée</label><input id="rS" placeholder="ex. 42:30 ou 1:05:00"></div>
+  <button class="btn" type="submit" style="grid-column:1/-1">Ajouter ma sortie</button></form>
+  ${L.slice(0, 10).map(c => `<div class="kv"><span><b>${String(c.km).replace('.', ',')} km</b> · ${esc(c.type || '')}<br><span class="note">${esc(fDate(c.le))} · ${hms(c.secondes)}</span></span><span style="display:flex;gap:8px;align-items:center"><b>${allure(c.km / c.secondes * 3600, 1)}</b><button class="btn ghost small" type="button" data-rdel="${c.id}" aria-label="Supprimer cette sortie">✕</button></span></div>`).join('')}</section>`;
+ app.innerHTML = `<a class="back" href="#entrainement">‹ Entraînement</a><div class="ptitle"><small>ELITE STUDIO</small><h1>Running</h1></div>
+  ${vieux ? '<div class="offre par" style="margin-top:0"><b>⏱️ Ça fait 6 semaines : refais ton test</b><span>Tu as sûrement progressé : tes allures vont s\'ajuster.</span></div>' : ''}
+  ${vma ? resH + objH + planH + logH + testH : testH + objH + logH}`;
+ const sauver = async o => { const { error } = await sb.from('running_profil').upsert({ user_id: user.id, ...o, maj: new Date().toISOString() }); if (error) { toast("Ça n'a pas pu être enregistré."); return false; } return true; };
+ $('#fTest').onsubmit = async e => { e.preventDefault();
+  const m = num($('#tM').value), v = num($('#tV').value);
+  let o;
+  if (v && v >= 6 && v <= 25) o = { vma: Math.round(v * 10) / 10, test_m: null, test_le: today() };
+  else if (m && m >= 500 && m <= 2500) o = { vma: Math.round(m / 10) / 10, test_m: Math.round(m), test_le: today() };
+  else return toast('Entre la distance en mètres (ex. 1150).');
+  if (await sauver(o)) { toast(`Ta VMA : ${String(o.vma).replace('.', ',')} km/h 🎉`); if (!vma) fete('🏃‍♀️ Tes allures sont prêtes !'); runningView(); } };
+ app.querySelectorAll('[data-obj]').forEach(b => b.onclick = async () => { if (await sauver({ objectif: b.dataset.obj })) { toast('Objectif enregistré'); runningView(); } });
+ $('#fRun').onsubmit = async e => { e.preventDefault();
+  const km = num($('#rK').value), s = lireDuree($('#rS').value);
+  if (!km || km <= 0 || km > 100) return toast('Indique la distance en km.');
+  if (!s || s < 60) return toast('Indique la durée, ex. 42:30.');
+  const { error } = await sb.from('courses').insert({ user_id: user.id, le: $('#rD').value || today(), km, secondes: s, type: $('#rT').value });
+  if (error) return toast("La sortie n'a pas pu être enregistrée.");
+  toast('Sortie ajoutée 💪'); runningView(); };
+ app.querySelectorAll('[data-rdel]').forEach(b => b.onclick = async () => { if (!confirm('Supprimer cette sortie ?')) return; await sb.from('courses').delete().eq('id', b.dataset.rdel); runningView(); });
+}
+
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1637,7 +1699,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL ? 3600 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a) };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
