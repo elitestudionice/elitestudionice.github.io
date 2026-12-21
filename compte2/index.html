@@ -314,7 +314,7 @@ function loginView(email = '', sent = false){
   <button class="btn" type="submit" id="bPw">Me connecter</button>
   <button class="btn ghost" type="button" id="bCode" style="margin-top:10px">Recevoir un code par e-mail</button></form>
   <p class="note"><b>Nouvelle chez Elite Studio ?</b> Tape ton e-mail et touche « Recevoir un code » : ton compte se crée en 1 minute, puis tu réserves ta séance d'essai.</p>
-  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis crée ton mot de passe dans « Mon profil ». Utilise la même adresse que pour tes réservations.</p>` : `
+  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis l'appli te propose de créer ton mot de passe. Utilise la même adresse e-mail que pour tes réservations : tu retrouveras ton pack et tes séances.</p>` : `
   <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
   <button class="btn" type="submit">Me connecter</button></form>
   <p class="note">Tu ne le vois pas ? Regarde dans tes spams. <button class="btn ghost small" id="back" type="button">Changer d'adresse</button></p>`}
@@ -629,17 +629,20 @@ async function bilanView(){
   if (error) return toast("L'envoi n'a pas marché."); fete('📝 Bilan envoyé à Marjorie, bravo !'); go('accueil'); };
 }
 
-function motdepasseView(){
- app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><h1 style="font-size:30px">Mot de passe</h1></div>
- <form id="fPw" class="card"><p class="note" style="margin-top:0">Pour te connecter sans attendre de code. 8 caractères minimum.</p>
+function motdepasseView(first){
+ const fin = () => { location.hash = 'accueil'; if (first) setTimeout(() => guide(true), 900); };
+ app.innerHTML = `${first ? '' : '<a class="back" href="#accueil">‹ Mon espace</a>'}<div class="ptitle"><h1 style="font-size:30px">${first ? 'Crée ton mot de passe' : 'Mot de passe'}</h1></div>
+ <form id="fPw" class="card"><p class="note" style="margin-top:0">${first ? 'Dernière étape ! Choisis ton mot de passe : la prochaine fois, tu te connecteras directement avec ton e-mail et ce mot de passe, sans attendre de code.' : 'Pour te connecter sans attendre de code.'} 8 caractères minimum.</p>
   <input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
   <div class="f"><label for="np">Nouveau mot de passe</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
-  <button class="btn" type="submit">Enregistrer mon mot de passe</button></form>
+  <button class="btn" type="submit">Enregistrer mon mot de passe</button>${first ? '<button class="btn ghost" type="button" id="pwPlus" style="margin-top:8px">Plus tard</button>' : ''}</form>
  <a class="btn ghost" href="../confidentialite.html">Confidentialité : tes données et tes droits</a>`;
  $('#fPw').onsubmit = async e => { e.preventDefault();
-  const { error } = await sb.auth.updateUser({ password: $('#np').value });
+  const { data: up, error } = await sb.auth.updateUser({ password: $('#np').value, data: { mdp: true } });
   if (error) return toast(/weak|short|least/i.test(error.message) ? 'Mot de passe trop simple, choisis-en un plus long.' : "Le mot de passe n'a pas pu être enregistré.");
-  toast('Mot de passe enregistré'); e.target.reset(); };
+  if (up?.user) user = up.user;
+  toast('Mot de passe enregistré ✓'); e.target.reset(); if (first) fin(); };
+ const pl = $('#pwPlus'); if (pl) pl.onclick = fin;
 }
 
 async function uploadPhoto(file){
@@ -715,6 +718,7 @@ function santeForm(){
   if (error) return toast("L'enregistrement n'a pas marché.");
   profil = { ...profil, sante, decharge: true };
   try { localStorage.setItem('guide-v2', '1'); } catch (er) {}
+  if (!user.user_metadata?.mdp) { motdepasseView(true); return; }
   location.hash = 'accueil'; setTimeout(() => guide(true), 900); };
 }
 
