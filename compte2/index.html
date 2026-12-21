@@ -703,7 +703,7 @@ function santeForm(){
   <div class="f"><label for="urg">Personne à prévenir en cas d'urgence (nom et téléphone)</label><input id="urg" value="${esc(sa.urgence)}"></div>
   <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:4px 0 16px"><input type="checkbox" id="dc" style="width:22px;min-height:22px;margin-top:2px" ${profil?.decharge ? 'checked' : ''} required>
   <span>Je certifie que ces réponses sont exactes, que je suis apte à pratiquer une activité sportive et que je préviendrai Marjorie de tout changement de mon état de santé. Je pratique sous ma responsabilité et je respecte les consignes données pendant les séances.</span></label>
-  <button class="btn" type="submit">Valider et réserver ma séance</button>
+  <button class="btn" type="submit">Valider et découvrir mon appli</button>
  </form>`;
  const rep = { ...sa };
  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { rep[b.dataset.q] = b.dataset.v;
@@ -714,7 +714,8 @@ function santeForm(){
   const { error } = await sb.from('profils').update({ sante, decharge: true, decharge_le: new Date().toISOString() }).eq('id', user.id);
   if (error) return toast("L'enregistrement n'a pas marché.");
   profil = { ...profil, sante, decharge: true };
-  location.hash = 'reserver'; };
+  try { localStorage.setItem('guide-v2', '1'); } catch (er) {}
+  location.hash = 'accueil'; setTimeout(() => guide(true), 900); };
 }
 
 /* ---------- Habitudes ---------- */
