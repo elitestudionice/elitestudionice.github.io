@@ -56,7 +56,7 @@ const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (n, t, fn) => await fn() } });
-const TYPES = [['haut','💪 Haut du corps'],['bas','🦵 Bas du corps'],['fessiers','🍑 Fessiers'],['cardio','🔥 Cardio'],['hyrox','🏁 Hyrox']];
+const TYPES = [['haut','💪 Haut du corps'],['bas','🦵 Bas du corps'],['full','⚡ Full body'],['cross','🏋️ Cross-training'],['hyrox','🏁 Hyrox']];
 const lab = t => (TYPES.find(x => x[0] === t) || [t, t])[1];
 const iso = d => d.toISOString().slice(0, 10);
 const lundi = (dec = 0) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + dec * 7); return iso(d); };
@@ -76,7 +76,7 @@ function rendu(){
  <div class="bar"><button class="btn ghost small" data-act="prev" aria-label="Semaine précédente">‹ Avant</button>${dec < 0 ? '<button class="btn ghost small" data-act="now">Cette semaine</button><button class="btn ghost small" data-act="next" aria-label="Semaine suivante">Après ›</button>' : ''}
  ${dec === 0 ? `<button class="btn small" data-act="tout" ${occupe ? 'disabled' : ''} style="margin-left:auto">${occupe === 'tous' ? '⏳ Création… (≈1 min)' : W.length ? '↻ Tout refaire' : '✨ Créer les WOD'}</button>` : ''}</div>
  ${W.length ? `<div class="tabs" role="group" aria-label="Thème">${[['tous','Tous'], ...TYPES].map(([v, l]) => `<button data-f="${v}" aria-pressed="${filtre === v}">${l}</button>`).join('')}</div>` : ''}
- ${!W.length ? `<div class="card empty"><p><b>Pas encore de WOD${dec === 0 ? ' cette semaine' : ' pour cette semaine'}.</b></p>${dec === 0 ? '<p class="sub">Touche « Créer les WOD » : haut du corps, bas du corps, fessiers, cardio et Hyrox.</p>' : ''}</div>` : ''}
+ ${!W.length ? `<div class="card empty"><p><b>Pas encore de WOD${dec === 0 ? ' cette semaine' : ' pour cette semaine'}.</b></p>${dec === 0 ? '<p class="sub">Touche « Créer les WOD » : haut du corps, bas du corps, full body, cross-training et Hyrox (séances d’1 h : renfo + cardio).</p>' : ''}</div>` : ''}
  ${vis.map(w => `<article class="card"><span class="tag">${esc(lab(w.type))}</span><h2>${esc(w.titre)}</h2><p class="fmt">${esc(w.format)}</p><div class="txt">${esc(w.texte)}</div>
   <div class="acts"><button class="btn small" data-board="${w.type}">📺 Mode tableau</button><button class="btn ghost small" data-copy="${w.type}">Copier</button>${dec === 0 ? `<button class="btn ghost small" data-redo="${w.type}" ${occupe ? 'disabled' : ''}>${occupe === w.type ? '⏳ Création…' : '↻ Refaire ce WOD'}</button>` : ''}</div></article>`).join('')}`;
 }
