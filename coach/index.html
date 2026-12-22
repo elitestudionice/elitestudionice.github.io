@@ -262,6 +262,7 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:700}
 #login input{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px}
 #login .cta,#login .ghost{width:100%;margin-top:6px}
 </style>
+<script>window.__eliteLock=async(name,t,fn)=>{if(!(navigator.locks&&navigator.locks.request))return fn();const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);try{return await navigator.locks.request('elite-'+name,{mode:'exclusive',signal:ac.signal},async()=>{clearTimeout(tm);return await fn()})}catch(e){clearTimeout(tm);if(e&&e.name==='AbortError')return fn();throw e}};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="../compte/config.js"></script>
 <script>
@@ -985,7 +986,7 @@ function startLocal(msg){
 }
 render();
 (async()=>{
- const sb=window.supabase.createClient(window.ELITE.url,window.ELITE.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce',lock:async(n,t,fn)=>await fn()}});
+ const sb=window.supabase.createClient(window.ELITE.url,window.ELITE.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce',lock:(n,t,fn)=>window.__eliteLock(n,t,fn)}});
  window.__sb=sb;
  const L=document.getElementById('login');
  const showLogin=(email='',sent=false)=>{L.hidden=false;L.innerHTML=`<div class="lbox"><img src="../logo.jpg" alt="" width="72" height="72"><h1>Espace coach</h1><p class="lsub">Connecte-toi pour retrouver ton agenda, tes clientes et tes paiements.</p>${!sent?`<form id="lf"><label for="lem">E-mail</label><input id="lem" type="email" autocomplete="username email" required value="${esc(email)}"><label for="lpw">Mot de passe</label><input id="lpw" type="password" autocomplete="current-password"><button class="cta" type="submit">Me connecter</button><button class="ghost" type="button" id="lcode">Recevoir un code par e-mail</button></form>`:`<form id="lc"><p>Code envoyé à <b>${esc(email)}</b></p><label for="lcd">Code</label><input id="lcd" inputmode="numeric" autocomplete="one-time-code" required><button class="cta" type="submit">Valider</button></form>`}</div>`;
@@ -1016,7 +1017,7 @@ render();
   
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  };
- sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>{if(s?.user)start();else{started=false;showLogin()}},0)});
+ sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>{if(s?.user)start();else if(_e==='SIGNED_OUT'){started=false;showLogin()}},0)});
  const to=setTimeout(()=>{if(!started&&L.hidden)showLogin()},6000);
  try{const{data:{session}}=await sb.auth.getSession();if(!session)showLogin()}catch(e){showLogin()}
 })();

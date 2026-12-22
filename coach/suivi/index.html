@@ -72,6 +72,7 @@ details.card>summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44
  <a href="#attente" data-tab="attente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attente<span class="badge hidden" id="bA"></span></a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
+<script>window.__eliteLock=async(name,t,fn)=>{if(!(navigator.locks&&navigator.locks.request))return fn();const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);try{return await navigator.locks.request('elite-'+name,{mode:'exclusive',signal:ac.signal},async()=>{clearTimeout(tm);return await fn()})}catch(e){clearTimeout(tm);if(e&&e.name==='AbortError')return fn();throw e}};</script>
 <script src="../../compte/config.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -92,7 +93,7 @@ const HAB = [['eau','Eau'],['pas','Pas'],['sommeil','Sommeil'],['alimentation','
 const ini = p => ((p.prenom || p.email || '?')[0] + ((p.nom || '')[0] || '')).toUpperCase();
 const nom = p => [p.prenom, p.nom].filter(Boolean).join(' ') || p.email;
 
-const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (n, t, fn) => await fn() } });
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock:(n,t,fn)=>window.__eliteLock(n,t,fn) } });
 let user = null, P = [];
 
 function loginView(email = '', sent = false){
@@ -477,7 +478,7 @@ async function route(){
  window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-sb.auth.onAuthStateChange((_e, s) => setTimeout(() => onSession(s), 0));
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => { if (s?.user || _e === 'SIGNED_OUT') onSession(s); }, 0));
 async function onSession(s){
  const u = s?.user || null; if (u?.id === user?.id && user) return; user = u;
  if (!user) return loginView();
