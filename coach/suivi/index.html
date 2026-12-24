@@ -482,7 +482,8 @@ sb.auth.onAuthStateChange((_e, s) => setTimeout(() => { if (s?.user || _e === 'S
 async function onSession(s){
  const u = s?.user || null; if (u?.id === user?.id && user) return; user = u;
  if (!user) return loginView();
- const { data } = await sb.from('coachs').select('email').limit(1);
+ const cq = await sb.from('coachs').select('email').limit(1), data = cq.data;
+ if (cq.error) { user = null; app.innerHTML = `<h1>Connexion…</h1><p class="sub">Le réseau est lent. Tu n’as rien à retaper.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; return; }
  if (!data?.length) { app.innerHTML = `<h1>Accès réservé</h1><p class="sub">Cet espace est réservé à la coach.</p><a class="btn" href="../../compte/">Aller à mon espace cliente</a> <button class="btn ghost" id="out">Me déconnecter</button>`; $('#out').onclick = () => sb.auth.signOut(); return; }
  ecouterMessages(); route();
 }

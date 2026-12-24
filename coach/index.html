@@ -360,7 +360,7 @@ function prepImport(text){
 const cfg=()=>items.get('cfg-slots')?.slots||{};
 const evs=()=>items.get('cfg-evs')?.slots||{};
 function slotInfo(d,h){const e=d<today()?evs()[d+'|'+h]:null,b=all('rdv').filter(r=>r.date===d&&r.heure===h&&r.statut!=='annule');
- const ext=e?Math.max(0,e.n-b.length):0,n=b.length+ext,cap0=e?e.c:(cfg()[wdOf(d)+'|'+h]||0),cap=cap0||n;return{cap,ext,b,n}}
+ const ext=e?Math.max(0,e.n-b.length):0,n=b.length+ext,cap0=e?e.c:(cfg()[wdOf(d)+'|'+h]||0),solo=b.some(r=>r.solo),cap=solo?n:(cap0||n);return{cap,ext,b,n,solo}}
 const wdOf=d=>(parse(d).getDay()+6)%7+1;
 function setSlots(s){put({...(items.get('cfg-slots')||{id:'cfg-slots',k:'cfg'}),slots:s})}
 function slotSheet(d,h){
@@ -472,7 +472,7 @@ agenda(){
  const cell=(d,h)=>{const pz=!editSlots&&persoAt(d,h);if(pz)return `<button class="slot perso" data-act="edit-perso" data-id="${esc(pz.id)}"><b>⛔</b><span>${esc(pz.titre||'Perso')}</span></button>`;const{cap,ext,b,n}=editSlots?{cap:C[wdOf(d)+'|'+h]||0,ext:0,b:[],n:0}:slotInfo(d,h);
   if(!cap&&!n)return editSlots?`<button class="slot add" data-act="slot-cap" data-d="${d}" data-h="${h}" aria-label="Ajouter un créneau">+</button>`:'<span class="slot none"></span>';
   const c=n>cap?'over':n===0?'free':n>=cap?'full':'part';
-  const who=[...b.map(r=>esc(first(cName(r.client)))),...(ext?[ext+' Eversports']:[])].join(', ');
+  const who=[...b.map(r=>(r.solo?'🔒 ':'')+esc(first(cName(r.client)))),...(ext?[ext+' Eversports']:[])].join(', ');
   return `<button class="slot ${c} ${d<td?'past':''}" data-act="${editSlots?'slot-cap':'slot'}" data-d="${d}" data-h="${h}"><b>${n}/${cap}</b><span>${who||(editSlots?'':'Libre')}</span></button>`};
  const grid=`<div class="wk"><span></span>${dates.map(d=>{const dt=parse(d);return `<button class="wkh ${d===td?'td':''}" data-act="dayview" data-d="${d}"><small>${dt.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${dt.getDate()}</b></button>`}).join('')}${hrs.map(h=>`<span class="wkt">${h}</span>${dates.map(d=>cell(d,h)).join('')}`).join('')}</div>`;
  const days=dates.map(d=>{const n=R.filter(r=>r.date===d&&r.statut!=='annule').length,dt=parse(d);return `<button class="day ${d===selDay?'on':''} ${d===td?'td':''} ${n?'has':''}" data-act="day" data-d="${d}"><small>${dt.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${dt.getDate()}</b><i></i></button>`}).join('');
@@ -631,6 +631,7 @@ function rdvForm(r,preset={}){
   f('Durée (min)',inp('duree',r.duree,'number','min="5" step="5" inputmode="numeric"'))+f('Prix (€)',inp('prix',r.prix,'number','min="0" step="0.5" inputmode="decimal"'))+
   f('Lieu',sel('lieu',LIEUX.map(l=>[l,l]),r.lieu))+f('Marque',sel('marque',brandOpts(),r.marque))+
   f('Statut',sel('statut',Object.entries(ST),r.statut),true)+
+  `<label class="chk"><input type="checkbox" name="solo" ${r.solo?'checked':''}> 🔒 Solo : la cliente a le créneau pour elle seule (créneau complet)</label>`+
   `<label class="chk"><input type="checkbox" name="viaPack" ${r.viaPack?'checked':''}> Séance décomptée du pack de la cliente</label>`+
   (isNew?`<label class="chk"><input type="checkbox" name="creerPay" checked> Créer un paiement « en attente » pour ce prix</label>`:'')+
   f('Notes',`<textarea name="notes">${esc(r.notes||'')}</textarea>`,true),
@@ -640,7 +641,7 @@ function rdvForm(r,preset={}){
    if(!cid){toast('Choisis une cliente');return false}
    if(!o.date){toast('Choisis une date');return false}
    const s=items.get(o.svc);
-   const nw={...(isNew?{id:uid(),k:'rdv'}:r),client:cid,svc:o.svc||'',svcNom:s?s.nom:'Séance',date:o.date,heure:o.heure,duree:+o.duree||60,prix:o.prix===''?'':+o.prix,lieu:o.lieu,marque:o.marque,statut:o.statut,viaPack:!!o.viaPack,notes:o.notes};
+   const nw={...(isNew?{id:uid(),k:'rdv'}:r),client:cid,svc:o.svc||'',svcNom:s?s.nom:'Séance',date:o.date,heure:o.heure,duree:+o.duree||60,prix:o.prix===''?'':+o.prix,lieu:o.lieu,marque:o.marque,statut:o.statut,viaPack:!!o.viaPack,solo:!!o.solo,notes:o.notes};
    applyPack(isNew?null:r,nw);put(nw);
    if(isNew&&o.creerPay&&+o.prix>0&&!o.viaPack)put({id:uid(),k:'pay',client:cid,libelle:nw.svcNom,montant:+o.prix,date:o.date,statut:'attente',moyen:'',marque:o.marque,rdv:nw.id});
    selDay=o.date;toast(isNew?'Rendez-vous ajouté':'Rendez-vous mis à jour');
@@ -994,10 +995,10 @@ render();
    $('#lcode').onclick=code;$('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#lem').value.trim().toLowerCase(),pw=$('#lpw').value;if(!pw)return code();const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)toast('E-mail ou mot de passe incorrect.')}}
   else $('#lc').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.verifyOtp({email,token:$('#lcd').value.trim(),type:'email'});if(error)toast('Code incorrect ou expiré.')}};
  let started=false;
- const start=async()=>{try{await start2()}catch(err){started=false;L.hidden=false;L.innerHTML=`<div class="lbox"><h1>Oups</h1><p class="lsub">L’appli n’a pas pu démarrer : ${esc(String(err&&err.message||err))}</p><button class="cta" onclick="location.reload()">Réessayer</button><button class="ghost" id="lout">Me déconnecter</button></div>`;$('#lout').onclick=()=>sb.auth.signOut().then(()=>location.reload())}};
+ let starting=null;const start=()=>starting||(starting=(async()=>{try{await start2()}finally{starting=null}})().catch(err=>{started=false;L.hidden=false;L.innerHTML=`<div class="lbox"><h1>Oups</h1><p class="lsub">L’appli n’a pas pu démarrer : ${esc(String(err&&err.message||err))}</p><button class="cta" onclick="location.reload()">Réessayer</button><button class="ghost" id="lout">Me déconnecter</button></div>`;$('#lout').onclick=()=>sb.auth.signOut().then(()=>location.reload())}));
  const start2=async()=>{
   if(started)return;
-  const{data:co}=await sb.from('coachs').select('email').limit(1);
+  const cq=await sb.from('coachs').select('email').limit(1);if(cq.error)throw new Error('Connexion au serveur impossible pour le moment');const co=cq.data;
   if(!co?.length){L.hidden=false;L.innerHTML=`<div class="lbox"><h1>Accès réservé</h1><p class="lsub">Cet espace est réservé à Marjorie.</p><a class="cta" href="../compte/">Aller à mon espace cliente</a></div>`;return}
   started=true;L.hidden=true;
   const chk=r=>{if(r.error)throw r.error;return r};
@@ -1018,8 +1019,14 @@ render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  };
  sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>{if(s?.user)start();else if(_e==='SIGNED_OUT'){started=false;showLogin()}},0)});
- const to=setTimeout(()=>{if(!started&&L.hidden)showLogin()},6000);
- try{const{data:{session}}=await sb.auth.getSession();if(!session)showLogin()}catch(e){showLogin()}
+ const lent=()=>{if(started)return;L.hidden=false;L.innerHTML=`<div class="lbox"><img src="../logo.jpg" alt="" width="72" height="72"><h1>Connexion…</h1><p class="lsub">Le réseau est lent, ton appli se reconnecte. Tu n’as rien à retaper.</p><button class="cta" onclick="location.reload()">Réessayer</button></div>`};
+ const to=setTimeout(lent,12000);
+ try{const{data:{session}}=await sb.auth.getSession();if(session){clearTimeout(to)}else{clearTimeout(to);showLogin()}}catch(e){clearTimeout(to);lent()}
+ // retour dans l'appli après une pause : on rafraîchit la session et les données, sans redemander de connexion
+ let cache=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){cache=Date.now();return}
+  if(!started||Date.now()-cache<120000)return;
+  try{await sb.auth.getSession();sb.realtime.connect();const all=[];for(let f=0;;f+=1000){const{data,error}=await sb.from('gestion').select('id,data').range(f,f+999);if(error)return;all.push(...data);if(data.length<1000)break}
+   items=new Map(all.map(r=>[r.id,{...r.data,id:r.id}]));if(!$('#sheet').classList.contains('on'))render();else{chrome();paintView()}}catch(e){}});
 })();
 }
 </script>

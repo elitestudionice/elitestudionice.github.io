@@ -445,7 +445,7 @@ async function reservationsView(){
   <a class="btn" href="${avecMoi(CAL_PACK)}" style="margin-top:8px">Réserver avec mon pack</a>
  </section>
  <section class="card" aria-labelledby="hN"><h2 id="hN">Mes prochaines séances</h2>
-  ${seances?.length ? seances.map(s => { const tard = new Date(s.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(s.id)}" data-quand="${esc(fDT(s.debut))}">Annuler</button>`}</div>`; }).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
+  ${seances?.length ? seances.map(s => { const tard = new Date(s.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<span><button class="btn ghost small" type="button" data-solo="${esc(s.id)}" data-on="${s.solo ? '0' : '1'}" style="margin-right:6px">${s.solo ? '🔒 En solo' : 'Passer en solo'}</button><button class="btn ghost small" type="button" data-annul="${esc(s.id)}" data-quand="${esc(fDT(s.debut))}">Annuler</button></span>`}</div>`; }).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
   <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation. <b>Gratuit jusqu'à 24 h avant</b> ; moins de 24 h avant ou absence, la séance est décomptée de ton pack.</p>
  </section>
  <section class="card" aria-labelledby="hA"><h2 id="hA">Créneau complet ?</h2>
@@ -476,7 +476,7 @@ async function reserverView(){
  ${offre ? `<a class="offre" href="#packs"><b>${offre[0]}</b><i aria-hidden="true">›</i><span>${offre[1]}</span></a>` : ''}
  ${N0 < new Date(2027, 0, 7) ? `<div class="offre evt"><b>📅 Prochain événement : mercredi 6 janvier</b><span>Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent bientôt, tu verras ! ✨</span></div>` : ''}
  <a class="offre par" href="#parrain"><b>👭 Invite une amie</b><i aria-hidden="true">›</i><span>Quand elle prend son premier pack, vous recevez chacune une séance offerte.</span></a>
- ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
+ ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<span><button class="btn ghost small" type="button" data-solo="${esc(x.id)}" data-on="${x.solo ? '0' : '1'}" style="margin-right:6px">${x.solo ? '🔒 En solo' : 'Passer en solo'}</button><button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button></span>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">« Passer en solo » : le créneau est pour toi seule, personne d'autre ne peut s'y inscrire. Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
  <p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
  ${abo || reste > 0 ? card('Séance avec mon pack', abo ? 'Illimité' : `${reste} ${reste > 1 ? 'restantes' : 'restante'}`, 'Ta séance est décomptée automatiquement de ton pack.', 'Choisir mon créneau', avecMoi(CAL_PACK), true) : ''}
  ${essai ? card("Séance d'essai", '25 €', "Ta toute première séance : on fait connaissance et le point sur tes objectifs. Une seule fois.", 'Réserver mon essai', '#essai', !(abo || reste > 0), 'Nouvelle cliente') : ''}
@@ -1726,6 +1726,18 @@ window.addEventListener('hashchange', route);
 app.addEventListener('click', async e => {
  const p = e.target.closest('[data-pdf]');
  if (p) { const w = window.open('', '_blank'); const { data } = await sb.storage.from('documents').createSignedUrl(p.dataset.pdf, 600); if (!data?.signedUrl) { w?.close(); return toast("Le PDF n'a pas pu s'ouvrir."); } if (w) w.location = data.signedUrl; else location.href = data.signedUrl; return; }
+ const so = e.target.closest('[data-solo]');
+ if (so) {
+  const on = so.dataset.on === '1';
+  if (on && !confirm("Passer cette séance en solo ? Le créneau sera pour toi seule : personne d'autre ne pourra s'y inscrire.")) return;
+  so.disabled = true;
+  try {
+   const { data: { session } } = await sb.auth.getSession();
+   const r = await fetch(CFG.url + '/functions/v1/solo-seance', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ id: so.dataset.solo, solo: on }) });
+   const j = await r.json(); toast(j.msg || 'Terminé'); if (j.ok) setTimeout(route, 1200); else so.disabled = false;
+  } catch (err) { so.disabled = false; toast("Ça n'a pas marché, réessaie."); }
+  return;
+ }
  const b = e.target.closest('[data-annul]'); if (!b) return;
  if (!confirm(`Annuler ta séance du ${b.dataset.quand} ?`)) return;
  b.disabled = true; b.textContent = 'Annulation…';
