@@ -387,6 +387,26 @@ const PS={paye:'Payé',attente:'En attente',retard:'En retard'};
 const Q={};
 const queue=(id,fn)=>{Q[id]=(Q[id]||Promise.resolve()).then(fn).catch(e=>toast(e&&e.code==='quota_exceeded'?'Espace plein : supprime d’anciennes données.':'Enregistrement impossible pour le moment.'))};
 const persist=()=>ls.set('mt-data',JSON.stringify([...items.values()]));
+// inscrites dans l'appli → fiches clientes (pour pouvoir leur créditer des séances)
+async function syncInscrites(){
+ try{
+  const sb=window.__sb,{data:P,error}=await sb.from('profils').select('id,email,prenom,nom,telephone');if(error||!P)return;
+  const{data:{session}}=await sb.auth.getSession(),moi=(session?.user?.email||'').toLowerCase();
+  const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const bl=(items.get('cfg-blacklist')?.liste)||[],bE=bl.map(x=>(x.email||'').toLowerCase().trim()),bN=bl.map(x=>nz(x.nom)).filter(Boolean);
+  let n=0;
+  for(const p of P){
+   const em=(p.email||'').toLowerCase().trim();if(!em||em===moi||bE.includes(em))continue;
+   const nom=[p.prenom,p.nom].filter(Boolean).join(' ').trim(),nn=nz(nom);if(nn&&bN.includes(nn))continue;
+   const C=all('client');
+   if(C.some(c=>(c.email||'').toLowerCase().trim()===em))continue;
+   const same=nn&&C.find(c=>!c.email&&nz(c.nom)===nn);
+   if(same){put({...same,email:p.email,tel:same.tel||fixTel(p.telephone||'')});continue}
+   put({id:'app-'+p.id,k:'client',nom:nom||p.email,email:p.email,tel:fixTel(p.telephone||''),marque:'Elite Studio',pack:0,depuis:today(),notes:'Fiche créée automatiquement : inscription dans l’appli'});n++;
+  }
+  if(n)toast(n+' nouvelle'+(n>1?'s':'')+' inscrite'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' dans Clientes');
+ }catch(e){}
+}
 async function confirmCredit(c,add,total,mail,wa){
  const txt=`Coucou ${first(c.nom)} 🤍\n\nMerci pour ton règlement ! ${add} séance${add>1?'s ont été ajoutées':' a été ajoutée'} à ton compte Elite Studio. Tu as maintenant ${total} séance${total>1?'s':''}.\n\nRéserve quand tu veux dans ton appli : https://elitestudionice.fr/compte/\n\nÀ très vite ✨\nMarjorie`;
  if(wa)setTimeout(()=>waOne(c,txt),400);
@@ -1015,7 +1035,7 @@ render();
   mode='db';assetsNS=null;
   $('#sync').textContent='Chargement…';
   const all=[];for(let f=0;;f+=1000){const{data,error}=await sb.from('gestion').select('id,data').range(f,f+999);if(error){$('#sync').textContent='Chargement impossible. Vérifie ta connexion.';return}all.push(...data);if(data.length<1000)break}
-  items=new Map(all.map(r=>[r.id,{...r.data,id:r.id}]));$('#sync').textContent='';
+  items=new Map(all.map(r=>[r.id,{...r.data,id:r.id}]));$('#sync').textContent='';setTimeout(syncInscrites,1500);
   const repaint=()=>{if(!$('#sheet').classList.contains('on')||!$('#sf'))render();else{chrome();paintView()}};
   repaint();
   let t=null;
@@ -1023,7 +1043,7 @@ render();
    if(eventType==='DELETE'){if(o?.id)items.delete(o.id)}else if(n?.id)items.set(n.id,{...n.data,id:n.id});
    clearTimeout(t);t=setTimeout(repaint,150)}).subscribe();
   const loadAct=async()=>{const{data}=await sb.from('activite').select('*').order('quand',{ascending:false}).limit(150);ACT=data||[];majActBadge();if(view()==='activite')paintView()};
-  loadAct();sb.channel('act').on('postgres_changes',{event:'INSERT',schema:'public',table:'activite'},({new:a})=>{ACT.unshift(a);majActBadge();if(view()==='activite')paintView();else toast(a.titre+(a.texte?' · '+a.texte.slice(0,50):''))}).subscribe();
+  loadAct();sb.channel('act').on('postgres_changes',{event:'INSERT',schema:'public',table:'activite'},({new:a})=>{if(a.type==='inscr')setTimeout(syncInscrites,3000);ACT.unshift(a);majActBadge();if(view()==='activite')paintView();else toast(a.titre+(a.texte?' · '+a.texte.slice(0,50):''))}).subscribe();
   
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  };
