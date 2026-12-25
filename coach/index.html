@@ -407,13 +407,17 @@ async function syncInscrites(){
   if(n)toast(n+' nouvelle'+(n>1?'s':'')+' inscrite'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' dans Clientes');
  }catch(e){}
 }
-async function confirmCredit(c,add,total,mail,wa){
- const txt=`Coucou ${first(c.nom)} 🤍\n\nMerci pour ton règlement ! ${add} séance${add>1?'s ont été ajoutées':' a été ajoutée'} à ton compte Elite Studio. Tu as maintenant ${total} séance${total>1?'s':''}.\n\nRéserve quand tu veux dans ton appli : https://elitestudionice.fr/compte/\n\nÀ très vite ✨\nMarjorie`;
+async function confirmCredit(c,add,total,mail,wa,motif='credit'){
+ const ligne=motif==='paiement'?`Merci pour ton règlement ! ${add} séance${add>1?'s ont été ajoutées':' a été ajoutée'} à ton compte Elite Studio.`:`Tu as été créditée de ${add} séance${add>1?'s':''} sur ton compte Elite Studio 🎁`;
+ const txt=`Coucou ${first(c.nom)} 🤍\n\n${ligne} Tu as maintenant ${total} séance${total>1?'s':''}.\n\nRéserve quand tu veux dans ton appli : https://elitestudionice.fr/compte/\n\nÀ très vite ✨\nMarjorie`;
+ // message dans son appli (messagerie + notification), si elle a un compte
+ try{const em=(c.email||'').toLowerCase().trim();if(em){const{data:pr}=await window.__sb.from('profils').select('id').ilike('email',em).limit(1);
+  if(pr?.length){const{error}=await window.__sb.from('messages').insert({user_id:pr[0].id,de:'coach',texte:`${ligne} Tu as maintenant ${total} séance${total>1?'s':''}. Réserve quand tu veux dans l’onglet Réserver ✨`});if(!error)toast('Message envoyé dans son appli')}}}catch(e){}
  if(wa)setTimeout(()=>waOne(c,txt),400);
  if(!mail)return;
  if(!(c.email&&/@/.test(c.email))){toast('Pas d’e-mail sur sa fiche : e-mail non envoyé');return}
  try{await new Promise(r=>setTimeout(r,800));const{data:{session}}=await window.__sb.auth.getSession();
-  const r=await fetch(window.ELITE.url+'/functions/v1/confirm-credit',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.ELITE.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({client:c.id,ajout:add,total})});
+  const r=await fetch(window.ELITE.url+'/functions/v1/confirm-credit',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.ELITE.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({client:c.id,ajout:add,total,motif})});
   const j=await r.json().catch(()=>({}));toast(j.msg||(r.ok?'E-mail envoyé':'L’e-mail n’est pas parti'))}catch(e){toast('L’e-mail de confirmation n’est pas parti')}}
 function put(rec){rec.u=Date.now();items.set(rec.id,rec);render();if(col){const body=JSON.parse(JSON.stringify(rec));queue(rec.id,()=>col.doc(rec.id).set(body))}else persist()}
 function del(id){items.delete(id);render();if(col)queue(id,()=>col.doc(id).delete());else persist()}
@@ -684,7 +688,7 @@ function clientForm(c){
  openForm(isNew?'Nouvelle cliente':'Modifier la fiche',
   f('Nom complet',inp('nom',c.nom,'text','autocomplete="off"'),true)+f('Téléphone',inp('tel',c.tel,'tel'))+f('E-mail',inp('email',c.email,'email'))+
   f('Marque',sel('marque',brandOpts('Les deux'),c.marque))+f('Séances restantes (pack)',inp('pack',c.pack||0,'number','min="0" inputmode="numeric"'))+
-  (!isNew?`<label class="chk"><input type="checkbox" name="cfMail" checked> 📧 Si j'ajoute des séances : e-mail de confirmation à la cliente</label><label class="chk"><input type="checkbox" name="cfWa"> 💬 … et message WhatsApp</label>`:'')+f('Code d’accès salle',inp('code',c.code))+f('Membre depuis',inp('depuis',c.depuis,'date'))+
+  (!isNew?`<label class="chk"><input type="checkbox" name="cfMail" checked> 📧 Si j'ajoute des séances : e-mail de confirmation à la cliente (elle reçoit aussi un message dans son appli)</label><label class="chk"><input type="checkbox" name="cfWa"> 💬 … et message WhatsApp</label>`:'')+f('Code d’accès salle',inp('code',c.code))+f('Membre depuis',inp('depuis',c.depuis,'date'))+
   f('Objectif',inp('objectif',c.objectif),true)+f('Notes (préférences, points d’attention…)',`<textarea name="notes">${esc(c.notes||'')}</textarea>`,true),
   o=>{const n=(o.nom||'').trim();if(!n){toast('Le nom est obligatoire');return false}
    const nc={...(isNew?{id:uid(),k:'client'}:c),nom:n,tel:o.tel,email:o.email,marque:o.marque,pack:+o.pack||0,code:o.code,depuis:o.depuis,objectif:o.objectif,notes:o.notes};put(nc);toast(isNew?'Fiche créée':'Fiche mise à jour');
@@ -721,12 +725,12 @@ function payForm(p,preset={}){
   f('Montant (€)',inp('montant',p.montant,'number','min="0" step="0.5" inputmode="decimal"'))+f('Date',inp('date',p.date,'date'))+
   f('Statut',sel('statut',[['attente','En attente'],['paye','Payé']],p.statut))+f('Moyen',sel('moyen',[['','—'],...MOYENS.map(m=>[m,m])],p.moyen))+
   f('Marque',sel('marque',brandOpts(),p.marque),!isNew)+
-  (isNew?f('Séances ajoutées au pack',inp('packAdd',0,'number','min="0" inputmode="numeric"'))+`<label class="chk"><input type="checkbox" name="cfMail" checked> 📧 Si j'ajoute des séances : e-mail de confirmation à la cliente</label><label class="chk"><input type="checkbox" name="cfWa"> 💬 … et message WhatsApp</label>`:''),
+  (isNew?f('Séances ajoutées au pack',inp('packAdd',0,'number','min="0" inputmode="numeric"'))+`<label class="chk"><input type="checkbox" name="cfMail" checked> 📧 Si j'ajoute des séances : e-mail de confirmation à la cliente (elle reçoit aussi un message dans son appli)</label><label class="chk"><input type="checkbox" name="cfWa"> 💬 … et message WhatsApp</label>`:''),
   o=>{if(!o.client){toast('Choisis une cliente');return false}if(!(+o.montant>0)){toast('Indique un montant');return false}
    const nw={...(isNew?{id:uid(),k:'pay'}:p),client:o.client,libelle:o.libelle,montant:+o.montant,date:o.date||today(),statut:o.statut,moyen:o.moyen,marque:o.marque};
    if(o.statut==='paye'&&!nw.datePaye)nw.datePaye=today();if(o.statut!=='paye')delete nw.datePaye;
    const add=+o.packAdd||0;
-   if(isNew&&add>0){const c=items.get(o.client);if(c){const nc={...c,pack:(+c.pack||0)+add};put(nc);confirmCredit(nc,add,nc.pack,!!o.cfMail,!!o.cfWa)}nw.packAdd=add}
+   if(isNew&&add>0){const c=items.get(o.client);if(c){const nc={...c,pack:(+c.pack||0)+add};put(nc);confirmCredit(nc,add,nc.pack,!!o.cfMail,!!o.cfWa,'paiement')}nw.packAdd=add}
    put(nw);toast(isNew?'Paiement ajouté':'Paiement mis à jour')},
   isNew?null:()=>del(p.id));
  const fr=$('#f-from');if(fr)fr.addEventListener('change',()=>{const s=items.get(fr.value);if(!s)return;$('#f-libelle').value=s.nom;if(s.prix!==''&&s.prix!=null)$('#f-montant').value=s.prix;if(s.marque)$('#f-marque').value=s.marque;$('#f-packAdd').value=+s.seances||0});
