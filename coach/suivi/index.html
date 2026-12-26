@@ -254,6 +254,7 @@ async function ficheView(id){
    ${T.length ? `<p class="note" style="margin:6px 0">To-do : ${T.map(t => (t.fait ? '✅ ' : '⬜ ') + esc(t.texte)).join(' · ')}</p>` : ''}</details>`; }).join('');
  app.innerHTML = `<a class="back" href="#clientes">‹ Mes clientes</a>
  <div style="display:flex;align-items:center;gap:14px"><span id="avC" style="width:64px;height:64px;border-radius:50%;flex:none;background:var(--poudre) center/cover no-repeat;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--clay);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--acc)">${esc((p.prenom || p.email || '?').charAt(0).toUpperCase())}</span><h1 style="margin:0">${esc(nom(p))}</h1></div><p class="sub">${esc(p.email)}${p.telephone ? ' · <a href="tel:' + esc(p.telephone) + '">' + esc(p.telephone) + '</a> · <a href="https://wa.me/' + esc(p.telephone.replace(/\D/g, '').replace(/^0/, '33')) + '" target="_blank" rel="noopener">WhatsApp</a>' : ''}</p>
+ <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Séances : ${sol?.abonnee ? 'abonnée illimitée' : (sol?.seances_restantes ?? 0) + ' restante' + ((sol?.seances_restantes ?? 0) > 1 ? 's' : '')}</b></div><button class="btn small" type="button" id="offre1" style="width:auto">🎁 +1 séance offerte</button></div>
  <div class="card"><h2>Objectif</h2><p><b>${esc(objText(p.objectif))}</b>${p.objectif_detail ? '<br>' + esc(p.objectif_detail) : ''}</p>
   <div class="grid2"><div><span class="note">Départ</span><br><b>${p.poids_depart ?? '–'} kg</b></div><div><span class="note">Actuel / visé</span><br><b>${actuel ?? '–'} kg</b> → ${p.poids_cible ?? '–'} kg</div></div>
   ${p.taille_cm ? `<p class="note">Taille ${p.taille_cm} cm${p.date_objectif ? ' · objectif le ' + esc(fDate(p.date_objectif)) : ''}</p>` : ''}</div>
@@ -299,6 +300,22 @@ async function ficheView(id){
   const row = { ...vals, masquer_kcal: $('#mk').checked, obj_auto: change ? false : p.obj_auto !== false };
   const { error } = await sb.from('profils').update(row).eq('id', id); if (error) return toast('Erreur'); Object.assign(p, row); toast('Objectifs enregistrés'); again(); };
  const oa = $('#objAuto'); if (oa) oa.onclick = async () => { await sb.from('profils').update({ obj_auto: true }).eq('id', id); p.obj_auto = true; toast("Recalculé à sa prochaine ouverture de l'appli"); again(); };
+ $('#offre1').onclick = async () => {
+  const b = $('#offre1'); b.disabled = true; b.textContent = 'Un instant…';
+  try {
+   const em = String(p.email || '').toLowerCase().trim();
+   let { data: rows } = await sb.from('gestion').select('id,data').eq('data->>k', 'client').ilike('data->>email', em);
+   let row = (rows || [])[0];
+   if (!row) { const { data: r2 } = await sb.from('gestion').select('id,data').eq('id', 'app-' + id).maybeSingle(); row = r2 || null; }
+   const auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+   const c = row ? row.data : { id: 'app-' + id, k: 'client', nom: nom(p), email: p.email, tel: p.telephone || '', marque: 'Elite Studio', pack: 0, depuis: auj, notes: "Fiche créée automatiquement : inscription dans l'appli" };
+   const tot = (+c.pack || 0) + 1, d = { ...c, pack: tot, offerteLe: auj, u: Date.now() };
+   const { error } = await sb.from('gestion').upsert({ id: d.id, data: d, maj: new Date().toISOString() });
+   if (error) throw error;
+   await sb.from('messages').insert({ user_id: id, de: 'coach', texte: `Tu as été créditée d'une séance offerte sur ton compte Elite Studio 🎁 Tu as maintenant ${tot} séance${tot > 1 ? 's' : ''}. Réserve quand tu veux dans l'onglet Réserver ✨` });
+   toast('+1 séance offerte · ' + tot + ' séance' + (tot > 1 ? 's' : '')); setTimeout(() => ficheView(id), 900);
+  } catch (e) { toast("Ça n'a pas marché, réessaie"); b.disabled = false; b.textContent = '🎁 +1 séance offerte'; }
+ };
  $('#fSol').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('soldes').upsert({ email: p.email, seances_restantes: +$('#sr').value || 0, abonnee: $('#ab').value === '1', maj_le: new Date().toISOString() }); toast(error ? 'Erreur' : 'Séances mises à jour'); };
  app.querySelectorAll('[data-rep]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const t = f.querySelector('textarea').value.trim();
   const { error } = await sb.from('bilans').update({ reponse: t || null, reponse_le: new Date().toISOString() }).eq('id', f.dataset.rep); toast(error ? 'Erreur' : 'Réponse envoyée'); badges(); });
