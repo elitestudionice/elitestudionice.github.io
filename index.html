@@ -179,9 +179,9 @@ const P=[
 ];
 document.getElementById('seances-list').innerHTML=S.map(card).join('');
 /* Offres datées : bonus de décembre jusqu'au 31/12, pack 10 à 400 € du 1er au 31 janvier 2027 */
-const NOW=new Date(), DEC=NOW<new Date(2027,0,1), JAN=!DEC&&NOW<new Date(2027,1,1);
+const NOW=new Date(), DEC=NOW<new Date(2027,0,1), JAN=NOW<new Date(2027,1,1);
 P.forEach(o=>{ if(!DEC&&/offertes en décembre/.test(o.tag||'')) delete o.tag; });
-if(JAN){const o=P[1];Object.assign(o,{old:'450 €',p:'400 €',d:'10 séances d\'1 h + 2 séances offertes. Soit 33 € la séance.',tag:'Offre de la rentrée · +2 offertes',u:'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04'});}
+if(JAN){const o=P[1];Object.assign(o,{old:'450 €',p:'400 €',d:'10 séances d\'1 h + 2 séances offertes. Soit 33 € la séance.',tag:'🎁 Offre de début d’année · +2 offertes',u:'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04'});}
 document.getElementById('packs-list').innerHTML=P.map(card).join('');
 /* Séance d'essai : une seule fois par adresse e-mail */
 const ESSAI='https://cal.com/elitestudionice/essai-es7k2m';

@@ -941,7 +941,7 @@ async function runEvsImport(){
 }
 
 /* ---------- réservations Cal.com (via Gmail) ---------- */
-const PACKS={p5:'https://buy.stripe.com/3cIbJ12VA0JlfQc7sIdAk02',p10:'https://buy.stripe.com/3cI14n53I63FbzW28odAk00',p20:'https://buy.stripe.com/00w6oHao21Np33qbIYdAk01',abo:'https://buy.stripe.com/00wfZhao263FavS14kdAk03',resa:'https://cal.com/elitestudionice/seance-pack-abonnees'};
+const PACKS={p5:'https://buy.stripe.com/3cIbJ12VA0JlfQc7sIdAk02',p10:(new Date()<new Date(2027,1,1)?'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04':'https://buy.stripe.com/3cI14n53I63FbzW28odAk00'),p20:'https://buy.stripe.com/00w6oHao21Np33qbIYdAk01',abo:'https://buy.stripe.com/00wfZhao263FavS14kdAk03',resa:'https://cal.com/elitestudionice/seance-pack-abonnees'};
 let calBusy=false,mcpNS=null,sampleNS=null;
 const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function calClient(e){

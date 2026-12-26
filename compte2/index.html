@@ -259,7 +259,7 @@ const PACKS = [
  ['Pack 10 séances','450 €','https://buy.stripe.com/3cI14n53I63FbzW28odAk00'],
  ['Pack 20 séances','750 €','https://buy.stripe.com/00w6oHao21Np33qbIYdAk01'],
  ['Abonnement illimité','350 €/mois','https://buy.stripe.com/00wfZhao263FavS14kdAk03']];
-{ const N = new Date(); if (N >= new Date(2027, 0, 1) && N < new Date(2027, 1, 1)) PACKS[1] = ['Pack 10 séances + 2 offertes · offre de la rentrée', '400 € les 12 séances', 'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04']; }
+{ const N = new Date(); if (N < new Date(2027, 1, 1)) PACKS[1] = ['🎁 Pack 10 séances + 2 offertes · offre de début d’année', '400 € les 12 séances', 'https://buy.stripe.com/4gMeVd7bQ63F33q7sIdAk04']; }
 const OBJ = {perte_poids:'Perte de poids',tonifier:'Me raffermir / tonifier',prise_masse:'Prise de masse',forme:'Remise en forme',course:'Objectif course',hyrox:'Hyrox',force:'Gagner en force',mobilite:'Mobilité / bien-être',dos:'Soulager mon dos',autre:'Autre'};
 const objList = v => String(v || '').split(',').filter(Boolean);
 const objText = v => objList(v).map(k => OBJ[k] || k).join(' · ');
@@ -470,7 +470,7 @@ async function reserverView(){
   sb.from('seances').select('*').eq('email', user.email).gte('debut', new Date().toISOString()).neq('statut', 'annule').order('debut').limit(10)]);
  const reste = solde?.seances_restantes ?? 0, abo = !!solde?.abonnee, essai = ess?.data === true;
  const card = (t, p, d, btn, href, main = false, tag = '') => `<div class="card" style="margin-bottom:12px${main ? ';background:var(--clay);color:#fff' : ''}"><div class="kv" style="border:0;padding:0"><span><b style="font-size:18px">${t}</b>${tag ? ` <span class="pill2" style="font-size:11px;padding:3px 9px">${tag}</span>` : ''}</span><b style="font-size:18px">${p}</b></div><p class="note" style="margin:6px 0 12px${main ? ';color:#F6E9E5' : ''}">${d}</p><a class="btn" ${main ? 'style="background:#fff;color:var(--acc)"' : ''} href="${href}" ${href.startsWith('#') ? '' : 'data-ext'}>${btn}</a></div>`;
- const N0 = new Date(), offre = N0 < new Date(2027, 1, 1) ? ['🎁 Offre de la rentrée de janvier', 'Pack 10 séances + 2 séances offertes : 400 €'] : null;
+ const N0 = new Date(), offre = N0 < new Date(2027, 1, 1) ? ['🎁 Offre de début d’année', 'Pack 10 séances + 2 séances offertes : 400 € au lieu de 450 €. Clique ici pour en profiter !'] : null;
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Réserver</h1></div>
  ${N0 < new Date(2026, 11, 26) ? `<div class="offre evt"><b>🎄 Le studio est en vacances le 25 décembre</b><span>Pas de séance ce jour-là. Bonne fête à tous ! ✨</span></div>` : ''}
  ${offre ? `<a class="offre" href="#packs"><b>${offre[0]}</b><i aria-hidden="true">›</i><span>${offre[1]}</span></a>` : ''}
