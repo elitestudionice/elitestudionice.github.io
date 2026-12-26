@@ -418,6 +418,7 @@ async function syncInscrites(){
   if(n)toast(n+' nouvelle'+(n>1?'s':'')+' inscrite'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' dans Clientes');
  }catch(e){}
 }
+const offreCli=(uid,em)=>items.get('app-'+uid)||(em?all('client').find(x=>(x.email||'').toLowerCase().trim()===em.toLowerCase()):null)||null;
 async function confirmCredit(c,add,total,mail,wa,motif='credit'){
  const ligne=motif==='paiement'?`Merci pour ton règlement ! ${add} séance${add>1?'s ont été ajoutées':' a été ajoutée'} à ton compte Elite Studio.`:`Tu as été créditée de ${add} séance${add>1?'s':''} sur ton compte Elite Studio 🎁`;
  const txt=`Coucou ${first(c.nom)} 🤍\n\n${ligne} Tu as maintenant ${total} séance${total>1?'s':''}.\n\nRéserve quand tu veux dans ton appli : https://elitestudionice.fr/compte/\n\nÀ très vite ✨\nMarjorie`;
@@ -480,7 +481,7 @@ activite(){
  if(!ACT.length)return empty('Rien pour l’instant','Les réservations, annulations, paiements, messages, inscriptions et bilans s’afficheront ici.');
  const jour=d=>{const x=new Date(d),t=new Date();const y=new Date(t);y.setDate(t.getDate()-1);return x.toDateString()===t.toDateString()?"Aujourd'hui":x.toDateString()===y.toDateString()?'Hier':x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
  let last='';return `<div class="list">${ACT.map(a=>{const j=jour(a.quand),h=j!==last?`<h2 style="font-size:16px;margin:16px 0 6px;text-transform:capitalize">${esc(j)}</h2>`:'';last=j;const nv=new Date(a.quand).getTime()>vu;
-  return h+`<a class="row" href="${esc(a.lien||'#activite')}" style="text-decoration:none;color:inherit${nv?';box-shadow:inset 4px 0 0 var(--amber)':''}"><span class="rowmain"><span class="time">${esc(new Date(a.quand).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span><span class="mainc"><b>${esc(a.titre)}</b><small>${esc(a.texte||'')}</small></span>${nv?'<span class="badge b-prevu">Nouveau</span>':''}</span></a>`}).join('')}</div>`;
+  return h+`<a class="row" href="${esc(a.lien||'#activite')}" style="text-decoration:none;color:inherit${nv?';box-shadow:inset 4px 0 0 var(--amber)':''}"><span class="rowmain"><span class="time">${esc(new Date(a.quand).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span><span class="mainc"><b>${esc(a.titre)}</b><small>${esc(a.texte||'')}</small></span>${nv?'<span class="badge b-prevu">Nouveau</span>':''}</span></a>${a.type==='inscr'?(()=>{const uid=((a.lien||'').match(/#c\/([0-9a-f-]{36})/)||[])[1]||'',em=((a.texte||'').split('·')[1]||'').trim(),c=offreCli(uid,em),deja=c&&c.offerteLe;return `<div style="display:flex;justify-content:flex-end;padding:0 14px 12px">${deja?`<span class="badge b-fait">✓ Séance offerte</span>`:`<button class="mini ok" style="width:auto;padding:0 14px" data-act="offre1" data-uid="${esc(uid)}" data-em="${esc(em)}">+1 séance offerte</button>`}</div>`})():''}`}).join('')}</div>`;
 },
 accueil(){
  const td=today(),R=rdvs().filter(r=>r.statut!=='annule'),mon=monday(td);
@@ -908,6 +909,8 @@ document.addEventListener('click',e=>{
   put({id:uid(),k:'rdv',client:cid,svc:s?s.id:'',svcNom:s?s.nom:'Séance',date:d,heure:h,duree:60,prix:'',lieu:'Elite Studio',marque:'Elite Studio',statut:d<today()?'fait':'prevu',viaPack:false,notes:'Réservation Eversports'});
   toast(first(cName(cid))+' ajoutée au créneau');return slotSheet(d,h)}
  if(a==='calsync'){syncCal(true);return}
+ if(a==='offre1'){const c=offreCli(b.dataset.uid,b.dataset.em);if(!c){toast('Sa fiche se crée… réessaie dans quelques secondes');syncInscrites();return}
+  if(c.offerteLe){toast('Déjà offerte à '+first(c.nom));return}const tot=(+c.pack||0)+1;put({...c,pack:tot,offerteLe:today()});toast('+1 séance offerte à '+first(c.nom)+' · '+tot+' séance'+(tot>1?'s':''));confirmCredit(c,1,tot,false,false);return setTimeout(paintView,300)}
  if(a==='bl-ask'&&r)return blAsk(id);
  if(a==='bl-mail'&&r)return blMail(id);
  if(a==='bl-do'&&r){const doc=items.get('cfg-blacklist')||{id:'cfg-blacklist',k:'cfg',liste:[]},em=(r.email||'').toLowerCase().trim(),L=(doc.liste||[]).filter(x=>!(em&&(x.email||'').toLowerCase().trim()===em)&&x.nom!==r.nom);
