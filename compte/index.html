@@ -1681,23 +1681,33 @@ async function defiView(id){
 /* ---------- Relier le téléphone (pas et calories) ---------- */
 const RACCOURCI = 'https://www.icloud.com/shortcuts/09ab6caff9bf4c00979123ac0af2483e'; // lien iCloud du raccourci « Elite Studio · Santé », à coller quand Marjorie l'a créé
 async function santeView(){
- const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
- const { data: p } = await sb.from('profils').select('pas_token').eq('id', user.id).maybeSingle();
+ const android = /Android/.test(navigator.userAgent);
+ const [{ data: p }, { data: der }] = await Promise.all([
+  sb.from('profils').select('pas_token').eq('id', user.id).maybeSingle(),
+  sb.from('journal').select('le,pas,kcal_actives,maj').eq('user_id', user.id).not('pas', 'is', null).order('maj', { ascending: false }).limit(1)]);
  const code = p?.pas_token || '';
- app.innerHTML = `<a class="back" href="#journal">‹ Mon journal</a><div class="ptitle"><h1>Pas & calories automatiques</h1></div>
- <section class="card"><p style="margin:0">Chaque soir, ton iPhone envoie tout seul tes <b>pas</b> et tes <b>calories brûlées</b> (celles de l'app Santé ou de ta montre) dans ton journal. Tu n'as plus rien à noter.</p></section>
- ${ios || !/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur iPhone, en 2 étapes</h2>
-  <h3 style="margin:4px 0 6px;font-size:16px">1. Active la synchro</h3>
-  ${RACCOURCI ? `<a class="btn" href="${RACCOURCI}" id="sGo">📲 Activer sur mon iPhone</a>` : '<p class="note">Le bouton d\'activation arrive très bientôt ✨</p>'}
-  <p class="note" style="margin:8px 0 14px">Ton lien personnel est copié tout seul. Quand ton iPhone te demande ton lien, efface ce qui est écrit, touche la case puis <b>« Coller »</b>, et enfin <b>« Ajouter le raccourci »</b>.</p>
-  <h3 style="margin:4px 0 6px;font-size:16px">2. Programme-le chaque soir</h3>
-  <ol style="padding-left:20px;margin:0"><li>Ouvre l'app <b>Raccourcis</b> → onglet <b>Automatisation</b> → <b>+</b></li><li><b>Heure de la journée</b> → 21:30, tous les jours</li><li>Coche <b>« Exécuter immédiatement »</b> → Suivant</li><li>Choisis <b>« Elite studio · santé »</b>. C'est fini !</li></ol>
-  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Mon lien personnel</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="sCode" readonly value="${esc('https://lpjuysmfeexysezhwqxf.supabase.co/functions/v1/sync-sante?code=' + code)}" aria-label="Mon lien personnel" style="font-size:12px"><button class="btn small" type="button" id="sCopy">Copier</button></div></details>
-  <p class="note" style="margin:10px 0 0">La première fois, ton iPhone demande l'accès aux pas et à l'énergie active : réponds « Autoriser ». Ce lien est personnel, ne le partage pas.</p></section>` : ''}
- ${/Android/.test(navigator.userAgent) ? `<section class="card"><h2>Sur Android</h2><p style="margin:0">Le remplissage automatique n'est pas encore possible sur Android. Regarde tes pas et tes calories dans ton appli santé (Google Fit, Samsung Health…) et note-les dans ton journal, ça prend 10 secondes 😉</p></section>` : ''}`;
  const lienPerso = 'https://lpjuysmfeexysezhwqxf.supabase.co/functions/v1/sync-sante?code=' + code;
+ const d = der && der[0];
+ const etat = d ? `<section class="card" style="border:2px solid #3E9B6B"><b>✅ C'est connecté</b><p class="note" style="margin:6px 0 0">Dernier envoi : ${esc(fDate(d.le))} · ${Number(d.pas || 0).toLocaleString('fr-FR')} pas${d.kcal_actives != null ? ' · ' + d.kcal_actives + ' kcal' : ''}</p></section>`
+  : `<section class="card"><b>⏳ Pas encore connecté</b><p class="note" style="margin:6px 0 0">Suis les 4 étapes ci-dessous. Cette case passe au vert dès que ton iPhone a envoyé tes premiers pas.</p></section>`;
+ const etape = (n, t, html) => `<div style="display:flex;gap:12px;margin:14px 0"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink,#222);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">${n}</div><div style="flex:1;min-width:0"><b>${t}</b>${html}</div></div>`;
+ app.innerHTML = `<a class="back" href="#journal">‹ Mon journal</a><div class="ptitle"><h1>Pas & calories automatiques</h1></div>
+ ${etat}
+ ${android ? `<section class="card"><h2>Sur Android</h2><p style="margin:0">Le remplissage automatique n'existe pas encore sur Android. Regarde tes pas et tes calories dans ton appli santé (Google Fit, Samsung Health…) et note-les dans ton journal, ça prend 10 secondes 😉</p></section>` : `<section class="card"><h2>Sur iPhone, une seule fois</h2>
+  ${etape(1, 'Copie ton lien personnel', `<button class="btn" type="button" id="sCopy" style="margin-top:8px">📋 Copier mon lien</button><input id="sCode" readonly value="${esc(lienPerso)}" aria-label="Mon lien personnel" style="font-size:11px;margin-top:8px">`)}
+  ${etape(2, 'Installe le raccourci', `<a class="btn" href="${RACCOURCI}" id="sGo" style="margin-top:8px">📲 Installer le raccourci</a><p class="note" style="margin:8px 0 0">Ton iPhone ouvre l'app Raccourcis. Quand il demande ton lien : <b>efface tout ce qui est écrit dans la case</b>, appuie longuement dedans → <b>Coller</b>, puis <b>Ajouter le raccourci</b>.</p>`)}
+  ${etape(3, 'Lance-le une première fois', `<p class="note" style="margin:6px 0 0">Dans l'app <b>Raccourcis</b>, touche la tuile <b>« Elite studio · santé »</b>. L'iPhone demande l'accès aux pas et à l'énergie active : réponds <b>Autoriser</b> à chaque fois. Reviens ici : la case du haut doit être verte.</p>`)}
+  ${etape(4, 'Programme-le chaque soir', `<p class="note" style="margin:6px 0 0">Raccourcis → onglet <b>Automatisation</b> → <b>+</b> → <b>Heure de la journée</b> → 21:30, tous les jours → <b>Exécuter immédiatement</b> → Suivant → choisis <b>« Elite studio · santé »</b>.</p>`)}
+ </section>
+ <section class="card"><details><summary style="cursor:pointer;font-weight:700">Ça ne marche pas ?</summary><ul style="padding-left:20px;margin:10px 0 0" class="note">
+  <li><b>« Code manquant » ou « Code inconnu »</b> : le lien n'a pas été collé. Supprime le raccourci (appui long → Supprimer) et refais les étapes 1 et 2.</li>
+  <li><b>0 pas ou rien ne s'affiche</b> : Réglages → Santé → Accès aux données et appareils → Raccourcis → active Pas et Énergie active.</li>
+  <li><b>Il me demande à chaque fois si je veux l'exécuter</b> : dans l'automatisation, choisis « Exécuter immédiatement » au lieu de « Demander ».</li>
+  <li><b>Le bouton Installer n'ouvre rien</b> : ouvre l'app sur ton iPhone dans Safari, pas sur un ordinateur.</li>
+  <li>Toujours bloquée ? Écris à Marjorie, elle t'aide en 2 minutes.</li></ul></details></section>`}`;
+ const b = $('#sCopy'); if (b) b.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(lienPerso); ok = true; } catch (e) { const i = $('#sCode'); i.focus(); i.select(); i.setSelectionRange(0, 9999); try { ok = document.execCommand('copy'); } catch (e2) {} }
+  if (ok) { b.textContent = '✓ Lien copié'; toast('Lien copié ✓ Passe à l\'étape 2'); } else toast('Appuie longuement sur le lien gris et copie-le'); };
  const g = $('#sGo'); if (g) g.onclick = async () => { try { await navigator.clipboard.writeText(lienPerso); } catch (e) {} };
- const b = $('#sCopy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText($('#sCode').value); toast('Lien copié ✓'); } catch (e) { $('#sCode').select(); toast('Sélectionne et copie le lien'); } };
 }
 
 /* ---------- Parrainage ---------- */
