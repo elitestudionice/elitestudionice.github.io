@@ -468,6 +468,7 @@ async function reservationsView(){
   <div id="mesAttentes"></div>
  </section>
  <a class="btn ghost" href="#accueil">‹ Retour à mon espace</a>`;
+ soloToggle();
  const loadAtt = async () => { const { data } = await sb.from('attente').select('*').eq('user_id', user.id).gte('le', today()).order('le');
   $('#mesAttentes').innerHTML = (data || []).length ? '<p class="note" style="margin-top:10px">Tes demandes :</p>' + data.map(a => `<div class="kv"><span>${esc(fDate(a.le))} à ${esc(a.heure)}<br><span class="note">${a.statut === 'propose' ? 'Une place s\'est libérée : regarde tes messages' : 'En attente'}</span></span><button class="btn ghost small" data-del="${a.id}">Retirer</button></div>`).join('') : '';
   $('#mesAttentes').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('attente').delete().eq('id', b.dataset.del); loadAtt(); }); };
@@ -477,6 +478,17 @@ async function reservationsView(){
   if (error) return toast("La demande n'a pas pu être enregistrée."); toast("C'est noté, tu es sur liste d'attente"); e.target.reset(); loadAtt(); };
 }
 const avecMoi = (u, stripe) => { const em = encodeURIComponent(user?.email || ''), nm = encodeURIComponent([profil?.prenom, profil?.nom].filter(Boolean).join(' ')); return stripe ? `${u}?prefilled_email=${em}` : `${u}?email=${em}&name=${nm}`; };
+/* « Je souhaite être seule » au moment de réserver une séance avec le pack */
+function soloToggle(){
+ app.querySelectorAll('a[href^="' + CAL_PACK + '"]').forEach((a, i) => {
+  if (a.dataset.soloOk) return; a.dataset.soloOk = '1'; const base = a.getAttribute('href');
+  const w = document.createElement('label'); w.className = 'solo-tg';
+  w.style.cssText = 'display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.85);color:#2E2726;font-weight:600;cursor:pointer';
+  w.innerHTML = `<input type="checkbox" style="width:22px;height:22px;flex:none;accent-color:#93665F"> <span>🔒 Je souhaite être seule sur le créneau<br><span style="font-weight:400;font-size:13px;opacity:.75">Possible si personne n'est encore inscrite à cette heure-là.</span></span>`;
+  const cb = w.querySelector('input'); cb.onchange = () => { a.setAttribute('href', cb.checked ? base + '&metadata%5Bsolo%5D=1' : base); a.textContent = cb.checked ? 'Choisir mon créneau 🔒 seule' : (a.dataset.lib || a.textContent); };
+  a.dataset.lib = a.textContent; a.insertAdjacentElement('beforebegin', w);
+ });
+}
 async function reserverView(){
  const [{ data: solde }, ess, { data: aVenir }] = await Promise.all([
   sb.from('soldes').select('*').eq('email', user.email).maybeSingle(),
@@ -499,6 +511,7 @@ async function reserverView(){
  <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
   <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
  <p class="note">Annulation gratuite jusqu'à 24 h avant ta séance.</p>`;
+ soloToggle();
  const be = app.querySelector('a[href="#essai"]');
  if (be) be.onclick = async e => { e.preventDefault(); be.textContent = 'Un instant…';
   const { data: ok } = await sb.rpc('prendre_essai', { e: user.email });
