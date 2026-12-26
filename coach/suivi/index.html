@@ -235,6 +235,7 @@ async function ficheView(id){
   sb.from('habitudes').select('*').eq('user_id', id).gte('le', new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)).order('le', { ascending: false }),
   sb.from('soldes').select('*').eq('email', p.email).maybeSingle(),
   sb.from('messages').select('*').eq('user_id', id).order('cree_le').limit(200)]);
+ const { data: dou } = await sb.from('douleurs').select('*').eq('user_id', id).order('cree_le');
  const sa = p.sante || {}, diete = (co || []).find(x => x.type === 'diete'), prog = (co || []).find(x => x.type === 'programme');
  const actuel = pes?.at(-1)?.poids;
  const jours = [...Array(7)].map((_, i) => { const x = new Date(Date.now() - i * 864e5); x.setHours(12); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
@@ -269,6 +270,9 @@ async function ficheView(id){
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="mk" style="width:22px;min-height:22px" ${p.masquer_kcal ? 'checked' : ''}> Masquer les calories pour elle</label>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" type="submit">Enregistrer</button>${p.obj_auto === false ? '<button class="btn ghost small" type="button" id="objAuto">Revenir au calcul automatique</button>' : ''}</div></form>
  <div class="card"><h2>Poids</h2>${chart(pes || [], p.poids_cible)}</div>
+ ${(() => { const D = dou || [], pr = D.filter(x => !x.suivi_de); if (!pr.length) return ''; const ZL = { genou: 'Genou', dos: 'Bas du dos', hautdos: 'Haut du dos / nuque', epaule: 'Épaule', cheville: 'Cheville / pied', poignet: 'Poignet / main', hanche: 'Hanche / fessier', autre: 'Autre' };
+  return `<div class="card"><h2>🩹 Douleurs signalées</h2>${pr.slice().reverse().map(x => { const s = D.filter(y => y.suivi_de === x.id), der = s.length ? s[s.length - 1] : x;
+   return `<div class="kv"><span><b>${esc(ZL[x.zone] || x.zone)}${x.cote ? ' · ' + esc(x.cote) : ''}</b>${x.guerie ? ' ✅ guérie' : ''}<br><span class="note">Depuis le ${esc(fDate(x.le))} · départ ${x.intensite}/10 → ${der.intensite}/10${(x.types || []).length ? ' · ' + x.types.map(esc).join(', ') : ''}${x.aggrave ? ' · aggravé par : ' + esc(x.aggrave) : ''}</span>${(x.alertes || []).length ? `<br><span class="pill" style="background:#E0453A;color:#fff">⚠️ ${x.alertes.map(esc).join(', ')}</span>` : ''}${x.notes ? `<br><span class="note">« ${esc(x.notes)} »</span>` : ''}</span></div>`; }).join('')}</div>`; })()}
  <div class="card"><h2>Mensurations</h2>${(men || []).length ? men.map(m => `<div class="kv"><span>${esc(fDate(m.le))}</span><span class="note">T ${m.taille ?? '–'} · H ${m.hanches ?? '–'} · P ${m.poitrine ?? '–'} · C ${m.cuisse ?? '–'} · B ${m.bras ?? '–'}</span></div>`).join('') : '<p class="muted">Aucune.</p>'}</div>
  <div class="card"><h2>Photos</h2><div class="gallery" id="gal">${(ph || []).length ? '' : '<p class="muted">Aucune photo.</p>'}</div></div>
  <form class="card" id="fDi"><h2>Diète</h2><textarea id="dt" placeholder="Petit-déjeuner, déjeuner, collation, dîner…">${esc(diete?.texte)}</textarea><button class="btn small" type="submit" style="margin-top:8px">Enregistrer la diète</button>${diete ? `<p class="note">Dernière mise à jour le ${esc(fDate(diete.le))}</p>` : ''}</form>

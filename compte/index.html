@@ -906,6 +906,7 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
  <nav class="bubbles" aria-label="Mon espace">
   ${B('#reservations', '🗓️', 'Mes réservations', "À venir, liste d'attente")}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
+  ${B('#douleur', '🩹', 'J\'ai une douleur', 'Conseils, suivi, Marjorie prévenue')}
   ${FINAN ? B('#finannee', '✨', 'Je suis reconnaissante', 'Mon bilan 2026 & mes intentions 2027') : ''}
  </nav>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
@@ -978,6 +979,85 @@ const FA_G = ['Ma santé', 'Mon corps, qui m\'a portée toute l\'année', 'Ma fa
 const FA_F = ['J\'ai été régulière à l\'entraînement', 'J\'ai osé commencer', 'J\'ai progressé en force', 'J\'ai amélioré mon alimentation', 'J\'ai pris soin de moi', 'J\'ai mieux dormi', 'Je me suis sentie plus confiante', 'J\'ai tenu bon dans les moments durs', 'J\'ai atteint un objectif', 'J\'ai appris à dire non', 'J\'ai bougé plus au quotidien', 'Je me suis rapprochée de mon poids de forme'];
 const FA_I = ['M\'entraîner 3 fois par semaine', 'Boire 1,5 L d\'eau par jour', 'Dormir 7 h par nuit', 'Manger plus de légumes', 'Préparer mes repas à l\'avance', 'Marcher 8 000 pas par jour', 'Faire un Hyrox', 'Courir 10 km', 'Réussir mes premières tractions', 'Prendre plus de temps pour moi', 'Moins d\'écrans le soir', 'M\'étirer après chaque séance', 'Oser essayer quelque chose de nouveau', 'Être plus douce avec moi-même', 'Faire mon bilan chaque semaine', 'Garder ma série du journal'];
 const FA_M = ['Force', 'Confiance', 'Discipline', 'Équilibre', 'Sérénité', 'Audace', 'Énergie', 'Liberté', 'Douceur', 'Persévérance', 'Lumière', 'Fierté'];
+/* ---------- Douleurs / bobos ---------- */
+const DZ = {
+ genou: { l: 'Genou', c: ['Garde le mouvement : marche, vélo doux ou natation si ça ne fait pas mal.', 'Réduis les squats profonds, fentes et sauts tant que la douleur est là.', 'Renforce doucement autour du genou, sans douleur : quadriceps et fessiers.'],
+  e: ['Sauts et course', 'Squats et fentes profonds', 'Rester longtemps à genoux'],
+  x: [['Contraction du quadriceps jambe tendue', '3 × 10, tenir 5 s', 'contraction quadriceps isométrique jambe tendue'], ['Pont fessier', '3 × 12', 'pont fessier'], ['Étirement des quadriceps', '2 × 30 s par jambe', 'étirement quadriceps debout'], ['Étirement des ischios', '2 × 30 s par jambe', 'étirement ischio jambiers assis']] },
+ dos: { l: 'Bas du dos', c: ['Reste en mouvement : marcher aide souvent plus que rester allongée.', 'Évite les charges lourdes et les flexions brusques quelques jours.', 'Chaleur douce (bouillotte) et respiration profonde pour relâcher.'],
+  e: ['Soulevés de terre et charges lourdes', 'Crunchs et relevés de jambes', 'Rester assise longtemps sans pause'],
+  x: [['Chat-vache', '10 lentes', 'chat vache yoga'], ['Posture de l\'enfant', '3 × 30 s', 'posture de l\'enfant yoga'], ['Bascule du bassin', '2 × 10', 'bascule du bassin exercice'], ['Genoux à la poitrine', '3 × 20 s', 'genoux poitrine étirement lombaire'], ['Bird dog', '2 × 8 par côté', 'bird dog exercice']] },
+ hautdos: { l: 'Haut du dos / nuque', c: ['Fais des pauses régulières si tu travailles sur écran : redresse-toi, roule les épaules.', 'Mouvements lents et sans forcer.', 'Chaleur douce sur la nuque et les épaules.'],
+  e: ['Charges au-dessus de la tête', 'Mouvements brusques de la tête'],
+  x: [['Rotations de la nuque lentes', '5 dans chaque sens', 'mobilité nuque'], ['Cercles d\'épaules', '10 vers l\'arrière', 'cercles d\'épaules'], ['Ange au mur', '2 × 8', 'wall angels exercice'], ['Ouverture thoracique à quatre pattes', '6 par côté', 'ouverture thoracique quatre pattes']] },
+ epaule: { l: 'Épaule', c: ['Garde l\'épaule mobile dans une amplitude sans douleur.', 'Évite les mouvements qui pincent ou font mal au-dessus de la tête.', 'Renforce doucement avec un élastique léger, sans douleur.'],
+  e: ['Développé au-dessus de la tête', 'Pompes et dips', 'Porter lourd du côté douloureux'],
+  x: [['Pendule de l\'épaule', '1 min', 'pendule codman épaule'], ['Rotation externe élastique', '2 × 12', 'rotation externe épaule élastique'], ['Tirage élastique bras tendus', '2 × 12', 'band pull apart élastique'], ['Étirement de l\'épaule bras croisé', '2 × 30 s', 'étirement épaule bras croisé']] },
+ cheville: { l: 'Cheville / pied', c: ['Si la cheville a tourné ou gonflé : consulte avant de reprendre.', 'Sinon, bouge-la doucement : cercles, flexions.', 'Travaille l\'équilibre progressivement.'],
+  e: ['Sauts et course', 'Terrains instables'],
+  x: [['Cercles de cheville', '10 dans chaque sens', 'mobilité cheville cercles'], ['Alphabet avec le pied', '1 fois', 'alphabet cheville rééducation'], ['Montées sur pointes', '2 × 10', 'extension mollets debout'], ['Équilibre sur une jambe', '3 × 20 s', 'équilibre unipodal exercice']] },
+ poignet: { l: 'Poignet / main', c: ['Évite l\'appui sur les mains (planches, pompes) tant que ça fait mal.', 'Fais les planches sur les avant-bras à la place.', 'Mobilise doucement le poignet plusieurs fois par jour.'],
+  e: ['Pompes et planches sur les mains', 'Burpees', 'Porter lourd'],
+  x: [['Cercles de poignets', '10 dans chaque sens', 'mobilité poignet échauffement'], ['Étirement des fléchisseurs du poignet', '2 × 30 s', 'étirement fléchisseurs poignet'], ['Étirement des extenseurs du poignet', '2 × 30 s', 'étirement extenseurs poignet']] },
+ hanche: { l: 'Hanche / fessier', c: ['Garde le mouvement, avec des amplitudes confortables.', 'Évite les positions qui déclenchent la douleur.', 'Étire et renforce doucement les fessiers.'],
+  e: ['Squats profonds', 'Fentes longues', 'Rester assise jambes croisées'],
+  x: [['Étirement fessier allongée (figure 4)', '2 × 30 s par côté', 'étirement fessier figure 4 allongé'], ['Fente basse étirement psoas', '2 × 30 s par côté', 'étirement psoas fente basse'], ['Pont fessier', '2 × 12', 'pont fessier'], ['Clamshell', '2 × 12 par côté', 'clamshell élastique']] },
+ autre: { l: 'Autre', c: ['Écoute ton corps : pas d\'exercice qui fait mal.', 'Privilégie la marche et la mobilité douce.', 'Écris à Marjorie pour qu\'elle adapte ta séance.'], e: ['Tout mouvement qui déclenche la douleur'], x: [] } };
+const DT = ['À l\'effort', 'Au repos', 'Raideur le matin', 'Après un choc ou une chute', 'Brûlure / piqûre', 'Douleur sourde'];
+const DA = ['Choc ou chute', 'Gros gonflement ou bleu', 'Impossible de poser le pied ou de bouger', 'Fourmillements ou engourdissement', 'Perte de force', 'Fièvre', 'Douleur qui me réveille la nuit', 'Douleur dans la poitrine ou essoufflement'];
+const DYT = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' exercice');
+function conseilsDouleur(d){
+ const z = DZ[d.zone] || DZ.autre, al = d.alertes || [];
+ if (al.includes('Douleur dans la poitrine ou essoufflement')) return `<section class="card" style="border:2px solid #E0453A"><h2 style="margin:0 0 6px;color:#E0453A">🚨 Appelle le 15 maintenant</h2><p style="margin:0">Une douleur dans la poitrine ou un essoufflement inhabituel peut être grave. N'attends pas : appelle le <b>15</b> (ou le 112).</p></section>`;
+ if (al.length || (d.intensite ?? 0) >= 7) return `<section class="card" style="border:2px solid #E0453A"><h2 style="margin:0 0 6px;color:#E0453A">🩺 Consulte un médecin avant de reprendre</h2><p style="margin:0 0 6px">${al.length ? 'Tu as coché un signe qui demande l\'avis d\'un médecin : ' + al.map(esc).join(', ') + '.' : 'Ta douleur est forte (' + d.intensite + '/10).'}</p><p style="margin:0">Pas d'exercice sur cette zone en attendant. Marjorie est prévenue et adaptera tes séances.</p></section>`;
+ return `<section class="card"><h2 style="margin:0 0 6px">💡 Mes conseils · ${esc(z.l)}</h2>${z.c.map(t => `<p style="margin:4px 0">• ${esc(t)}</p>`).join('')}<p style="margin:10px 0 4px"><b>À éviter pour l'instant :</b> ${z.e.map(esc).join(', ')}.</p></section>
+ ${z.x.length ? `<section class="card"><h2 style="margin:0 0 8px">🧘 Mouvements doux</h2><p class="note" style="margin:0 0 6px">Uniquement s'ils ne font pas mal. Arrête si la douleur augmente.</p>${z.x.map(([n, dt, q]) => `<div class="kv"><span><b>${esc(n)}</b><br><span class="note">${esc(dt)}</span></span><a class="btn ghost small" href="${DYT(q)}" target="_blank" rel="noopener">▶ Voir</a></div>`).join('')}</section>` : ''}
+ <section class="card"><p style="margin:0">⏳ <b>Si ça ne va pas mieux d'ici 7 jours</b>, ou si la douleur augmente, va voir un médecin ou un kiné.</p></section>`;
+}
+async function douleurView(sub){
+ const { data: D0 } = await sb.from('douleurs').select('*').eq('user_id', user.id).order('cree_le');
+ const D = D0 || [], prin = D.filter(x => !x.suivi_de), suivis = id => D.filter(x => x.suivi_de === id), actives = prin.filter(x => !x.guerie);
+ const pied = '<p class="note" style="text-align:center;margin-top:14px">Ces conseils sont des conseils de bien-être, pas un avis médical. En cas de doute, consulte un médecin.</p>';
+ if (sub === 'nouvelle') {
+  app.innerHTML = `<a class="back" href="#douleur">‹ Mes douleurs</a><div class="ptitle"><h1>🩹 J'ai une douleur</h1></div>
+  <form id="fD"><section class="card"><h2 style="margin:0 0 6px">Où as-tu mal ?</h2><div class="chips">${Object.entries(DZ).map(([k, z], i) => `<label><input type="radio" name="zone" value="${k}" ${i ? '' : 'required'}>${esc(z.l)}</label>`).join('')}</div>
+   <div class="chips">${['Gauche', 'Droite', 'Les deux'].map(c => `<label><input type="radio" name="cote" value="${c}">${c}</label>`).join('')}</div></section>
+  <section class="card"><h2 style="margin:0 0 6px">Comment ?</h2><div class="chips">${DT.map(t => `<label><input type="checkbox" name="types" value="${esc(t)}">${esc(t)}</label>`).join('')}</div>
+   <div class="f"><label for="dI">Intensité : <b id="dIv">3</b>/10</label><input id="dI" type="range" min="0" max="10" value="3"></div>
+   <div class="f"><label for="dDep">Depuis quand ?</label><select id="dDep"><option>Aujourd'hui</option><option>2 à 3 jours</option><option>1 semaine</option><option>Plus de 2 semaines</option><option>Ça revient souvent</option></select></div>
+   <div class="f"><label for="dAg">Qu'est-ce qui l'aggrave ?</label><input id="dAg" placeholder="Ex. : monter les escaliers, rester assise…"></div></section>
+  <section class="card"><h2 style="margin:0 0 6px">⚠️ As-tu un de ces signes ?</h2><p class="note" style="margin:0">Coche s'il y en a, sinon laisse vide.</p><div class="chips">${DA.map(t => `<label><input type="checkbox" name="alertes" value="${esc(t)}">${esc(t)}</label>`).join('')}</div>
+   <div class="f"><label for="dN">Autre chose à dire à Marjorie ?</label><textarea id="dN" rows="2"></textarea></div></section>
+  <button class="btn" type="submit" style="width:100%">Voir mes conseils</button></form>${pied}`;
+  $('#dI').oninput = () => $('#dIv').textContent = $('#dI').value;
+  $('#fD').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target);
+   const r = { user_id: user.id, zone: F.get('zone'), cote: F.get('cote') || null, types: F.getAll('types'), intensite: +$('#dI').value, depuis: $('#dDep').value, aggrave: $('#dAg').value.trim() || null, alertes: F.getAll('alertes'), notes: $('#dN').value.trim() || null };
+   const { data, error } = await sb.from('douleurs').insert(r).select().single(); if (error) return toast("L'enregistrement n'a pas marché.");
+   location.hash = '#douleur/' + data.id; };
+  return;
+ }
+ if (sub) {
+  const d = prin.find(x => x.id === sub); if (!d) { location.hash = '#douleur'; return; }
+  const S = [d, ...suivis(d.id)], z = DZ[d.zone] || DZ.autre, der = S[S.length - 1];
+  app.innerHTML = `<a class="back" href="#douleur">‹ Mes douleurs</a><div class="ptitle"><small>DEPUIS LE ${esc(fDate(d.le))}</small><h1>${esc(z.l)}${d.cote ? ' · ' + esc(d.cote.toLowerCase()) : ''}</h1></div>
+  ${conseilsDouleur({ ...d, intensite: der.intensite })}
+  <section class="card"><h2 style="margin:0 0 8px">📈 Mon évolution</h2><div style="display:flex;align-items:flex-end;gap:6px;height:90px">${S.slice(-14).map(x => `<div title="${esc(fDate(x.le))} : ${x.intensite}/10" style="flex:1;max-width:28px;background:${x.intensite >= 7 ? '#E0453A' : x.intensite >= 4 ? '#C9A45C' : '#93665F'};border-radius:6px 6px 0 0;height:${Math.max(6, x.intensite * 9)}px"></div>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">${S.length > 1 ? `Départ ${S[0].intensite}/10 → aujourd'hui ${der.intensite}/10` : 'Note ta douleur chaque jour pour suivre son évolution.'}</p>
+   ${d.guerie ? '<p style="margin:10px 0 0">✅ Guérie, bravo !</p>' : `<div class="f" style="margin-top:10px"><label for="sI">Aujourd'hui : <b id="sIv">${der.intensite}</b>/10</label><input id="sI" type="range" min="0" max="10" value="${der.intensite}"></div>
+   <button class="btn" type="button" id="sOk">Noter aujourd'hui</button> <button class="btn ghost" type="button" id="sG">✅ C'est guéri</button>`}</section>
+  ${S.length >= 4 && der.intensite >= S[0].intensite ? '<section class="card" style="border:2px solid #C9A45C"><p style="margin:0">🩺 Ta douleur ne diminue pas depuis plusieurs jours : prends rendez-vous chez un médecin ou un kiné.</p></section>' : ''}${pied}`;
+  if (!d.guerie) {
+   $('#sI').oninput = () => $('#sIv').textContent = $('#sI').value;
+   $('#sOk').onclick = async () => { const { error } = await sb.from('douleurs').insert({ user_id: user.id, suivi_de: d.id, zone: d.zone, intensite: +$('#sI').value }); toast(error ? "Ça n'a pas marché." : 'Noté 👍'); douleurView(sub); };
+   $('#sG').onclick = async () => { await sb.from('douleurs').update({ guerie: true }).eq('id', d.id); if (typeof fete === 'function') fete('💪 Contente que ça aille mieux !'); douleurView(sub); };
+  }
+  return;
+ }
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><small>ELITE STUDIO</small><h1>🩹 Mes douleurs</h1></div>
+ <section class="card"><p style="margin:0 0 10px">Mal au genou, au dos, à l'épaule ? Dis-le ici : tu reçois des conseils adaptés, tu suis l'évolution, et Marjorie est prévenue pour adapter tes séances.</p><a class="btn" href="#douleur/nouvelle">+ Signaler une douleur</a></section>
+ ${actives.length ? `<h2 style="margin:6px 0 10px">En cours</h2>${actives.map(x => { const s = suivis(x.id), der = s.length ? s[s.length - 1] : x; return `<a class="vid" href="#douleur/${x.id}" style="text-decoration:none;color:inherit"><span class="play" aria-hidden="true">🩹</span><span><b>${esc((DZ[x.zone] || DZ.autre).l)}${x.cote ? ' · ' + esc(x.cote.toLowerCase()) : ''}</b><small class="note" style="display:block">Depuis le ${esc(fDate(x.le))} · aujourd'hui ${der.intensite}/10</small></span></a>`; }).join('')}` : ''}
+ ${prin.filter(x => x.guerie).length ? `<h2 style="margin:16px 0 10px">Guéries ✅</h2>${prin.filter(x => x.guerie).map(x => `<a class="vid" href="#douleur/${x.id}" style="text-decoration:none;color:inherit;opacity:.7"><span class="play" aria-hidden="true">✅</span><span><b>${esc((DZ[x.zone] || DZ.autre).l)}</b><small class="note" style="display:block">${esc(fDate(x.le))}</small></span></a>`).join('')}` : ''}${pied}`;
+}
 async function finAnneeView(){
  const { data: d } = await sb.from('fin_annee').select('*').eq('user_id', user.id).eq('annee', 2026).maybeSingle();
  const sel = new Set([...(d?.gratitudes || []), ...(d?.fiertes || []), ...(d?.intentions || [])]);
@@ -1787,7 +1867,7 @@ async function runningView(){
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil', douleur: 'accueil' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1798,7 +1878,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView, douleur: () => douleurView(a) };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
