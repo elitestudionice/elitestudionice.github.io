@@ -190,8 +190,10 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .traineau{position:absolute;top:14%;left:0;width:190px;animation:vole 3.4s ease-in-out forwards;filter:drop-shadow(0 3px 4px rgba(46,39,38,.18))}
 @keyframes vole{0%{transform:translate(-220px,40px) rotate(-4deg)}50%{transform:translate(calc(50vw - 95px),0) rotate(-7deg)}100%{transform:translate(calc(100vw + 30px),-50px) rotate(-10deg)}}
 .paillettes i{position:absolute;top:-10px;border-radius:2px;animation:tombe linear forwards}
-.an2027{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(.8);font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;color:#2E2726;text-align:center;opacity:0;animation:an27 3.6s ease forwards;text-shadow:0 2px 12px rgba(255,255,255,.8)}
-.an2027 small{display:block;font-family:inherit;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#93665F}
+.an2027{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(.8);font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:700;text-align:center;opacity:0;white-space:nowrap;animation:an27 3.6s ease forwards,brille 1.8s linear infinite;background:linear-gradient(110deg,#8A6A2B 0%,#F6E7B4 22%,#C9A45C 40%,#FFF8E1 50%,#C9A45C 60%,#F6E7B4 78%,#8A6A2B 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(46,39,38,.55)) drop-shadow(0 0 14px rgba(255,236,170,.75))}
+@keyframes brille{from{background-position:120% 0}to{background-position:-120% 0}}
+.or27{background:linear-gradient(110deg,#C9A45C 0%,#FFF3C4 25%,#E6C878 45%,#FFFFFF 50%,#E6C878 55%,#FFF3C4 75%,#C9A45C 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 2.4s linear infinite;filter:drop-shadow(0 0 8px rgba(255,236,170,.55))}
+.an2027 small{display:block;font-family:inherit;font-size:15px;letter-spacing:.3em;text-transform:uppercase}
 @keyframes an27{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.04)}}
 .badge27{position:absolute;top:-10px;right:-14px;background:linear-gradient(135deg,#C9A45C,#E8D3A2);color:#2E2726;font-size:10px;font-weight:800;border-radius:999px;padding:3px 7px;box-shadow:0 2px 6px rgba(46,39,38,.2);transform:rotate(12deg);pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
@@ -871,7 +873,7 @@ async function accueilView(){
  const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
  const proch = seances?.[0]?.debut, J = serie.jour, n = serie.n, auj = today();
  const N = new Date(), slides = [];
- if (FINAN) slides.push(['✨ 2027 is coming', 'Gratitude, fiertés de 2026 et intentions pour 2027 : ta fin d\'année en 3 minutes.', 'Je fais mon bilan de l\'année', '#finannee']);
+ if (FINAN) slides.push(['✨ <span class="or27">2027 is coming</span>', 'Gratitude, fiertés de 2026 et intentions pour 2027 : ta fin d\'année en 3 minutes.', 'Je fais mon bilan de l\'année', '#finannee']);
  if (N < new Date(2027, 0, 16)) slides.push(['🥗 Nouvelles recettes en ligne', '30 nouvelles recettes healthy : petit-déj, plats, snacks, desserts et boissons, avec calories et macros.', 'Je découvre', '#nutrition']);
  if (N < new Date(2027, 0, 7)) slides.push(['Événement · mercredi 6 janvier', 'Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent très bientôt !', 'Bientôt', '#reserver']);
  if (N < new Date(2027, 0, 16)) slides.push(['🏆 Défi du moment · jusqu\'au 15 janvier', '100 burpees en moins de 7 minutes, et gagne ton shaker protéiné !', 'Je relève le défi', '>defi']);
@@ -981,7 +983,7 @@ async function finAnneeView(){
  const perso = (arr, base) => (arr || []).filter(x => !base.includes(x));
  const chips = (name, L, extra) => `<div class="chips">${[...L, ...extra].map(t => `<label><input type="checkbox" name="${name}" value="${esc(t)}" ${sel.has(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`;
  app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a>
- <section class="fa-hero"><small>✨ 2027 is coming ✨</small><h1>Au revoir 2026, bonjour 2027</h1><p style="margin:0;opacity:.9">Prends 3 minutes pour remercier cette année, célébrer ce que tu as accompli et choisir qui tu veux être en 2027.</p></section>
+ <section class="fa-hero"><small class="or27" style="font-size:13px">✨ 2027 is coming ✨</small><h1>Au revoir 2026, bonjour 2027</h1><p style="margin:0;opacity:.9">Prends 3 minutes pour remercier cette année, célébrer ce que tu as accompli et choisir qui tu veux être en 2027.</p></section>
  <form id="fFA">
  <section class="card"><h2 style="margin:0 0 4px">🙏 Je suis reconnaissante pour…</h2><p class="note" style="margin:0">Coche tout ce qui te parle.</p>${chips('g', FA_G, perso(d?.gratitudes, FA_G))}
   <div class="f" style="margin-top:8px"><input id="gPlus" placeholder="Ajoute ta propre gratitude, puis Entrée"></div></section>
