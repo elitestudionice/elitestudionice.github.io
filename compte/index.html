@@ -488,7 +488,7 @@ async function reserverView(){
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Réserver</h1></div>
  ${N0 < new Date(2026, 11, 26) ? `<div class="offre evt"><b>🎄 Le studio est en vacances le 25 décembre</b><span>Pas de séance ce jour-là. Bonne fête à tous ! ✨</span></div>` : ''}
  ${offre ? `<a class="offre" href="#packs"><b>${offre[0]}</b><i aria-hidden="true">›</i><span>${offre[1]}</span></a>` : ''}
- ${N0 < new Date(2027, 0, 7) ? `<a class="offre evt" href="#evenement"><b>🍑 Bootycamp & soirée de lancement · mercredi 6 janvier</b><span>Sessions à 17h, 18h et 19h (20 places), apéritif à 20h. Touche ici pour t'inscrire ✨</span></a>` : ''}
+ ${N0 < new Date(2027, 0, 7) ? `<a class="offre evt" href="#evenement"><b>🍑 Bootycamp & soirée de lancement · mercredi 6 janvier</b><span>Sessions à 17h, 18h et 19h (15 places), apéritif à 20h. Touche ici pour t'inscrire ✨</span></a>` : ''}
  <a class="offre par" href="#parrain"><b>👭 Invite une amie</b><i aria-hidden="true">›</i><span>Quand elle prend son premier pack, vous recevez chacune une séance offerte.</span></a>
  ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<span><button class="btn ghost small" type="button" data-solo="${esc(x.id)}" data-on="${x.solo ? '0' : '1'}" style="margin-right:6px">${x.solo ? '🔒 En solo' : 'Passer en solo'}</button><button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button></span>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">« Passer en solo » : le créneau est pour toi seule, personne d'autre ne peut s'y inscrire. Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
  <p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
@@ -981,7 +981,7 @@ const FA_F = ['J\'ai été régulière à l\'entraînement', 'J\'ai osé commenc
 const FA_I = ['M\'entraîner 3 fois par semaine', 'Boire 1,5 L d\'eau par jour', 'Dormir 7 h par nuit', 'Manger plus de légumes', 'Préparer mes repas à l\'avance', 'Marcher 8 000 pas par jour', 'Faire un Hyrox', 'Courir 10 km', 'Réussir mes premières tractions', 'Prendre plus de temps pour moi', 'Moins d\'écrans le soir', 'M\'étirer après chaque séance', 'Oser essayer quelque chose de nouveau', 'Être plus douce avec moi-même', 'Faire mon bilan chaque semaine', 'Garder ma série du journal'];
 const FA_M = ['Force', 'Confiance', 'Discipline', 'Équilibre', 'Sérénité', 'Audace', 'Énergie', 'Liberté', 'Douceur', 'Persévérance', 'Lumière', 'Fierté'];
 /* ---------- Événement : Bootycamp & soirée de lancement du 6 janvier ---------- */
-const EVT = 'bootycamp-2027-01-06', EVT_CAP = 20;
+const EVT = 'bootycamp-2027-01-06', EVT_CAP = 15;
 async function evenementView(){
  const [{ data: mine }, { data: pl }] = await Promise.all([
   sb.from('evt_inscriptions').select('*').eq('evenement', EVT).eq('user_id', user.id).maybeSingle(),
@@ -993,7 +993,7 @@ async function evenementView(){
  <img src="/evenements/bootycamp-2027.jpg" alt="Invitation : Bootycamp et soirée de lancement, mercredi 6 janvier 2027 à Elite Studio" style="width:100%;border-radius:20px;display:block;margin-bottom:14px">
  ${m ? `<section class="card" style="border:2px solid #93665F"><h2 style="margin:0 0 6px">✅ Tu es inscrite !</h2><p style="margin:0">${m.creneau ? `<b>Bootycamp à ${m.creneau.replace(':00', 'h')}</b>${m.accomp ? ' avec ' + esc(m.invite_nom || 'une personne') : ', seule'}` : 'Pas de Bootycamp'}${m.apero ? ` · <b>apéritif à 20h</b> (${m.apero_nb || 1} personne${(m.apero_nb || 1) > 1 ? 's' : ''})` : ''}</p><p class="note" style="margin:8px 0 0">Tu peux modifier ton inscription ci-dessous jusqu'au jour J.</p></section>` : ''}
  ${fini ? '<section class="card"><p style="margin:0">Merci à toutes d\'être venues ! 🍑✨</p></section>' : `<form id="fE">
- <section class="card"><h2 style="margin:0 0 4px">🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">20 places par session, sur réservation.</p>
+ <section class="card"><h2 style="margin:0 0 4px">🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">15 places par session, sur réservation.</p>
   <div class="chips">${['17:00', '18:00', '19:00'].map(c => { const r = reste(c); return `<label style="${r <= 0 ? 'opacity:.45' : ''}"><input type="radio" name="cr" value="${c}" ${m?.creneau === c ? 'checked' : ''} ${r <= 0 ? 'disabled' : ''}>${c.replace(':00', 'h')} · ${r <= 0 ? 'complet' : r + ' place' + (r > 1 ? 's' : '')}</label>`; }).join('')}<label><input type="radio" name="cr" value="" ${m && !m.creneau ? 'checked' : ''}>Juste l'apéritif</label></div>
   <div class="chips"><label><input type="radio" name="acc" value="0" ${!m || !m.accomp ? 'checked' : ''}>Je viens seule</label><label><input type="radio" name="acc" value="1" ${m?.accomp ? 'checked' : ''}>Je viens avec quelqu'un</label></div>
   <div class="f" id="fInv" style="${m?.accomp ? '' : 'display:none'}"><label for="eInv">Son prénom</label><input id="eInv" value="${esc(m?.invite_nom || '')}" placeholder="Ex. : Julie"></div></section>

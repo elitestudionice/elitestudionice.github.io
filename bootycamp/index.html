@@ -6,7 +6,7 @@
 <title>Bootycamp & soirée de lancement · 6 janvier · Elite Studio</title>
 <meta name="description" content="Marjorie et Sarah t'invitent au lancement de leur collaboration à Elite Studio : Bootycamp à 17h, 18h et 19h, puis apéritif d'inauguration à 20h. Mercredi 6 janvier 2027, Nice.">
 <meta property="og:title" content="Bootycamp & soirée de lancement · mercredi 6 janvier">
-<meta property="og:description" content="Sessions à 17h, 18h, 19h (20 places) et apéritif à 20h · Elite Studio, 2 rue Lascaris, Nice">
+<meta property="og:description" content="Sessions à 17h, 18h, 19h (15 places) et apéritif à 20h · Elite Studio, 2 rue Lascaris, Nice">
 <meta property="og:image" content="https://elitestudionice.fr/evenements/bootycamp-2027.jpg">
 <link rel="icon" href="/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@ input[type=text],input[type=tel],input[type=email],select{width:100%;padding:12p
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: false } });
-const EVT = 'bootycamp-2027-01-06', CAP = 20, app = document.getElementById('app');
+const EVT = 'bootycamp-2027-01-06', CAP = 15, app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function vue(){
  const { data } = await sb.rpc('evt_places', { ev: EVT });
@@ -51,7 +51,7 @@ async function vue(){
   <div class="f"><label for="nom">Prénom et nom</label><input id="nom" type="text" required autocomplete="name"></div>
   <div class="f"><label for="tel">Téléphone</label><input id="tel" type="tel" required autocomplete="tel" placeholder="06 …"></div>
   <div class="f"><label for="em">E-mail (facultatif)</label><input id="em" type="email" autocomplete="email"></div></div>
- <div class="card"><h2>🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">20 places par session.</p>
+ <div class="card"><h2>🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">15 places par session.</p>
   <div class="chips">${['17:00', '18:00', '19:00'].map(c => { const r = CAP - (pris[c] || 0); return `<label><input type="radio" name="cr" value="${c}" ${r <= 0 ? 'disabled' : ''}>${c.replace(':00', 'h')} · ${r <= 0 ? 'complet' : r + ' place' + (r > 1 ? 's' : '')}</label>`; }).join('')}<label><input type="radio" name="cr" value="">Juste l'apéritif</label></div>
   <div class="chips"><label><input type="radio" name="acc" value="0" checked>Je viens seule</label><label><input type="radio" name="acc" value="1">Je viens avec quelqu'un</label></div>
   <div class="f" id="fi" style="display:none"><label for="inv">Son prénom</label><input id="inv" type="text"></div></div>
