@@ -684,6 +684,7 @@ function rdvForm(r,preset={}){
   `<label class="chk"><input type="checkbox" name="solo" ${r.solo?'checked':''}> 🔒 Solo : la cliente a le créneau pour elle seule (créneau complet)</label>`+
   `<label class="chk"><input type="checkbox" name="viaPack" ${r.viaPack?'checked':''}> Séance décomptée du pack de la cliente</label>`+
   (isNew?`<label class="chk"><input type="checkbox" name="creerPay" checked> Créer un paiement « en attente » pour ce prix</label>`:'')+
+  (isNew?`<div class="f full"><label>🔁 Répéter chaque semaine (facultatif)</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${['Lun','Mar','Mer','Jeu','Ven','Sam'].map((j,i)=>`<label class="chk" style="margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:12px"><input type="checkbox" name="rep${i+1}"> ${j}</label>`).join('')}</div><label for="f-repJ" style="font-weight:400">Jusqu’au</label>${inp('repJ','','date')}<p class="note" style="margin:4px 0 0">Les jours où tu es bloquée ou où elle est déjà inscrite sont sautés.</p></div>`:'')+
   f('Notes',`<textarea name="notes">${esc(r.notes||'')}</textarea>`,true),
   o=>{
    let cid=o.client;
@@ -694,7 +695,11 @@ function rdvForm(r,preset={}){
    const nw={...(isNew?{id:uid(),k:'rdv'}:r),client:cid,svc:o.svc||'',svcNom:s?s.nom:'Séance',date:o.date,heure:o.heure,duree:+o.duree||60,prix:o.prix===''?'':+o.prix,lieu:o.lieu,marque:o.marque,statut:o.statut,viaPack:!!o.viaPack,solo:!!o.solo,notes:o.notes};
    applyPack(isNew?null:r,nw);put(nw);
    if(isNew&&o.creerPay&&+o.prix>0&&!o.viaPack)put({id:uid(),k:'pay',client:cid,libelle:nw.svcNom,montant:+o.prix,date:o.date,statut:'attente',moyen:'',marque:o.marque,rdv:nw.id});
-   selDay=o.date;toast(isNew?'Rendez-vous ajouté':'Rendez-vous mis à jour');
+   let nRep=0,sautes=[];
+   if(isNew&&o.repJ&&o.repJ>o.date&&[1,2,3,4,5,6].some(i=>o['rep'+i])){const fin=o.repJ>addDays(o.date,200)?addDays(o.date,200):o.repJ;let d=addDays(o.date,1);const m0=(h=>+h.slice(0,2)*60+ +h.slice(3,5))(o.heure||'09:00'),du=+o.duree||60;
+    while(d<=fin){if(o['rep'+wdOf(d)]){const bloq=all('perso').some(p=>p.date===d&&p.debut&&p.fin&&((h=>+h.slice(0,2)*60+ +h.slice(3,5))(p.debut)<m0+du)&&((h=>+h.slice(0,2)*60+ +h.slice(3,5))(p.fin)>m0)),deja=all('rdv').some(x=>x.client===cid&&x.date===d&&x.heure===o.heure&&x.statut!=='annule');
+     if(bloq||deja)sautes.push(d);else{const c={...nw,id:uid(),date:d,statut:'prevu'};applyPack(null,c);put(c);nRep++}}d=addDays(d,1)}}
+   selDay=o.date;toast(isNew?(nRep?`${nRep+1} séances ajoutées`+(sautes.length?` · ${sautes.length} jour${sautes.length>1?'s':''} sauté${sautes.length>1?'s':''} (bloqué)`:''):'Rendez-vous ajouté'):'Rendez-vous mis à jour');
   },
   isNew?null:()=>{applyPack(r,{...r,statut:'annule'});del(r.id)});
  const cs=$('#f-client'),nw=$('#nwrap');
