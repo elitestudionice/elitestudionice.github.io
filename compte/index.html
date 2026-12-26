@@ -939,14 +939,16 @@ async function entrainementView(cat){
  const seg = `<div class="seg" role="group" aria-label="Où je m'entraîne">${[['tout', 'Tout'], ['maison', 'À la maison'], ['salle', 'En salle']].map(([k, l]) => `<a href="#" data-lieu="${k}" ${lieu === k ? 'aria-current="true"' : ''}>${l}</a>`).join('')}</div>`;
  if (cat) {
   const c = CATS.find(x => x[0] === cat) || [cat, 'Vidéos', '▶️'];
-  const L = V.filter(v => v.categorie === cat), E = SM.filter(x => x.categorie === cat);
-  app.innerHTML = `<a class="back" href="#entrainement">‹ Entraînement</a><div class="ptitle"><h1>${c[1]}</h1></div>${seg}
-  <h2 style="margin:6px 0 10px">🏋️ Entraînements complets</h2>
-  ${E.length ? E.map((x, i) => `<a class="vid" href="#seance/${x.id}" style="text-decoration:none;color:inherit"><span class="play" aria-hidden="true">${i + 1}</span><span><b>Entraînement ${i + 1}</b> · ${esc(nomSeance(x.titre))}<small class="note" style="display:block">⏱️ ${esc(x.duree || '')} top chrono · ${nbEx(x)} exercices · ${esc(x.niveau || '')}</small></span></a>`).join('')
-   : `<div class="card"><p class="muted" style="margin:0">${lieu === 'salle' ? 'Les entraînements en salle arrivent bientôt ✨' : 'Les entraînements complets arrivent bientôt ✨'}</p></div>`}
-  <h2 style="margin:18px 0 10px">▶️ Les vidéos de Marjorie</h2>
+  const L = all.filter(v => v.categorie === cat), E = (SM0 || []).filter(x => x.categorie === cat && (x.lieu === plieu || x.lieu === 'les2'));
+  const pseg = `<div class="seg" role="group" aria-label="Programme">${[['maison', '🏠 À la maison'], ['salle', '🏋️ À la gym']].map(([k, l]) => `<a href="#" data-plieu="${k}" ${plieu === k ? 'aria-current="true"' : ''}>${l}</a>`).join('')}</div>`;
+  app.innerHTML = `<a class="back" href="#entrainement">‹ Entraînement</a><div class="ptitle"><h1>${c[1]}</h1></div>
+  <h2 style="margin:6px 0 10px">▶️ Mes vidéos</h2>
   ${L.length ? L.map(v => `<button class="vid" type="button" data-vid="${v.id}"><span class="play" aria-hidden="true">▶</span><span><b>${esc(v.titre)}</b><small class="note" style="display:block">${[v.duree, v.niveau, LIEUX[v.lieu]].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')
-   : `<div class="card"><p class="muted" style="margin:0">Marjorie prépare ses vidéos « ${esc(c[1])} »${lieu !== 'tout' ? ' ' + LIEUX[lieu].toLowerCase() : ''}. Elles arrivent très bientôt ici ✨</p></div>`}`;
+   : `<div class="card"><p class="muted" style="margin:0">Marjorie prépare ses vidéos « ${esc(c[1])} ». Elles arrivent très bientôt ici ✨</p></div>`}
+  <h2 style="margin:20px 0 10px">📋 Programme</h2>${pseg}
+  ${E.length ? E.map((x, i) => `<a class="vid" href="#seance/${x.id}" style="text-decoration:none;color:inherit"><span class="play" aria-hidden="true">${i + 1}</span><span><b>Séance ${i + 1}</b> · ${esc(nomSeance(x.titre))}<small class="note" style="display:block">⏱️ ${esc(x.duree || '')} top chrono · ${nbEx(x)} exercices · ${esc(x.niveau || '')}</small></span></a>`).join('')
+   : `<div class="card"><p class="muted" style="margin:0">${plieu === 'salle' ? 'Les séances à la gym arrivent bientôt ✨' : 'Les séances à la maison arrivent bientôt ✨'}</p></div>`}`;
+  app.querySelectorAll('[data-plieu]').forEach(a => a.onclick = e => { e.preventDefault(); plieu = a.dataset.plieu; entrainementView(cat); });
  } else {
   const pdfs = (co || []).filter(x => x.type === 'pdf'), pr = (co || []).find(x => x.type === 'programme');
   const [progH, ch] = await Promise.all([programmesHTML(), chargesHTML()]);
@@ -961,7 +963,7 @@ async function entrainementView(cat){
 }
 const nomSeance = t => String(t || '').replace(/^[^·]*·\s*/, '');
 const nbEx = x => (x.blocs || []).reduce((n, b) => n + (b.exercices || []).length, 0);
-let chronoT = null;
+let chronoT = null, plieu = 'maison';
 async function seanceMaisonView(id){
  const { data: x } = await sb.from('seances_maison').select('*').eq('id', id).maybeSingle();
  if (!x) { app.innerHTML = '<a class="back" href="#entrainement">‹ Entraînement</a><div class="card"><p>Séance introuvable.</p></div>'; return; }
