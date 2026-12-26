@@ -897,8 +897,11 @@ function paywallView(acc){
  <section class="card"><h2>Ou viens au studio</h2><p class="note" style="margin:0 0 12px">Avec un pack de séances ou l'abonnement, l'appli est <b>incluse</b>.</p>
  <a class="btn ghost" href="#packs">Voir les packs</a> <a class="btn ghost" href="#reserver" style="margin-top:8px">Réserver une séance</a></section>`;
 }
+const PORTAIL = 'https://billing.stripe.com/p/login/3cI14n53I63FbzW28odAk00';
 function essaiBandeau(){
- const a = route.acc; if (!a || a.raison !== 'essai' || !a.essai_fin) return '';
+ const a = route.acc;
+ if (a && a.raison === 'appli') return `<p class="note" style="text-align:center;margin:4px 0 12px">📱 Abonnement appli actif · <a href="${PORTAIL}?prefilled_email=${encodeURIComponent(user?.email || '')}" target="_blank" rel="noopener">Gérer mon abonnement</a></p>`;
+ if (!a || a.raison !== 'essai' || !a.essai_fin) return '';
  const j = Math.max(0, Math.ceil((new Date(a.essai_fin) - Date.now()) / 864e5));
  return `<section class="card" style="border:2px solid #C9A227"><b>🎁 Essai gratuit : encore ${j} jour${j > 1 ? 's' : ''}</b><p class="note" style="margin:6px 0 10px">Ensuite ${esc(a.prix || '14,99 €/mois')}, ou incluse avec un pack de séances au studio.</p><a class="btn small" style="width:auto" href="${a.lien ? avecMoi(a.lien, true) : '#packs'}">Continuer avec l'appli</a></section>`;
 }
@@ -1999,6 +2002,7 @@ async function route(){
  if (!profil?.objectif || !profil?.consentement_sante) return profilForm(true);
  if (!profil.decharge) return santeForm();
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
+ if (/[?&]appli=ok/.test(location.search)) { route.accT = 0; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => { route.accT = 0; route(); }, 6000); }
  if (!route.acc || Date.now() - route.accT > 300000) { try { const { data } = await sb.rpc('acces_appli'); route.acc = data || { ok: true }; } catch (e) { route.acc = { ok: true }; } route.accT = Date.now(); }
  if (route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil'].includes(h)) { $('#tabs').classList.remove('hidden'); return paywallView(route.acc); }
  $('#tabs').classList.remove('hidden');
