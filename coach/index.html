@@ -371,12 +371,13 @@ function slotSheet(d,h){
  ${ext?`<div class="asg"><div class="f"><label>${ext} place${ext>1?'s':''} réservée${ext>1?'s':''} sur Eversports, sans nom : qui est-ce ?</label><select id="asg-c">${clientOpts().filter(o=>o[0]!=='__new').map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div><button class="cta" data-act="assign" data-d="${d}" data-h="${h}">Attribuer</button></div>`:''}
  ${b.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${b.map(r=>rdvRow(r)).join('')}</div>`:'<p class="note">Personne n’a encore réservé ce créneau.</p>'}
  ${musBlock([...new Set(b.filter(r=>r.statut!=='annule').map(r=>r.client))],'Musique du créneau')}
+ ${(pp=>pp?`<div style="margin:12px 0;padding:12px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:10px"><span>🔒 <b>Bloqué</b> · ${esc(pp.titre||'Perso')} (${esc(pp.debut)}–${esc(pp.fin)})</span><button class="ghost" data-act="edit-perso" data-id="${esc(pp.id)}">Modifier / débloquer</button></div>`:`<div style="display:flex;gap:8px;margin:12px 0"><button class="ghost" style="flex:1" data-act="blk-1h" data-d="${d}" data-h="${h}">🔒 Bloquer ce créneau</button><button class="ghost" style="flex:1" data-act="blk-more" data-d="${d}" data-h="${h}">Bloquer plus longtemps…</button></div>`)(persoAt(d,h))}
  <div class="paybar"><span>${n>=cap&&cap?'Complet':Math.max(0,cap-n)+' libre'+(cap-n>1?'s':'')}</span><button data-act="book" data-d="${d}" data-h="${h}">RÉSERVER UNE CLIENTE</button></div>`);
 }
 function slotDaySheet(){
  const d=selDay,C=cfg(),R=rdvs(),E=evs();
  const hrs=[...new Set([...Object.keys(C).filter(k=>k.startsWith(wdOf(d)+'|')).map(k=>k.split('|')[1]),...R.filter(r=>r.date===d&&r.heure).map(r=>r.heure),...Object.keys(E).filter(k=>k.startsWith(d+'|')).map(k=>k.split('|')[1])])].sort().filter(h=>(s=>s.cap||s.n)(slotInfo(d,h)));
- openRaw(fDay(d).replace(/^./,c=>c.toUpperCase()),hrs.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${hrs.map(h=>{const s=slotInfo(d,h);return `<div class="row"><button class="rowmain" data-act="slot" data-d="${d}" data-h="${h}"><span class="time">${h}</span><span class="mainc"><b>${s.n}/${s.cap} places</b><small>${[...s.b.map(r=>esc(cName(r.client))+(telOf(r.client)?' ('+esc(telOf(r.client))+')':'')),...(s.ext?[s.ext+' via Eversports']:[])].join(', ')||'Libre'}</small></span></button></div>`}).join('')}</div>`:'<p class="note">Aucun créneau ce jour.</p>');
+ openRaw(fDay(d).replace(/^./,c=>c.toUpperCase()),`<button class="ghost" style="width:100%;margin-bottom:12px" data-act="blk-more" data-d="${d}" data-h="06:00" data-fin="23:00">🔒 Bloquer toute la journée</button>`+(hrs.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${hrs.map(h=>{const s=slotInfo(d,h);return `<div class="row"><button class="rowmain" data-act="slot" data-d="${d}" data-h="${h}"><span class="time">${h}</span><span class="mainc"><b>${s.n}/${s.cap} places</b><small>${[...s.b.map(r=>esc(cName(r.client))+(telOf(r.client)?' ('+esc(telOf(r.client))+')':'')),...(s.ext?[s.ext+' via Eversports']:[])].join(', ')||'Libre'}</small></span></button></div>`}).join('')}</div>`:'<p class="note">Aucun créneau ce jour.</p>'));
 }
 const svcs=()=>all('svc').sort((a,b)=>(a.nom||'').localeCompare(b.nom||'','fr'));
 const cName=id=>items.get(id)?.nom||'Cliente supprimée';
@@ -653,8 +654,8 @@ const clientOpts=()=>[['','Choisir…'],...clients().map(c=>[c.id,c.nom]),['__ne
 
 const persos=()=>all('perso').sort((a,b)=>(a.date+a.debut).localeCompare(b.date+b.debut));
 const persoAt=(d,h)=>persos().find(p=>p.date===d&&p.debut<=h&&h<p.fin)||persos().find(p=>p.date===d&&h<p.fin&&p.debut<pad((+h.slice(0,2))+1)+':00'&&p.debut>h);
-function persoForm(p){
- const isNew=!p;p=p||{date:selDay,debut:'12:00',fin:'14:00',titre:''};
+function persoForm(p,pre){
+ const isNew=!p;p=p||{date:selDay,debut:'12:00',fin:'14:00',titre:'',...(pre||{})};
  openForm(isNew?'Bloquer un créneau':'Créneau bloqué',
   f('Motif (visible par toi seule)',inp('titre',p.titre,'text','placeholder="Ex. : médecin, rendez-vous perso…"'),true)+
   f('Date',inp('date',p.date,'date'))+f('De',inp('debut',p.debut,'time','step="900"'))+f('À',inp('fin',p.fin,'time','step="900"'))+
@@ -877,6 +878,9 @@ document.addEventListener('click',e=>{
  if(a==='close')return closeSheet();
  if(a==='brand'){brand=b.dataset.v;ls.set('mt-brand',brand);return render()}
  if(a==='new-rdv')return rdvForm(null);
+ if(a==='blk-1h'){const d=b.dataset.d,h=b.dataset.h,f2=pad(Math.min(23,(+h.slice(0,2))+1))+':'+h.slice(3,5),nb=all('rdv').filter(x=>x.date===d&&x.heure===h&&x.statut!=='annule').length;
+  put({id:'perso-'+uid(),k:'perso',date:d,debut:h,fin:f2,titre:'Bloqué'});toast(nb?'Créneau bloqué · attention, '+nb+' réservation'+(nb>1?'s':'')+' déjà dessus':'Créneau bloqué · fermé aussi sur Cal.com');return setTimeout(()=>slotSheet(d,h),250)}
+ if(a==='blk-more'){const d=b.dataset.d,h=b.dataset.h;return persoForm(null,{date:d,debut:h,fin:b.dataset.fin||pad(Math.min(23,(+h.slice(0,2))+2))+':'+h.slice(3,5),titre:b.dataset.fin?'Journée bloquée':''})}
  if(a==='new-perso')return persoForm(null);
  if(a==='edit-perso')return persoForm(items.get(b.dataset.id));
  if(a==='new-rdv-for'){closeSheet();return setTimeout(()=>rdvForm(null,{client:id}),60)}
