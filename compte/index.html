@@ -933,7 +933,7 @@ async function entrainementView(cat){
  const [{ data: vids }, { data: co }, { data: SM0 }] = await Promise.all([
   sb.from('videos').select('*').order('ordre').order('cree_le', { ascending: false }),
   sb.from('suivi_coach').select('*').eq('user_id', user.id).in('type', ['pdf', 'programme']).order('le', { ascending: false }).limit(20),
-  sb.from('seances_maison').select('id,categorie,lieu,titre,duree,niveau,materiel').eq('actif', true).order('ordre')]);
+  sb.from('seances_maison').select('id,categorie,lieu,titre,duree,niveau,materiel,blocs').eq('actif', true).order('ordre')]);
  const all = vids || [], V = all.filter(v => lieu === 'tout' || v.lieu === lieu || v.lieu === 'les2');
  const SM = (SM0 || []).filter(x => lieu === 'tout' || x.lieu === lieu || x.lieu === 'les2');
  const seg = `<div class="seg" role="group" aria-label="Où je m'entraîne">${[['tout', 'Tout'], ['maison', 'À la maison'], ['salle', 'En salle']].map(([k, l]) => `<a href="#" data-lieu="${k}" ${lieu === k ? 'aria-current="true"' : ''}>${l}</a>`).join('')}</div>`;
@@ -942,7 +942,7 @@ async function entrainementView(cat){
   const L = V.filter(v => v.categorie === cat), E = SM.filter(x => x.categorie === cat);
   app.innerHTML = `<a class="back" href="#entrainement">‹ Entraînement</a><div class="ptitle"><h1>${c[1]}</h1></div>${seg}
   <h2 style="margin:6px 0 10px">🏋️ Entraînements complets</h2>
-  ${E.length ? E.map(x => `<a class="vid" href="#seance/${x.id}" style="text-decoration:none;color:inherit"><span class="play" aria-hidden="true">${x.lieu === 'salle' ? '🏢' : '🏠'}</span><span><b>${esc(x.titre)}</b><small class="note" style="display:block">${[x.duree, x.niveau].filter(Boolean).map(esc).join(' · ')}</small></span></a>`).join('')
+  ${E.length ? E.map((x, i) => `<a class="vid" href="#seance/${x.id}" style="text-decoration:none;color:inherit"><span class="play" aria-hidden="true">${i + 1}</span><span><b>Entraînement ${i + 1}</b> · ${esc(nomSeance(x.titre))}<small class="note" style="display:block">⏱️ ${esc(x.duree || '')} top chrono · ${nbEx(x)} exercices · ${esc(x.niveau || '')}</small></span></a>`).join('')
    : `<div class="card"><p class="muted" style="margin:0">${lieu === 'salle' ? 'Les entraînements en salle arrivent bientôt ✨' : 'Les entraînements complets arrivent bientôt ✨'}</p></div>`}
   <h2 style="margin:18px 0 10px">▶️ Les vidéos de Marjorie</h2>
   ${L.length ? L.map(v => `<button class="vid" type="button" data-vid="${v.id}"><span class="play" aria-hidden="true">▶</span><span><b>${esc(v.titre)}</b><small class="note" style="display:block">${[v.duree, v.niveau, LIEUX[v.lieu]].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')
@@ -959,14 +959,25 @@ async function entrainementView(cat){
  app.querySelectorAll('[data-lieu]').forEach(a => a.onclick = e => { e.preventDefault(); lieu = a.dataset.lieu; entrainementView(cat); });
  app.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => lire(all.find(v => v.id === b.dataset.vid)));
 }
+const nomSeance = t => String(t || '').replace(/^[^·]*·\s*/, '');
+const nbEx = x => (x.blocs || []).reduce((n, b) => n + (b.exercices || []).length, 0);
+let chronoT = null;
 async function seanceMaisonView(id){
  const { data: x } = await sb.from('seances_maison').select('*').eq('id', id).maybeSingle();
  if (!x) { app.innerHTML = '<a class="back" href="#entrainement">‹ Entraînement</a><div class="card"><p>Séance introuvable.</p></div>'; return; }
  const c = CATS.find(k => k[0] === x.categorie) || [x.categorie, 'Entraînement'];
- app.innerHTML = `<a class="back" href="#entrainement/${esc(x.categorie)}">‹ ${esc(c[1])}</a><div class="ptitle"><small>${x.lieu === 'salle' ? 'EN SALLE' : 'À LA MAISON'} · ${esc(x.duree || '')}</small><h1>${esc(x.titre)}</h1></div>
+ app.innerHTML = `<a class="back" href="#entrainement/${esc(x.categorie)}">‹ ${esc(c[1])}</a><div class="ptitle"><small>${x.lieu === 'salle' ? 'EN SALLE' : 'À LA MAISON'} · ${esc(x.duree || '')}</small><h1>${esc(nomSeance(x.titre))}</h1></div>
+ <section class="card" style="text-align:center"><div style="font-size:13px;color:var(--muted,#76696A)">⏱️ ${esc(x.duree || '')} top chrono · ${nbEx(x)} exercices</div><div id="chrono" style="font-size:44px;font-weight:800;letter-spacing:1px;margin:6px 0">${String(parseInt(x.duree) || 20).padStart(2, '0')}:00</div><button class="btn" type="button" id="chGo">▶ Lancer le chrono</button> <button class="btn ghost" type="button" id="chRaz">Remettre à zéro</button></section>
  <section class="card"><p style="margin:0 0 6px"><b>Niveau :</b> ${esc(x.niveau || '—')}</p><p style="margin:0 0 6px"><b>Matériel :</b> ${esc(x.materiel || 'Aucun')}</p>${x.consigne ? `<p class="note" style="margin:8px 0 0">${esc(x.consigne)}</p>` : ''}</section>
  ${(x.blocs || []).map(b => `<section class="card"><h2 style="margin:0 0 8px">${esc(b.titre)}</h2>${(b.exercices || []).map(e => `<div class="kv"><span><b>${esc(e.nom)}</b><br><span class="note">${esc(e.detail || '')}</span></span>${e.lien ? `<a class="btn ghost small" href="${esc(e.lien)}" target="_blank" rel="noopener">▶ Voir</a>` : ''}</div>`).join('')}</section>`).join('')}
  <p class="note" style="text-align:center">Le bouton « ▶ Voir » ouvre des vidéos de démonstration du mouvement. Les vidéos de Marjorie arrivent bientôt ✨</p>`;
+ const total = (parseInt(x.duree) || 20) * 60; let reste = total, fin = 0;
+ const aff = () => { const el = $('#chrono'); if (!el) { clearInterval(chronoT); return; } el.textContent = String(Math.floor(reste / 60)).padStart(2, '0') + ':' + String(reste % 60).padStart(2, '0'); };
+ clearInterval(chronoT); chronoT = null;
+ $('#chGo').onclick = () => { if (chronoT) { clearInterval(chronoT); chronoT = null; reste = Math.max(0, Math.round((fin - Date.now()) / 1000)); $('#chGo').textContent = '▶ Reprendre'; return; }
+  fin = Date.now() + reste * 1000; $('#chGo').textContent = '⏸ Pause';
+  chronoT = setInterval(() => { reste = Math.max(0, Math.round((fin - Date.now()) / 1000)); aff(); if (!reste) { clearInterval(chronoT); chronoT = null; $('#chGo').textContent = '▶ Lancer le chrono'; reste = total; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} if (typeof fete === 'function') fete('🔥 Séance terminée, bravo !'); else toast('Séance terminée, bravo !'); } }, 500); };
+ $('#chRaz').onclick = () => { clearInterval(chronoT); chronoT = null; reste = total; aff(); $('#chGo').textContent = '▶ Lancer le chrono'; };
 }
 function lire(v){
  if (!v) return;
