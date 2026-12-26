@@ -328,8 +328,8 @@ function loginView(email = '', sent = false){
   <button class="btn" type="submit" id="bPw">Me connecter</button>
   <button class="btn ghost" type="button" id="bCode" style="margin-top:10px">Recevoir un code par e-mail</button></form>
   <p class="note"><b>Nouvelle chez Elite Studio ?</b> Tape ton e-mail et touche « Recevoir un code » : ton compte se crée en 1 minute, puis tu réserves ta séance d'essai.</p>
-  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 6 chiffres par e-mail, puis l'appli te propose de créer ton mot de passe. Utilise la même adresse e-mail que pour tes réservations : tu retrouveras ton pack et tes séances.</p>` : `
-  <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><div class="f"><label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
+  <p class="note">Première fois ou mot de passe oublié ? Reçois un code à 8 chiffres par e-mail, puis l'appli te propose de créer ton mot de passe. Utilise la même adresse e-mail que pour tes réservations : tu retrouveras ton pack et tes séances.</p>` : `
+  <form id="fCode"><p>Code envoyé à <b>${esc(email)}</b>.</p><p class="note" style="margin-top:-6px">Recopie ici les 8 chiffres de l'e-mail. Si tu as installé l'appli sur ton écran d'accueil, tape le code ici plutôt que d'appuyer sur le lien de l'e-mail. Pas reçu ? Regarde dans tes spams.</p><div class="f"><label for="code">Code à 8 chiffres reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required></div>
   <button class="btn" type="submit">Me connecter</button></form>
   <p class="note">Tu ne le vois pas ? Regarde dans tes spams. <button class="btn ghost small" id="back" type="button">Changer d'adresse</button></p>`}
  </div>`;
