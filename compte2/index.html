@@ -462,6 +462,7 @@ async function reservationsView(){
   ${seances?.length ? seances.map(s => { const tard = new Date(s.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(s.debut))}</b><br><span class="note">${esc(s.intitule || 'Séance Elite Studio')}</span></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<span><button class="btn ghost small" type="button" data-solo="${esc(s.id)}" data-on="${s.solo ? '0' : '1'}" style="margin-right:6px">${s.solo ? '🔒 En solo' : 'Passer en solo'}</button><button class="btn ghost small" type="button" data-annul="${esc(s.id)}" data-quand="${esc(fDT(s.debut))}">Annuler</button></span>`}</div>`; }).join('') : '<p class="muted">Aucune séance prévue pour le moment.</p>'}
   <p class="note">Pour annuler ou déplacer, utilise le lien de ton e-mail de confirmation. <b>Gratuit jusqu'à 24 h avant</b> ; moins de 24 h avant ou absence, la séance est décomptée de ton pack.</p>
  </section>
+ ${agendaCard()}
  <section class="card" aria-labelledby="hA"><h2 id="hA">Créneau complet ?</h2>
   <p class="note">Mets-toi sur liste d'attente : si une place se libère, Marjorie te prévient tout de suite.</p>
   <form id="fA"><div class="row2"><div class="f"><label for="aj">Jour</label><input id="aj" type="date" required min="${today()}"></div><div class="f"><label for="ah">Heure</label><input id="ah" type="time" step="1800" required></div></div><button class="btn ghost" type="submit">Me mettre en liste d'attente</button></form>
@@ -478,6 +479,16 @@ async function reservationsView(){
   if (error) return toast("La demande n'a pas pu être enregistrée."); toast("C'est noté, tu es sur liste d'attente"); e.target.reset(); loadAtt(); };
 }
 const avecMoi = (u, stripe) => { const em = encodeURIComponent(user?.email || ''), nm = encodeURIComponent([profil?.prenom, profil?.nom].filter(Boolean).join(' ')); return stripe ? `${u}?prefilled_email=${em}` : `${u}?email=${em}&name=${nm}`; };
+/* Mes séances dans l'agenda du téléphone (calendrier abonné, mis à jour tout seul) */
+function agendaCard(){
+ const tk = profil?.agenda_token; if (!tk) return '';
+ const u = 'lpjuysmfeexysezhwqxf.supabase.co/functions/v1/agenda-ics?t=' + tk, android = /Android/.test(navigator.userAgent);
+ const href = android ? 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent('webcal://' + u) : 'webcal://' + u;
+ const fait = (() => { try { return localStorage.getItem('agenda-ok') === '1'; } catch (e) { return false; } })();
+ return `<section class="card"><h2>📅 Mes séances dans mon agenda</h2><p class="note" style="margin:0 0 10px">${fait ? 'C\'est activé : chaque séance que tu réserves s\'ajoute toute seule à l\'agenda de ton téléphone, avec un rappel 2 h avant.' : 'Une seule fois : ensuite, chaque séance que tu réserves s\'ajoute toute seule à l\'agenda de ton téléphone, avec un rappel 2 h avant.'}</p>
+ <a class="btn${fait ? ' ghost' : ''}" href="${href}" ${android ? 'target="_blank" rel="noopener"' : ''} onclick="try{localStorage.setItem('agenda-ok','1')}catch(e){}">${fait ? 'Réactiver sur ce téléphone' : 'Ajouter mes séances à mon agenda'}</a>
+ <p class="note" style="margin:8px 0 0">${android ? 'Google Agenda s\'ouvre : appuie sur « Ajouter ».' : 'Ton iPhone te demande de t\'abonner au calendrier « Elite Studio » : appuie sur « S\'abonner », puis « OK ».'}</p></section>`;
+}
 /* « Je souhaite être seule » au moment de réserver une séance avec le pack */
 function soloToggle(){
  app.querySelectorAll('a[href^="' + CAL_PACK + '"]').forEach((a, i) => {
@@ -507,6 +518,7 @@ async function reserverView(){
  ${abo || reste > 0 ? card('Séance avec mon pack', abo ? 'Illimité' : `${reste} ${reste > 1 ? 'restantes' : 'restante'}`, 'Ta séance est décomptée automatiquement de ton pack.', 'Choisir mon créneau', avecMoi(CAL_PACK), true) : ''}
  ${essai ? card("Séance d'essai", '25 €', "Ta toute première séance : on fait connaissance et le point sur tes objectifs. Une seule fois.", 'Réserver mon essai', '#essai', !(abo || reste > 0), 'Nouvelle cliente') : ''}
  ${card('Séance solo', '50 €', "Le créneau est rien que pour toi. Tu paies en ligne en réservant.", 'Choisir mon créneau', avecMoi('https://cal.com/elitestudionice/seance-solo'))}
+ ${agendaCard()}
  <h2 style="margin:22px 0 10px">Packs et abonnement</h2>
  <section class="card">${PACKS.map(([t,p,u]) => `<div class="kv"><span><b>${t}</b><br><span class="note">${p}</span></span><a class="btn small" href="${avecMoi(u, true)}">Acheter</a></div>`).join('')}
   <p class="note">Paiement sécurisé. Tes séances s'ajoutent automatiquement à ton compte.</p></section>
