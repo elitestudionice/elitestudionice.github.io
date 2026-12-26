@@ -189,6 +189,17 @@ button.back{background:none;border:0;padding:0;cursor:pointer;font-size:16px}
 .neige{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;transition:opacity 1.1s}.neige.fin{opacity:0}
 .traineau{position:absolute;top:14%;left:0;width:190px;animation:vole 3.4s ease-in-out forwards;filter:drop-shadow(0 3px 4px rgba(46,39,38,.18))}
 @keyframes vole{0%{transform:translate(-220px,40px) rotate(-4deg)}50%{transform:translate(calc(50vw - 95px),0) rotate(-7deg)}100%{transform:translate(calc(100vw + 30px),-50px) rotate(-10deg)}}
+.paillettes i{position:absolute;top:-10px;border-radius:2px;animation:tombe linear forwards}
+.an2027{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(.8);font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;color:#2E2726;text-align:center;opacity:0;animation:an27 3.6s ease forwards;text-shadow:0 2px 12px rgba(255,255,255,.8)}
+.an2027 small{display:block;font-family:inherit;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#93665F}
+@keyframes an27{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.04)}}
+.badge27{position:absolute;top:-10px;right:-14px;background:linear-gradient(135deg,#C9A45C,#E8D3A2);color:#2E2726;font-size:10px;font-weight:800;border-radius:999px;padding:3px 7px;box-shadow:0 2px 6px rgba(46,39,38,.2);transform:rotate(12deg);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chips label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(147,102,95,.25);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;user-select:none}
+.chips input{display:none}.chips label:has(input:checked){background:#2E2726;color:#fff;border-color:#2E2726}
+.fa-hero{border-radius:24px;padding:26px 20px;margin-bottom:14px;text-align:center;background:linear-gradient(150deg,#2E2726,#93665F);color:#fff}
+.fa-hero h1{font-family:'Playfair Display',Georgia,serif;margin:6px 0;font-size:30px}.fa-hero small{letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:11.5px;color:#E8D3A2}
+.carte27{border-radius:24px;padding:24px 20px;background:linear-gradient(160deg,#F4EDEA,#E8D3A2);text-align:center}.carte27 b{font-family:'Playfair Display',Georgia,serif;font-size:34px;display:block;margin:4px 0 10px}
 .neige i{position:absolute;top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9),0 0 1px rgba(46,39,38,.35);animation:tombe linear forwards}
 @keyframes tombe{to{transform:translate3d(18px,105vh,0)}}
 .nut-hero{aspect-ratio:1.7/1;border-radius:24px;margin:0 0 14px;background:url('/training/nutrition.jpg?v=2') center/cover}
@@ -796,7 +807,19 @@ const AFF = [
  ["Ton corps peut presque tout supporter. C'est ton mental qu'il faut convaincre.", "Proverbe sportif"],
  ["Ne t'arrête pas quand tu es fatiguée. Arrête-toi quand tu as fini.", "Proverbe sportif"]];
 const HUM = ['😣','😕','😐','🙂','🤩'];
-const NOEL = (() => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return (m === 11 && j >= 1) || (m === 0 && j <= 6); })();
+const NOEL = (() => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return m === 11 && j >= 1 && j <= 25; })();
+const FINAN = (() => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return (m === 11 && j >= 26) || (m === 0 && j <= 6); })();
+function paillettes(){
+ if (!FINAN || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem?.('paillettes')) return;
+ try { sessionStorage.setItem('paillettes', '1'); } catch (e) {}
+ const C = ['#C9A45C', '#E8D3A2', '#93665F', '#D3B9B2', '#fff'];
+ const box = document.createElement('div'); box.className = 'neige paillettes'; box.setAttribute('aria-hidden', 'true');
+ box.innerHTML = [...Array(70)].map(() => { const t = 3 + Math.random() * 5, d = 2.4 + Math.random() * 1.8, l = Math.random() * 100, w = Math.random() * 1.2;
+  return `<i style="left:${l}%;width:${t}px;height:${t * 1.6}px;background:${C[Math.floor(Math.random() * C.length)]};animation-duration:${d}s;animation-delay:${w}s;transform:rotate(${Math.random() * 90}deg)"></i>`; }).join('') + '<div class="an2027"><small>Get ready</small>2027 is coming ✨</div>';
+ document.body.appendChild(box);
+ setTimeout(() => box.classList.add('fin'), 3600); setTimeout(() => box.remove(), 4800);
+}
+
 function flocons(){
  if (!NOEL || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem?.('flocons')) return;
  try { sessionStorage.setItem('flocons', '1'); } catch (e) {}
@@ -848,6 +871,7 @@ async function accueilView(){
  const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
  const proch = seances?.[0]?.debut, J = serie.jour, n = serie.n, auj = today();
  const N = new Date(), slides = [];
+ if (FINAN) slides.push(['✨ 2027 is coming', 'Gratitude, fiertés de 2026 et intentions pour 2027 : ta fin d\'année en 3 minutes.', 'Je fais mon bilan de l\'année', '#finannee']);
  if (N < new Date(2027, 0, 16)) slides.push(['🥗 Nouvelles recettes en ligne', '30 nouvelles recettes healthy : petit-déj, plats, snacks, desserts et boissons, avec calories et macros.', 'Je découvre', '#nutrition']);
  if (N < new Date(2027, 0, 7)) slides.push(['Événement · mercredi 6 janvier', 'Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent très bientôt !', 'Bientôt', '#reserver']);
  if (N < new Date(2027, 0, 16)) slides.push(['🏆 Défi du moment · jusqu\'au 15 janvier', '100 burpees en moins de 7 minutes, et gagne ton shaker protéiné !', 'Je relève le défi', '>defi']);
@@ -856,12 +880,12 @@ async function accueilView(){
  const st = (ic, l, v) => `<div class="st"><span class="ic" aria-hidden="true">${ic}</span><span><small>${l}</small><b>${v}</b></span></div>`;
  const M = (href, ic, t, sub, ext) => `<a href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true">${ic}</span><span class="t">${t}<small>${sub}</small></span><i aria-hidden="true">›</i></a>`;
  const B = (href, ic, t, sub, extra = '') => `<a class="bub" href="${href}"><span class="ic" aria-hidden="true">${ic}</span><span>${t}<small>${sub}</small></span>${extra}</a>`;
- app.innerHTML = `<div class="hello"><label class="hat-wrap" for="avf" title="Changer ma photo de profil"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</span>${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</label><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b>${profil.avatar ? '' : '<label for="avf" class="addph">📷 Ajoute ta photo de profil</label>'}</div><input type="file" id="avf" accept="image/*" hidden></div>
+ app.innerHTML = `<div class="hello"><label class="hat-wrap" for="avf" title="Changer ma photo de profil"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</span>${FINAN ? '<span class="badge27">2027 ✨</span>' : ''}${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</label><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b>${profil.avatar ? '' : '<label for="avf" class="addph">📷 Ajoute ta photo de profil</label>'}</div><input type="file" id="avf" accept="image/*" hidden></div>
  <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h[0] === '>' ? '#accueil' : h}" ${h[0] === '>' ? `data-go="${h.slice(1)}"` : ''}><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
  <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
  ${bilanDu ? `<div class="alert"><b>🔴 Ton bilan de la semaine est à faire aujourd'hui !</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine, à envoyer avant dimanche.</p><a class="btn" href="#bilan">Faire mon bilan</a></div>` : ''}
 ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟️ Tu n'as plus de séance</b><span>Reprends un pack pour continuer à réserver tes séances.</span><i aria-hidden="true">Reprendre ›</i></a>` : !solde?.abonnee && reste === 1 ? `<a class="alert-pack doux" href="#packs"><b>⏳ Plus qu'une séance dans ton pack</b><span>Pense à le renouveler pour ne pas être coupée dans ton élan.</span><i aria-hidden="true">Voir les packs ›</i></a>` : ''}
- <a class="profil-mini" href="#edition"><span class="hat-wrap sm"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span>${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
+ <a class="profil-mini" href="#edition"><span class="hat-wrap sm"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span>${FINAN ? '<span class="badge27">2027</span>' : ''}${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
  <div class="focus"><a class="focus-lien" href="${proch ? '#reservations' : '#reserver'}"><small>Ta prochaine séance</small><b>${proch ? esc(new Date(proch).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Réserve ta séance'}</b><span>${proch ? esc(new Date(proch).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' · 1 h · Coaching' : '1 h · Coaching · Choisis ton créneau ›'}</span><em class="focus-reste">${solde?.abonnee ? 'Abonnement illimité' : reste > 0 ? `${reste} séance${reste > 1 ? 's' : ''} restante${reste > 1 ? 's' : ''} dans ton pack` : 'Plus de séance dans ton pack'}</em></a>
   ${proch ? (new Date(proch).getTime() - Date.now() < 24 * 3600e3 ? '<p class="focus-note">Moins de 24 h avant : pour annuler, écris à Marjorie.</p>' : `<button class="focus-annul" type="button" data-annul="${esc(seances[0].id)}" data-quand="${esc(fDT(proch))}">Annuler</button>`) : ''}</div>
  <section class="card semaine">
@@ -879,6 +903,7 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
  <nav class="bubbles" aria-label="Mon espace">
   ${B('#reservations', '🗓️', 'Mes réservations', "À venir, liste d'attente")}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
+  ${FINAN ? B('#finannee', '✨', 'Je suis reconnaissante', 'Mon bilan 2026 & mes intentions 2027') : ''}
  </nav>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
   ${M('https://wa.me/33631705284', '📞', 'Contacter le studio', 'WhatsApp · 06 31 70 52 84', true)}
@@ -944,6 +969,46 @@ async function entrainementView(cat){
 const nomSeance = t => String(t || '').replace(/^[^·]*·\s*/, '');
 const nbEx = x => (x.blocs || []).reduce((n, b) => n + (b.exercices || []).length, 0);
 let chronoT = null, plieu = 'maison';
+
+/* ---------- Fin d'année : gratitude, fiertés, intentions ---------- */
+const FA_G = ['Ma santé', 'Mon corps, qui m\'a portée toute l\'année', 'Ma famille', 'Mes amies', 'Mon couple', 'Mes enfants', 'Chaque séance où je me suis dépassée', 'Les moments de rire', 'Un voyage', 'Mon travail', 'Le studio et les filles qui s\'entraînent avec moi', 'Ma coach 😉', 'Les petites victoires du quotidien', 'Le temps pris pour moi', 'Mon énergie retrouvée', 'Les épreuves qui m\'ont rendue plus forte', 'Mon chez-moi', 'Les bons repas partagés'];
+const FA_F = ['J\'ai été régulière à l\'entraînement', 'J\'ai osé commencer', 'J\'ai progressé en force', 'J\'ai amélioré mon alimentation', 'J\'ai pris soin de moi', 'J\'ai mieux dormi', 'Je me suis sentie plus confiante', 'J\'ai tenu bon dans les moments durs', 'J\'ai atteint un objectif', 'J\'ai appris à dire non', 'J\'ai bougé plus au quotidien', 'Je me suis rapprochée de mon poids de forme'];
+const FA_I = ['M\'entraîner 3 fois par semaine', 'Boire 1,5 L d\'eau par jour', 'Dormir 7 h par nuit', 'Manger plus de légumes', 'Préparer mes repas à l\'avance', 'Marcher 8 000 pas par jour', 'Faire un Hyrox', 'Courir 10 km', 'Réussir mes premières tractions', 'Prendre plus de temps pour moi', 'Moins d\'écrans le soir', 'M\'étirer après chaque séance', 'Oser essayer quelque chose de nouveau', 'Être plus douce avec moi-même', 'Faire mon bilan chaque semaine', 'Garder ma série du journal'];
+const FA_M = ['Force', 'Confiance', 'Discipline', 'Équilibre', 'Sérénité', 'Audace', 'Énergie', 'Liberté', 'Douceur', 'Persévérance', 'Lumière', 'Fierté'];
+async function finAnneeView(){
+ const { data: d } = await sb.from('fin_annee').select('*').eq('user_id', user.id).eq('annee', 2026).maybeSingle();
+ const sel = new Set([...(d?.gratitudes || []), ...(d?.fiertes || []), ...(d?.intentions || [])]);
+ const perso = (arr, base) => (arr || []).filter(x => !base.includes(x));
+ const chips = (name, L, extra) => `<div class="chips">${[...L, ...extra].map(t => `<label><input type="checkbox" name="${name}" value="${esc(t)}" ${sel.has(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`;
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a>
+ <section class="fa-hero"><small>✨ 2027 is coming ✨</small><h1>Au revoir 2026, bonjour 2027</h1><p style="margin:0;opacity:.9">Prends 3 minutes pour remercier cette année, célébrer ce que tu as accompli et choisir qui tu veux être en 2027.</p></section>
+ <form id="fFA">
+ <section class="card"><h2 style="margin:0 0 4px">🙏 Je suis reconnaissante pour…</h2><p class="note" style="margin:0">Coche tout ce qui te parle.</p>${chips('g', FA_G, perso(d?.gratitudes, FA_G))}
+  <div class="f" style="margin-top:8px"><input id="gPlus" placeholder="Ajoute ta propre gratitude, puis Entrée"></div></section>
+ <section class="card"><h2 style="margin:0 0 4px">🏆 Mes fiertés de 2026</h2><p class="note" style="margin:0">Ce que tu as accompli cette année. Sois fière de toi !</p>${chips('f', FA_F, perso(d?.fiertes, FA_F))}
+  <div class="f" style="margin-top:8px"><label for="vic">Ma plus belle victoire de l'année</label><input id="vic" value="${esc(d?.victoire || '')}" placeholder="Ex. : j'ai couru mon premier 5 km"></div></section>
+ <section class="card"><h2 style="margin:0 0 4px">🎯 Mes intentions pour 2027</h2><p class="note" style="margin:0">Choisis-en 3 à 5, pas plus : mieux vaut peu et tenu.</p>${chips('i', FA_I, perso(d?.intentions, FA_I))}
+  <div class="f" style="margin-top:8px"><input id="iPlus" placeholder="Ajoute ta propre intention, puis Entrée"></div></section>
+ <section class="card"><h2 style="margin:0 0 4px">💫 Mon mot pour 2027</h2><p class="note" style="margin:0">Le mot qui te guidera toute l'année.</p>
+  <div class="chips">${FA_M.map(m => `<label><input type="radio" name="mot" value="${esc(m)}" ${d?.mot === m ? 'checked' : ''}>${esc(m)}</label>`).join('')}</div></section>
+ <button class="btn" type="submit" style="width:100%">✨ Enregistrer ma fin d'année</button></form>
+ <div id="carte27"></div>`;
+ const ajoute = (inp, name) => inp.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+  inp.closest('.card').querySelector('.chips').insertAdjacentHTML('beforeend', `<label><input type="checkbox" name="${name}" value="${esc(v)}" checked>${esc(v)}</label>`); inp.value = ''; };
+ ajoute($('#gPlus'), 'g'); ajoute($('#iPlus'), 'i');
+ const carte = r => { if (!r || !(r.intentions || []).length && !r.mot) return '';
+  return `<section class="carte27" style="margin-top:14px"><small style="letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:11.5px;color:#93665F">Ma carte 2027</small><b>${esc(r.mot || '2027')}</b>
+   ${(r.intentions || []).map(t => `<p style="margin:4px 0">🎯 ${esc(t)}</p>`).join('')}
+   <button class="btn" type="button" id="envMarj" style="margin-top:12px">💌 Envoyer à Marjorie</button><p class="note" style="margin:8px 0 0">Fais une capture d'écran et garde-la en fond d'écran toute l'année ✨</p></section>`; };
+ const lierCarte = r => { const b = $('#envMarj'); if (!b) return; b.onclick = async () => {
+  const txt = `✨ Ma fin d'année 2026\n🙏 Reconnaissante pour : ${(r.gratitudes || []).join(', ') || '—'}\n🏆 Mes fiertés : ${(r.fiertes || []).join(', ') || '—'}${r.victoire ? `\n🥇 Ma plus belle victoire : ${r.victoire}` : ''}\n🎯 Mes intentions 2027 : ${(r.intentions || []).join(', ') || '—'}\n💫 Mon mot pour 2027 : ${r.mot || '—'}`;
+  const { error } = await sb.from('messages').insert({ user_id: user.id, de: 'cliente', texte: txt }); toast(error ? "L'envoi n'a pas marché." : 'Envoyé à Marjorie 💌'); if (!error) b.disabled = true; }; };
+ if (d) { $('#carte27').innerHTML = carte(d); lierCarte(d); }
+ $('#fFA').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target);
+  const r = { user_id: user.id, annee: 2026, gratitudes: F.getAll('g'), fiertes: F.getAll('f'), intentions: F.getAll('i'), victoire: $('#vic').value.trim() || null, mot: F.get('mot') || null, maj: new Date().toISOString() };
+  const { error } = await sb.from('fin_annee').upsert(r); if (error) return toast("L'enregistrement n'a pas marché.");
+  $('#carte27').innerHTML = carte(r); lierCarte(r); $('#carte27').scrollIntoView({ behavior: 'smooth' }); if (typeof fete === 'function') fete('✨ Belle année 2027 !'); };
+}
 async function seanceMaisonView(id){
  const { data: x } = await sb.from('seances_maison').select('*').eq('id', id).maybeSingle();
  if (!x) { app.innerHTML = '<a class="back" href="#entrainement">‹ Entraînement</a><div class="card"><p>Séance introuvable.</p></div>'; return; }
@@ -1284,7 +1349,7 @@ async function journalView(jour){
  const J = J0 || {}, REP = RP || [], TODO = TD || [];
  const tot = k => REP.reduce((a, x) => a + (+x[k] || 0), 0);
  const kcal = tot('kcal'), okcal = +profil.obj_kcal || 0, cache = !!profil.masquer_kcal;
- const aff = AFF[Math.floor(new Date(jour + 'T12:00:00').getTime() / 864e5) % AFF.length];
+ const aff = jour === '2026-12-26' ? AFF[1] : AFF[Math.floor(new Date(jour + 'T12:00:00').getTime() / 864e5) % AFF.length];
  const suiv = dec(7) <= auj ? dec(7) : null;
  const champ = (id, l, v) => `<div><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v ?? ''}"></div>`;
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Mon journal</h1></div>
@@ -1719,7 +1784,7 @@ async function runningView(){
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1728,9 +1793,9 @@ async function route(){
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
- majBadge(); if (!serieChargee) { serieChargee = true; flocons(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL ? 3600 : 600); }
+ majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a) };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
