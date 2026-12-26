@@ -362,7 +362,7 @@ function prepImport(text){
 const cfg=()=>items.get('cfg-slots')?.slots||{};
 const evs=()=>items.get('cfg-evs')?.slots||{};
 function slotInfo(d,h){const e=d<'2026-12-22'?evs()[d+'|'+h]:null,b=all('rdv').filter(r=>r.date===d&&r.heure===h&&r.statut!=='annule');
- const ext=e?Math.max(0,e.n-b.length):0,n=b.length+ext,cap0=e?e.c:(cfg()[wdOf(d)+'|'+h]||0),solo=b.some(r=>r.solo),cap=solo?n:(cap0||n);return{cap,ext,b,n,solo}}
+ const ext=e?Math.max(0,e.n-b.length):0,n=b.length+ext,ov=items.get('ouv-'+d+'-'+h.replace(':','')),cap0=e?e.c:(ov?(+ov.cap||0):(cfg()[wdOf(d)+'|'+h]||0)),solo=b.some(r=>r.solo),cap=solo?n:(cap0||n);return{cap,ext,b,n,solo}}
 const wdOf=d=>(parse(d).getDay()+6)%7+1;
 function setSlots(s){put({...(items.get('cfg-slots')||{id:'cfg-slots',k:'cfg'}),slots:s})}
 function slotSheet(d,h){
@@ -371,6 +371,8 @@ function slotSheet(d,h){
  ${ext?`<div class="asg"><div class="f"><label>${ext} place${ext>1?'s':''} réservée${ext>1?'s':''} sur Eversports, sans nom : qui est-ce ?</label><select id="asg-c">${clientOpts().filter(o=>o[0]!=='__new').map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div><button class="cta" data-act="assign" data-d="${d}" data-h="${h}">Attribuer</button></div>`:''}
  ${b.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${b.map(r=>rdvRow(r)).join('')}</div>`:'<p class="note">Personne n’a encore réservé ce créneau.</p>'}
  ${musBlock([...new Set(b.filter(r=>r.statut!=='annule').map(r=>r.client))],'Musique du créneau')}
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;flex-wrap:wrap"><span><b>Places ce jour-là</b></span><span style="display:flex;align-items:center;gap:8px"><button class="mini" data-act="cap-day" data-d="${d}" data-h="${h}" data-v="${Math.max(0,cap-1)}" aria-label="Une place de moins">−</button><b style="min-width:24px;text-align:center;font-size:18px">${cap}</b><button class="mini" data-act="cap-day" data-d="${d}" data-h="${h}" data-v="${cap+1}" aria-label="Une place de plus">+</button></span></div>
+ <div style="display:flex;gap:8px;margin:0 0 4px"><button class="ghost" style="flex:1" data-act="cap-week" data-d="${d}" data-h="${h}" data-v="${cap}">Garder ${cap} place${cap>1?'s':''} tous les ${esc(parse(d).toLocaleDateString('fr-FR',{weekday:'long'}))}s</button>${n?'':`<button class="ghost" style="flex:1" data-act="cap-day" data-d="${d}" data-h="${h}" data-v="0">Fermer ce jour-là</button>`}</div>
  ${(pp=>pp?`<div style="margin:12px 0;padding:12px;border-radius:14px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:10px"><span>🔒 <b>Bloqué</b> · ${esc(pp.titre||'Perso')} (${esc(pp.debut)}–${esc(pp.fin)})</span><button class="ghost" data-act="edit-perso" data-id="${esc(pp.id)}">Modifier / débloquer</button></div>`:`<div style="display:flex;gap:8px;margin:12px 0"><button class="ghost" style="flex:1" data-act="blk-1h" data-d="${d}" data-h="${h}">🔒 Bloquer ce créneau</button><button class="ghost" style="flex:1" data-act="blk-more" data-d="${d}" data-h="${h}">Bloquer plus longtemps…</button></div>`)(persoAt(d,h))}
  <div class="paybar"><span>${n>=cap&&cap?'Complet':Math.max(0,cap-n)+' libre'+(cap-n>1?'s':'')}</span><button data-act="book" data-d="${d}" data-h="${h}">RÉSERVER UNE CLIENTE</button></div>`);
 }
@@ -511,18 +513,18 @@ agenda(){
  const mon=monday(selDay),td=today(),R=rdvs(),C=cfg();
  const dates=[...Array(7)].map((_,i)=>addDays(mon,i));
  const E=evs();
- const hrs=editSlots?[...Array(16)].map((_,i)=>pad(6+i)+':00'):[...new Set([...Object.keys(C).map(k=>k.split('|')[1]),...R.filter(r=>dates.includes(r.date)&&r.heure).map(r=>r.heure),...Object.keys(E).filter(k=>dates.includes(k.split('|')[0])&&k.split('|')[0]<'2026-12-22'&&(E[k].c||E[k].n)).map(k=>k.split('|')[1])])].sort();
+ const hrs=editSlots?[...Array(16)].map((_,i)=>pad(6+i)+':00'):[...new Set([...Object.keys(C).map(k=>k.split('|')[1]),...all('ouvert').filter(o=>dates.includes(o.date)&&+o.cap>0).map(o=>o.heure),...R.filter(r=>dates.includes(r.date)&&r.heure).map(r=>r.heure),...Object.keys(E).filter(k=>dates.includes(k.split('|')[0])&&k.split('|')[0]<'2026-12-22'&&(E[k].c||E[k].n)).map(k=>k.split('|')[1])])].sort();
  const label0=parse(mon).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' – '+parse(addDays(mon,6)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
  const nav=`<div class="sechead"><h2>${esc(label0)}</h2><div class="weeknav"><button class="mini" data-act="week" data-n="-7" aria-label="Semaine précédente">‹</button><button class="mini" data-act="day" data-d="${td}">Aujourd'hui</button><button class="mini" data-act="week" data-n="7" aria-label="Semaine suivante">›</button><div class="seg" role="group" aria-label="Affichage">${[['week','Semaine'],['day','Jour']].map(([v,l])=>`<button class="${agView===v?'on':''}" data-act="agv" data-v="${v}">${l}</button>`).join('')}</div><button class="ghost" data-act="calsync" title="Récupérer les réservations Cal.com">${calBusy?'Synchro…':'↻ Cal.com'}</button><button class="ghost ${editSlots?'on':''}" data-act="edit-slots">${editSlots?'Terminer':'Modifier mes créneaux'}</button></div></div>`;
  if(!hrs.length)return nav+empty('Crée tes créneaux','Tes séances d’1 h avec leur nombre de places, comme dans ton planning actuel.','preset-slots','Lun–ven 7h–19h, sam 9h–13h · 2 places')+`<p class="note" style="text-align:center"><button class="ghost" data-act="import-slots">Importer depuis Eversports (rapport d’activité)</button> <button class="ghost" data-act="edit-slots">Je les crée moi-même</button></p>`;
  const cell=(d,h)=>{const pz=!editSlots&&persoAt(d,h);if(pz)return `<button class="slot perso" data-act="edit-perso" data-id="${esc(pz.id)}"><b>⛔</b><span>${esc(pz.titre||'Perso')}</span></button>`;const{cap,ext,b,n}=editSlots?{cap:C[wdOf(d)+'|'+h]||0,ext:0,b:[],n:0}:slotInfo(d,h);
-  if(!cap&&!n)return editSlots?`<button class="slot add" data-act="slot-cap" data-d="${d}" data-h="${h}" aria-label="Ajouter un créneau">+</button>`:'<span class="slot none"></span>';
+  if(!cap&&!n)return editSlots?`<button class="slot add" data-act="slot-cap" data-d="${d}" data-h="${h}" aria-label="Ajouter un créneau">+</button>`:(d<td?'<span class="slot none"></span>':`<button class="slot add" data-act="slot-open" data-d="${d}" data-h="${h}" aria-label="Ouvrir le créneau de ${h}">+</button>`);
   const c=n>cap?'over':n===0?'free':n>=cap?'full':'part';
   const who=[...b.map(r=>(r.solo?'🔒 ':'')+esc(first(cName(r.client)))),...(ext?[ext+' Eversports']:[])].join(', ');
   return `<button class="slot ${c} ${d<td?'past':''}" data-act="${editSlots?'slot-cap':'slot'}" data-d="${d}" data-h="${h}"><b>${n}/${cap}</b><span>${who||(editSlots?'':'Libre')}</span></button>`};
  const grid=`<div class="wk"><span></span>${dates.map(d=>{const dt=parse(d);return `<button class="wkh ${d===td?'td':''}" data-act="dayview" data-d="${d}"><small>${dt.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${dt.getDate()}</b></button>`}).join('')}${hrs.map(h=>`<span class="wkt">${h}</span>${dates.map(d=>cell(d,h)).join('')}`).join('')}</div>`;
  const days=dates.map(d=>{const n=R.filter(r=>r.date===d&&r.statut!=='annule').length,dt=parse(d);return `<button class="day ${d===selDay?'on':''} ${d===td?'td':''} ${n?'has':''}" data-act="day" data-d="${d}"><small>${dt.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${dt.getDate()}</b><i></i></button>`}).join('');
- const dl=hrs.filter(h=>editSlots||(s=>s.cap||s.n)(slotInfo(selDay,h)));
+ const dl=hrs.filter(h=>editSlots||selDay>=td||(s=>s.cap||s.n)(slotInfo(selDay,h)));
  const mob=`<div class="days">${days}</div><h2 style="text-transform:capitalize;font-size:20px;margin:10px 0">${esc(fDay(selDay))}</h2>${dl.length?`<div class="dslots">${dl.map(h=>`<div class="dsl"><span class="time">${h}</span>${cell(selDay,h)}</div>`).join('')}</div>`:empty('Pas de créneau ce jour','Jour de fermeture.')}`;
  const legend=`<p class="note legend"><i class="lg free"></i>Libre <i class="lg part"></i>Partiel <i class="lg full"></i>Complet <i class="lg over"></i>Surbooké${editSlots?' · Touche une case pour changer le nombre de places (0 = pas de créneau). Ça s’applique à toutes les semaines.':''}</p>`;
  const other=R.filter(r=>r.date===selDay&&!r.heure);
@@ -878,6 +880,16 @@ document.addEventListener('click',e=>{
  if(a==='close')return closeSheet();
  if(a==='brand'){brand=b.dataset.v;ls.set('mt-brand',brand);return render()}
  if(a==='new-rdv')return rdvForm(null);
+ if(a==='slot-open'){const d=b.dataset.d,h=b.dataset.h,w=parse(d).toLocaleDateString('fr-FR',{weekday:'long'});
+  return openRaw('Ouvrir '+fDay(d)+' · '+h,`<p class="note" style="margin-top:0">Combien de places ?</p><div class="seg" role="group" aria-label="Places" style="margin-bottom:14px">${[1,2,3,4,6,8].map(v=>`<button class="${v===2?'on':''}" data-act="cap-pick" data-v="${v}">${v}</button>`).join('')}</div>
+  <button class="cta" style="width:100%" data-act="cap-day" data-d="${d}" data-h="${h}" data-v="2" id="opDay">Ouvrir seulement ce jour</button>
+  <button class="ghost" style="width:100%;margin-top:8px" data-act="cap-week" data-d="${d}" data-h="${h}" data-v="2" id="opWeek">Ouvrir tous les ${esc(w)}s à ${esc(h)}</button>`)}
+ if(a==='cap-pick'){const v=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['opDay','opWeek'].forEach(i=>{const x=document.getElementById(i);if(x)x.dataset.v=v});return}
+ if(a==='cap-day'){const d=b.dataset.d,h=b.dataset.h,v=Math.max(0,Math.min(30,+b.dataset.v||0)),idk='ouv-'+d+'-'+h.replace(':',''),tpl=cfg()[wdOf(d)+'|'+h]||0;
+  if(v===tpl&&items.get(idk))del(idk);else if(v!==tpl)put({id:idk,k:'ouvert',date:d,heure:h,cap:v});
+  toast(v?h+' · '+v+' place'+(v>1?'s':'')+' ce jour-là':'Créneau fermé ce jour-là');return setTimeout(()=>v||all('rdv').some(r=>r.date===d&&r.heure===h&&r.statut!=='annule')?slotSheet(d,h):closeSheet(),250)}
+ if(a==='cap-week'){const d=b.dataset.d,h=b.dataset.h,v=Math.max(0,Math.min(30,+b.dataset.v||0)),k=wdOf(d)+'|'+h,sl={...cfg()};if(v)sl[k]=v;else delete sl[k];setSlots(sl);const idk='ouv-'+d+'-'+h.replace(':','');if(items.get(idk))del(idk);
+  toast(v?'Tous les '+parse(d).toLocaleDateString('fr-FR',{weekday:'long'})+'s à '+h+' · '+v+' place'+(v>1?'s':''):'Créneau retiré');return setTimeout(()=>slotSheet(d,h),250)}
  if(a==='blk-1h'){const d=b.dataset.d,h=b.dataset.h,f2=pad(Math.min(23,(+h.slice(0,2))+1))+':'+h.slice(3,5),nb=all('rdv').filter(x=>x.date===d&&x.heure===h&&x.statut!=='annule').length;
   put({id:'perso-'+uid(),k:'perso',date:d,debut:h,fin:f2,titre:'Bloqué'});toast(nb?'Créneau bloqué · attention, '+nb+' réservation'+(nb>1?'s':'')+' déjà dessus':'Créneau bloqué · fermé aussi sur Cal.com');return setTimeout(()=>slotSheet(d,h),250)}
  if(a==='blk-more'){const d=b.dataset.d,h=b.dataset.h;return persoForm(null,{date:d,debut:h,fin:b.dataset.fin||pad(Math.min(23,(+h.slice(0,2))+2))+':'+h.slice(3,5),titre:b.dataset.fin?'Journée bloquée':''})}
