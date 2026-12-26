@@ -359,7 +359,7 @@ function prepImport(text){
 }
 const cfg=()=>items.get('cfg-slots')?.slots||{};
 const evs=()=>items.get('cfg-evs')?.slots||{};
-function slotInfo(d,h){const e=d<today()?evs()[d+'|'+h]:null,b=all('rdv').filter(r=>r.date===d&&r.heure===h&&r.statut!=='annule');
+function slotInfo(d,h){const e=d<'2026-12-22'?evs()[d+'|'+h]:null,b=all('rdv').filter(r=>r.date===d&&r.heure===h&&r.statut!=='annule');
  const ext=e?Math.max(0,e.n-b.length):0,n=b.length+ext,cap0=e?e.c:(cfg()[wdOf(d)+'|'+h]||0),solo=b.some(r=>r.solo),cap=solo?n:(cap0||n);return{cap,ext,b,n,solo}}
 const wdOf=d=>(parse(d).getDay()+6)%7+1;
 function setSlots(s){put({...(items.get('cfg-slots')||{id:'cfg-slots',k:'cfg'}),slots:s})}
@@ -473,7 +473,7 @@ activite(){
 },
 accueil(){
  const td=today(),R=rdvs().filter(r=>r.statut!=='annule'),mon=monday(td);
- const E=evs(),week=[...Array(7)].map((_,i)=>{const d=addDays(mon,i);return{d,n:R.filter(r=>r.date===d).length+Object.entries(d<td?E:{}).filter(([k])=>k.startsWith(d+'|')).reduce((a,[k,v])=>{const[dd,hh]=k.split('|');return a+Math.max(0,(v.n||0)-R.filter(r=>r.date===dd&&r.heure===hh).length)},0)}});
+ const E=evs(),week=[...Array(7)].map((_,i)=>{const d=addDays(mon,i);return{d,n:R.filter(r=>r.date===d).length+Object.entries(d<'2026-12-22'?E:{}).filter(([k])=>k.startsWith(d+'|')).reduce((a,[k,v])=>{const[dd,hh]=k.split('|');return a+Math.max(0,(v.n||0)-R.filter(r=>r.date===dd&&r.heure===hh).length)},0)}});
  const now=td+'T'+pad(new Date().getHours())+':'+pad(new Date().getMinutes());
  const nx=R.find(r=>(r.statut||'prevu')==='prevu'&&(r.date+'T'+(r.heure||'00:00'))>=now);
  const lamp=week.map(w=>`<div class="pill ${w.n?'':'off'} ${w.d===td?'td':''}" style="height:${w.n?Math.min(60+w.n*30,210):46}px" title="${w.n} séance(s)">${w.n||''}<i>${'LMMJVSD'[(parse(w.d).getDay()+6)%7]}</i></div>`).join('');
@@ -497,7 +497,7 @@ agenda(){
  const mon=monday(selDay),td=today(),R=rdvs(),C=cfg();
  const dates=[...Array(7)].map((_,i)=>addDays(mon,i));
  const E=evs();
- const hrs=editSlots?[...Array(16)].map((_,i)=>pad(6+i)+':00'):[...new Set([...Object.keys(C).map(k=>k.split('|')[1]),...R.filter(r=>dates.includes(r.date)&&r.heure).map(r=>r.heure),...Object.keys(E).filter(k=>dates.includes(k.split('|')[0])&&k.split('|')[0]<td&&(E[k].c||E[k].n)).map(k=>k.split('|')[1])])].sort();
+ const hrs=editSlots?[...Array(16)].map((_,i)=>pad(6+i)+':00'):[...new Set([...Object.keys(C).map(k=>k.split('|')[1]),...R.filter(r=>dates.includes(r.date)&&r.heure).map(r=>r.heure),...Object.keys(E).filter(k=>dates.includes(k.split('|')[0])&&k.split('|')[0]<'2026-12-22'&&(E[k].c||E[k].n)).map(k=>k.split('|')[1])])].sort();
  const label0=parse(mon).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' – '+parse(addDays(mon,6)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
  const nav=`<div class="sechead"><h2>${esc(label0)}</h2><div class="weeknav"><button class="mini" data-act="week" data-n="-7" aria-label="Semaine précédente">‹</button><button class="mini" data-act="day" data-d="${td}">Aujourd'hui</button><button class="mini" data-act="week" data-n="7" aria-label="Semaine suivante">›</button><div class="seg" role="group" aria-label="Affichage">${[['week','Semaine'],['day','Jour']].map(([v,l])=>`<button class="${agView===v?'on':''}" data-act="agv" data-v="${v}">${l}</button>`).join('')}</div><button class="ghost" data-act="calsync" title="Récupérer les réservations Cal.com">${calBusy?'Synchro…':'↻ Cal.com'}</button><button class="ghost ${editSlots?'on':''}" data-act="edit-slots">${editSlots?'Terminer':'Modifier mes créneaux'}</button></div></div>`;
  if(!hrs.length)return nav+empty('Crée tes créneaux','Tes séances d’1 h avec leur nombre de places, comme dans ton planning actuel.','preset-slots','Lun–ven 7h–19h, sam 9h–13h · 2 places')+`<p class="note" style="text-align:center"><button class="ghost" data-act="import-slots">Importer depuis Eversports (rapport d’activité)</button> <button class="ghost" data-act="edit-slots">Je les crée moi-même</button></p>`;
