@@ -862,6 +862,7 @@ async function accueilView(){
  const prog = dep != null && cib != null && act != null && dep !== cib ? Math.max(0, Math.min(100, Math.round((dep - act) / (dep - cib) * 100))) : null;
  const proch = seances?.[0]?.debut, J = serie.jour, n = serie.n, auj = today();
  const N = new Date(), slides = [];
+ if (N < new Date(2027, 0, 16)) slides.push(['🥗 Nouvelles recettes en ligne', '30 nouvelles recettes healthy : petit-déj, plats, snacks, desserts et boissons, avec calories et macros.', 'Je découvre', '#nutrition']);
  if (N < new Date(2027, 0, 7)) slides.push(['Événement · mercredi 6 janvier', 'Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent très bientôt !', 'Bientôt', '#reserver']);
  if (N < new Date(2027, 0, 16)) slides.push(['🏆 Défi du moment · jusqu\'au 15 janvier', '100 burpees en moins de 7 minutes, et gagne ton shaker protéiné !', 'Je relève le défi', '>defi']);
  slides.push(['Bientôt : Bikini Body', "Un programme d'un mois, au studio ou à la maison avec les vidéos de Marjorie.", 'Découvrir', '#entrainement']);
