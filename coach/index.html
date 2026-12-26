@@ -667,6 +667,7 @@ function rdvForm(r,preset={}){
  const isNew=!r;r=r||{date:selDay,heure:'09:00',duree:60,statut:'prevu',marque:brand==='all'?'':brand,lieu:'Elite Studio',...preset};
  const S=svcs();
  openForm(isNew?'Nouveau rendez-vous':'Rendez-vous',
+  (!isNew&&r.client&&items.get(r.client)?`<div class="f full" style="margin-top:-8px"><button type="button" class="ghost" style="width:100%;color:#B3261E" data-act="${isBL(items.get(r.client))?'bl-mail':'bl-ask'}" data-id="${esc(r.client)}">${isBL(items.get(r.client))?'⛔ Blacklistée · envoyer l’e-mail':'⛔ Lapin / blacklister '+esc(first(cName(r.client)))}</button></div>`:'')+
   (!isNew&&musOf(r.client)?`<div class="f full" style="margin-top:-8px">${musBlock([r.client],'Sa musique pour cette séance')}</div>`:'')+
   f('Cliente',sel('client',clientOpts(),r.client),true)+
   `<div class="f full" id="nwrap" hidden><label>Nom de la nouvelle cliente</label>${inp('nouveau','')}</div>`+
@@ -707,13 +708,28 @@ function clientForm(c){
    const ajout=isNew?0:(+o.pack||0)-(+c.pack||0);if(ajout>0)confirmCredit(nc,ajout,+o.pack||0,!!o.cfMail,!!o.cfWa)},
   isNew?null:()=>del(c.id));
 }
+const isBL=c=>{if(!c)return false;if(c.blacklist)return true;const bl=(items.get('cfg-blacklist')?.liste)||[],em=(c.email||'').toLowerCase().trim();return !!(em&&bl.some(x=>(x.email||'').toLowerCase().trim()===em))};
+function blAsk(id){const c=items.get(id);if(!c)return;const td=today(),fut=all('rdv').filter(r=>r.client===id&&r.date>=td&&(r.statut||'prevu')==='prevu');
+ openRaw('Blacklister '+first(c.nom),`<p style="margin:0 0 10px"><b>${esc(c.nom)}</b> sera bloquée définitivement :</p><ul style="margin:0 0 12px;padding-left:20px;line-height:1.6"><li>son appli Elite Studio sera fermée</li><li>elle ne pourra plus t'écrire par l'appli</li><li>ses réservations Cal.com seront refusées et tu seras prévenue</li><li>elle ne pourra pas s'inscrire aux événements</li><li>elle sera retirée de tes envois WhatsApp</li>${fut.length?`<li>ses <b>${fut.length} séance${fut.length>1?'s':''} à venir</b> seront annulées dans ton agenda</li>`:''}</ul>
+ <p class="note">Tu pourras la retirer de la blacklist plus tard depuis sa fiche.</p>
+ <button class="cta" style="width:100%;background:#B3261E" data-act="bl-do" data-id="${esc(id)}">⛔ Blacklister définitivement</button>`)}
+function blMail(id){const c=items.get(id);if(!c)return;if(!(c.email&&/@/.test(c.email))){toast('Pas d’e-mail sur sa fiche');return}
+ const td=today(),R=all('rdv').filter(r=>r.client===id&&r.date<=td).sort((a,b)=>(b.date+(b.heure||'')).localeCompare(a.date+(a.heure||'')));const r=R[0];
+ const quand=r?`le ${fDay(r.date)}${r.heure?' à '+r.heure.replace(':00','h').replace(':','h'):''}`:'récemment';
+ const sujet=`Votre rendez-vous${r?' du '+fDay(r.date)+(r.heure?' à '+r.heure.replace(':00','h').replace(':','h'):''):''} · Elite Studio`;
+ const txt=`Bonjour ${first(c.nom)},\n\nVous aviez réservé une séance à Elite Studio ${quand}. Vous ne vous êtes pas présentée et vous ne m'avez pas prévenue.\n\nCe créneau vous était réservé et aurait pu profiter à une autre personne. Je travaille avec des personnes qui respectent leurs engagements : je ne donnerai donc pas suite à vos prochaines demandes, et votre accès au studio et à l'application Elite Studio est désormais fermé.\n\nJe vous souhaite une bonne continuation.\n\nMarjorie\nElite Studio`;
+ openRaw('E-mail à '+first(c.nom),`<p class="note" style="margin-top:0">Envoyé à <b>${esc(c.email)}</b> depuis contact@elitestudionice.fr. Tu peux modifier le texte avant d'envoyer.</p>
+ <div class="f full"><label for="blS">Objet</label><input id="blS" value="${esc(sujet)}"></div>
+ <div class="f full" style="margin-top:10px"><label for="blT">Message</label><textarea id="blT" rows="14" style="width:100%;font:inherit">${esc(txt)}</textarea></div>
+ <button class="cta" style="width:100%;margin-top:12px" data-act="bl-send" data-id="${esc(id)}">Envoyer l'e-mail</button>
+ <button class="ghost" style="width:100%;margin-top:8px" data-act="close">Ne pas envoyer</button>`)}
 function clientSheet(id){
  const c=items.get(id);if(!c)return;
  const R=all('rdv').filter(r=>r.client===id).sort((a,b)=>(b.date+b.heure).localeCompare(a.date+a.heure));
  const P=all('pay').filter(p=>p.client===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const td=today(),done=R.filter(r=>r.statut==='fait').length,up=R.filter(r=>r.date>=td&&(r.statut||'prevu')==='prevu').length;
  const paid=P.filter(p=>p.statut==='paye').reduce((a,p)=>a+(+p.montant||0),0),due=P.filter(p=>p.statut!=='paye');
- openRaw('Fiche cliente',`<div class="prof"><span class="av">${esc(ini(c.nom))}</span><b>${esc(c.nom)}</b><button class="ghost" data-act="edit-client" data-id="${esc(id)}">Modifier</button></div>
+ openRaw('Fiche cliente',`<div class="prof"><span class="av">${esc(ini(c.nom))}</span><b>${esc(c.nom)}${isBL(c)?' ⛔':''}</b><button class="ghost" data-act="edit-client" data-id="${esc(id)}">Modifier</button></div>
  <button class="cta" style="width:100%;margin-bottom:12px" data-act="dossier" data-id="${esc(id)}">Ouvrir le dossier de suivi</button>
  ${c.objectif?`<h3 style="font-size:22px;margin-bottom:6px">${esc(c.objectif)}</h3>`:''}
  <div class="contact">${c.tel?`<a href="tel:${esc(String(c.tel).replace(/\s/g,''))}">${esc(c.tel)}</a>`:'Pas de téléphone'}${c.email?' · '+esc(c.email):''} · ${esc(c.marque||'Les deux marques')}${c.code?' · code '+esc(c.code):''}${c.depuis?' · membre depuis le '+esc(fShort(c.depuis)):''}</div>
@@ -727,7 +743,8 @@ function clientSheet(id){
  <div class="hist">${(c.suivis||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10).map(s=>`<div style="display:block"><b>${esc(fShort(s.date))} · ${esc(s.type)}</b>${s.poids?` · ${esc(s.poids)} kg`:''}<br><span style="color:var(--mute);white-space:pre-wrap">${esc(s.texte)}</span></div>`).join('')||'<div><span style="color:var(--mute)">Aucune note de suivi</span></div>'}</div>
  <h3 style="font-size:17px;margin:16px 0 4px">Historique des séances</h3><div class="hist">${R.slice(0,8).map(r=>`<div data-act="edit-rdv" data-id="${esc(r.id)}" role="button" tabindex="0" style="cursor:pointer"><span>${esc(fShort(r.date))}${r.heure?' · '+esc(r.heure):''} · ${esc(r.svcNom||'Séance')}</span><span class="badge b-${r.statut||'prevu'}">${ST[r.statut||'prevu']}</span></div>`).join('')||'<div><span style="color:var(--mute)">Aucune séance pour l’instant</span></div>'}</div>
  <div class="paybar"><span>${eur(paid)} payés</span><button data-act="new-rdv-for" data-id="${esc(id)}">NOUVEAU RDV</button></div>
- <div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" style="flex:1" data-act="new-pay-for" data-id="${esc(id)}">+ Paiement</button><button class="ghost" style="flex:1" data-act="toggle-abo" data-id="${esc(id)}">${c.abonne?'Arrêter l’abonnement':'Passer en abonnée'}</button></div>`);
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" style="flex:1" data-act="new-pay-for" data-id="${esc(id)}">+ Paiement</button><button class="ghost" style="flex:1" data-act="toggle-abo" data-id="${esc(id)}">${c.abonne?'Arrêter l’abonnement':'Passer en abonnée'}</button></div>
+ ${isBL(c)?`<div style="margin-top:14px;padding:12px;border-radius:14px;background:#FBE9E7;color:#B3261E"><b>⛔ Cliente blacklistée</b>${c.blMotif?' · '+esc(c.blMotif):''}</div><div style="display:flex;gap:8px;margin-top:8px">${c.email?`<button class="ghost" style="flex:1" data-act="bl-mail" data-id="${esc(id)}">✉️ Lui envoyer l’e-mail</button>`:''}<button class="ghost" style="flex:1" data-act="bl-undo" data-id="${esc(id)}">Retirer de la blacklist</button></div>`:`<button class="ghost" style="width:100%;margin-top:14px;color:#B3261E" data-act="bl-ask" data-id="${esc(id)}">⛔ Blacklister cette cliente</button>`}`);
 }
 function payForm(p,preset={}){
  const isNew=!p;p=p||{date:today(),statut:'attente',marque:brand==='all'?'':brand,...preset};
@@ -891,6 +908,17 @@ document.addEventListener('click',e=>{
   put({id:uid(),k:'rdv',client:cid,svc:s?s.id:'',svcNom:s?s.nom:'Séance',date:d,heure:h,duree:60,prix:'',lieu:'Elite Studio',marque:'Elite Studio',statut:d<today()?'fait':'prevu',viaPack:false,notes:'Réservation Eversports'});
   toast(first(cName(cid))+' ajoutée au créneau');return slotSheet(d,h)}
  if(a==='calsync'){syncCal(true);return}
+ if(a==='bl-ask'&&r)return blAsk(id);
+ if(a==='bl-mail'&&r)return blMail(id);
+ if(a==='bl-do'&&r){const doc=items.get('cfg-blacklist')||{id:'cfg-blacklist',k:'cfg',liste:[]},em=(r.email||'').toLowerCase().trim(),L=(doc.liste||[]).filter(x=>!(em&&(x.email||'').toLowerCase().trim()===em)&&x.nom!==r.nom);
+  put({...doc,liste:[...L,{nom:r.nom,email:r.email||'',tel:r.tel||'',ajoute:today(),definitif:true,motif:'Rendez-vous non honoré'}]});
+  put({...r,blacklist:true,blMotif:'Rendez-vous non honoré · '+fShort(today())});
+  const td=today();all('rdv').filter(x=>x.client===id&&x.date>=td&&(x.statut||'prevu')==='prevu'&&!(x.date===td&&x.heure<=new Date().toTimeString().slice(0,5))).forEach(x=>put({...x,statut:'annule'}));
+  toast(first(r.nom)+' est blacklistée');return setTimeout(()=>r.email?blMail(id):clientSheet(id),300)}
+ if(a==='bl-undo'&&r){const doc=items.get('cfg-blacklist');const em=(r.email||'').toLowerCase().trim();if(doc)put({...doc,liste:(doc.liste||[]).filter(x=>!(em&&(x.email||'').toLowerCase().trim()===em)&&x.nom!==r.nom)});const{blacklist,blMotif,...rest}=r;put(rest);toast(first(r.nom)+' retirée de la blacklist');return setTimeout(()=>clientSheet(id),250)}
+ if(a==='bl-send'&&r){const sj=$('#blS')?.value.trim(),tx=$('#blT')?.value.trim();if(!sj||!tx){toast('Objet ou message vide');return}b.disabled=true;b.textContent='Envoi…';
+  (async()=>{try{const{data:{session}}=await window.__sb.auth.getSession();const rr=await fetch(window.ELITE.url+'/functions/v1/mail-coach',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.ELITE.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({client:id,sujet:sj,texte:tx})});const j=await rr.json().catch(()=>({}));
+   if(j.ok){toast('E-mail envoyé à '+first(r.nom));put({...items.get(id),blMail:today()});return setTimeout(()=>clientSheet(id),300)}toast(j.msg||'L’e-mail n’est pas parti')}catch(e){toast('L’e-mail n’est pas parti')}b.disabled=false;b.textContent='Envoyer l’e-mail'})();return}
  if(a==='toggle-abo'&&r){put({...r,abonne:!r.abonne,aboDepuis:r.abonne?r.aboDepuis:today()});toast(r.abonne?'Abonnement arrêté':'Cliente passée en abonnement illimité');return setTimeout(()=>clientSheet(id),250)}
  if(a==='relance-pack'&&r){const P=PACKS;const txt=`Coucou ${first(r.nom)} 🤍\n\n${(+r.pack||0)===0?'Ton pack de séances est terminé':'Il te reste une dernière séance sur ton pack'} ! Bravo pour ta régularité 💪\n\nPour continuer au studio, tu peux reprendre un pack ici :\n• 5 séances (250 €) : ${P.p5}\n• 10 séances (450 €) : ${P.p10}\n• 20 séances (750 €) : ${P.p20}\n\nOu passer à l'abonnement illimité à 350 €/mois : ${P.abo}\n\nÀ très vite,\nMarjorie – Elite Studio`;return waOne(r,txt)}
  if(a==='edit-slots'){editSlots=!editSlots;return render()}

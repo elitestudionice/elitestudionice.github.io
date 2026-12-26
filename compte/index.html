@@ -1946,6 +1946,8 @@ const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutr
 let serieChargee = false;
 async function route(){
  if (!user) return;
+ if (route.bl === undefined) { try { const { data } = await sb.rpc('moi_blacklist'); route.bl = data === true; } catch (e) { route.bl = false; } }
+ if (route.bl) { $('#tabs').classList.add('hidden'); app.innerHTML = `<div class="ptitle"><h1>Accès fermé</h1></div><section class="card"><p style="margin:0">Ton accès à l'espace Elite Studio a été fermé.</p></section>`; return; }
  if (!profil?.objectif || !profil?.consentement_sante) return profilForm(true);
  if (!profil.decharge) return santeForm();
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';

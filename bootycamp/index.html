@@ -67,7 +67,7 @@ async function vue(){
   const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Envoi…';
   const row = { evenement: EVT, nom: document.getElementById('nom').value.trim(), tel: document.getElementById('tel').value.trim(), email: document.getElementById('em').value.trim() || null, creneau: cr || null, accomp: acc, invite_nom: acc ? (document.getElementById('inv').value.trim() || null) : null, apero: ap, apero_nb: ap ? +document.getElementById('nb').value : 0 };
   const { error } = await sb.from('evt_inscriptions').insert(row);
-  if (error) { b.disabled = false; b.textContent = "Je m'inscris ✨"; return alert(/COMPLET/.test(error.message) ? "Oups, cette session vient d'être complète. Choisis-en une autre." : "L'inscription n'a pas marché, réessaie."); }
+  if (error) { b.disabled = false; b.textContent = "Je m'inscris ✨"; return alert(/COMPLET/.test(error.message) ? "Oups, cette session vient d'être complète. Choisis-en une autre." : /INDISPONIBLE/.test(error.message) ? "L'inscription n'est pas possible." : "L'inscription n'a pas marché, réessaie."); }
   app.innerHTML = `<div class="card ok"><h1>C'est noté ${esc(row.nom.split(' ')[0])} ! 🍑</h1><p>${row.creneau ? `Bootycamp à <b>${row.creneau.replace(':00', 'h')}</b>${row.accomp ? ' avec ' + esc(row.invite_nom || 'une personne') : ''}` : 'Pas de Bootycamp'}${row.apero ? ` · apéritif à <b>20h</b> (${row.apero_nb} personne${row.apero_nb > 1 ? 's' : ''})` : ''}.</p><p>Rendez-vous le <b>mercredi 6 janvier</b> à Elite Studio, 2 rue Lascaris à Nice. Prévois une tenue de sport et une bouteille d'eau 💧</p><p class="note">Un empêchement ? Préviens Marjorie au 06 31 70 52 84.</p></div>`; };
 }
 vue();
