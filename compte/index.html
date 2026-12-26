@@ -1735,12 +1735,17 @@ async function musiqueView(){
  <section class="card"><h2>Mes styles préférés</h2><div class="chips" id="mG">${MUS_G.map(x => `<button type="button" class="chip" aria-pressed="${g.has(x)}" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>
  <section class="card"><h2>Mon énergie</h2><div class="chips" id="mE">${MUS_E.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${en === v}" data-e="${v}">${l}</button>`).join('')}</div></section>
  <section class="card"><h2>Mes artistes préférés</h2><input id="mA" placeholder="Ex. Beyoncé, Aya Nakamura, David Guetta" value="${esc(m?.artistes || '')}" aria-label="Mes artistes préférés">
-  <h2 style="margin-top:16px">Ma playlist</h2><input id="mL" type="url" inputmode="url" placeholder="Colle le lien de ta playlist" value="${esc(m?.lien || '')}" aria-label="Lien de ma playlist">
-  <p class="note" style="margin:6px 0 0">Spotify, Apple Music, Deezer ou YouTube : ouvre ta playlist → <b>Partager</b> → <b>Copier le lien</b>, puis colle-le ici.</p>
+  <h2 style="margin-top:16px">Ma playlist</h2>
+  <p class="note" style="margin:0 0 8px">1. Ouvre ton appli musique et va sur ta playlist → <b>Partager</b> → <b>Copier le lien</b>.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><a class="btn small" style="width:auto;background:#1DB954;color:#fff" href="spotify:" rel="noopener">Ouvrir Spotify</a><a class="btn small" style="width:auto;background:#FA243C;color:#fff" href="music://" rel="noopener">Ouvrir Apple Music</a><a class="btn small" style="width:auto;background:#A238FF;color:#fff" href="deezer://" rel="noopener">Ouvrir Deezer</a></div>
+  <p class="note" style="margin:0 0 8px">2. Reviens ici et appuie sur <b>Coller mon lien</b>.</p>
+  <div style="display:flex;gap:8px"><input id="mL" type="url" inputmode="url" placeholder="Lien de ta playlist" value="${esc(m?.lien || '')}" aria-label="Lien de ma playlist" style="flex:1;min-width:0"><button type="button" class="btn small" id="mPaste" style="width:auto;flex:none">📋 Coller mon lien</button></div>
+  <p class="note" id="mLok" style="margin:6px 0 0">${m?.lien ? '✓ Playlist enregistrée · <a href="' + esc(m.lien) + '" target="_blank" rel="noopener">l\'écouter</a>' : 'Spotify, Apple Music, Deezer ou YouTube.'}</p>
   <h2 style="margin-top:16px">Ce que je ne veux pas entendre</h2><input id="mX" placeholder="Ex. pas de rock, pas de musique triste" value="${esc(m?.eviter || '')}" aria-label="Ce que je ne veux pas entendre"></section>
  <button class="btn" type="button" id="mSave">Enregistrer ma musique</button>`;
  $('#mG').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? g.add(b.dataset.g) : g.delete(b.dataset.g); };
  $('#mE').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; en = en === b.dataset.e ? '' : b.dataset.e; $('#mE').querySelectorAll('[data-e]').forEach(x => x.setAttribute('aria-pressed', x.dataset.e === en)); };
+ $('#mPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); const u = (t.match(/https?:\/\/\S+/) || [])[0]; if (!u) { toast('Copie d\'abord le lien de ta playlist'); return; } $('#mL').value = u; $('#mLok').textContent = /spotify|apple|deezer|youtu/.test(u) ? '✓ Lien collé, pense à enregistrer' : 'Lien collé : vérifie que c\'est bien ta playlist'; } catch (e) { $('#mL').focus(); toast('Appuie longuement dans la case puis « Coller »'); } };
  $('#mSave').onclick = async () => {
   let lien = $('#mL').value.trim(); const mt = lien.match(/https?:\/\/\S+/); lien = mt ? mt[0] : '';
   if ($('#mL').value.trim() && !lien) { toast('Le lien de la playlist ne semble pas valide'); return; }
