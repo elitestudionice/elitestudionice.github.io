@@ -370,6 +370,7 @@ function slotSheet(d,h){
  openRaw(fDay(d).replace(/^./,c=>c.toUpperCase())+' · '+h,`<div class="stats" style="grid-template-columns:repeat(2,1fr);margin-top:0"><div><b>${n}/${cap}</b><small>Places réservées</small></div><div><b>${Math.max(0,cap-n)}</b><small>Places libres</small></div></div>
  ${ext?`<div class="asg"><div class="f"><label>${ext} place${ext>1?'s':''} réservée${ext>1?'s':''} sur Eversports, sans nom : qui est-ce ?</label><select id="asg-c">${clientOpts().filter(o=>o[0]!=='__new').map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div><button class="cta" data-act="assign" data-d="${d}" data-h="${h}">Attribuer</button></div>`:''}
  ${b.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${b.map(r=>rdvRow(r)).join('')}</div>`:'<p class="note">Personne n’a encore réservé ce créneau.</p>'}
+ ${musBlock([...new Set(b.filter(r=>r.statut!=='annule').map(r=>r.client))],'Musique du créneau')}
  <div class="paybar"><span>${n>=cap&&cap?'Complet':Math.max(0,cap-n)+' libre'+(cap-n>1?'s':'')}</span><button data-act="book" data-d="${d}" data-h="${h}">RÉSERVER UNE CLIENTE</button></div>`);
 }
 function slotDaySheet(){
@@ -391,6 +392,13 @@ const Q={};
 const queue=(id,fn)=>{Q[id]=(Q[id]||Promise.resolve()).then(fn).catch(e=>toast(e&&e.code==='quota_exceeded'?'Espace plein : supprime d’anciennes données.':'Enregistrement impossible pour le moment.'))};
 const persist=()=>ls.set('mt-data',JSON.stringify([...items.values()]));
 // inscrites dans l'appli → fiches clientes (pour pouvoir leur créditer des séances)
+let MUSQ=new Map();
+async function loadMusique(){try{const sb=window.__sb;if(!sb)return;const[{data:M},{data:P}]=await Promise.all([sb.from('musique').select('*'),sb.from('profils').select('id,email')]);if(!M)return;const em=new Map((P||[]).map(p=>[p.id,(p.email||'').toLowerCase().trim()]));const m=new Map();M.forEach(x=>{const e=em.get(x.user_id);if(e)m.set(e,x)});MUSQ=m}catch(e){}}
+const musOf=id=>{const c=items.get(id);if(!c)return null;if(String(c.id).startsWith('app-')){for(const v of MUSQ.values())if('app-'+v.user_id===c.id)return v}return MUSQ.get((c.email||'').toLowerCase().trim())||null};
+const MUS_EN={douce:'🌙 Douce',motivante:'🔥 Motivante',afond:'⚡ À fond'};
+const musLink=u=>/spotify/.test(u)?'Spotify':/apple/.test(u)?'Apple Music':/deezer/.test(u)?'Deezer':/youtu/.test(u)?'YouTube':'Playlist';
+function musBlock(ids,titre){const L=ids.map(id=>[id,musOf(id)]).filter(x=>x[1]);if(!L.length)return '';
+ return `<h3 style="font-size:17px;margin:14px 0 6px">🎧 ${titre}</h3><div class="hist">${L.map(([id,m])=>`<div style="display:block"><b>${ids.length>1?esc(first(cName(id)))+' · ':''}${esc((m.genres||[]).join(', ')||'Pas de style choisi')}</b>${m.energie?' · '+esc(MUS_EN[m.energie]||m.energie):''}${m.artistes?`<br><span style="color:var(--mute)">Aime : ${esc(m.artistes)}</span>`:''}${m.eviter?`<br><span style="color:var(--mute)">À éviter : ${esc(m.eviter)}</span>`:''}${m.lien&&/^https?:\/\//.test(m.lien)?`<br><a class="mini" style="display:inline-flex;align-items:center;margin-top:6px;text-decoration:none;color:inherit" href="${esc(m.lien)}" target="_blank" rel="noopener">▶ Ouvrir sur ${musLink(m.lien)}</a>`:''}</div>`).join('')}</div>`}
 async function syncInscrites(){
  try{
   const sb=window.__sb,{data:P,error}=await sb.from('profils').select('id,email,prenom,nom,telephone');if(error||!P)return;
@@ -709,6 +717,7 @@ function clientSheet(id){
  ${c.objectif?`<h3 style="font-size:22px;margin-bottom:6px">${esc(c.objectif)}</h3>`:''}
  <div class="contact">${c.tel?`<a href="tel:${esc(String(c.tel).replace(/\s/g,''))}">${esc(c.tel)}</a>`:'Pas de téléphone'}${c.email?' · '+esc(c.email):''} · ${esc(c.marque||'Les deux marques')}${c.code?' · code '+esc(c.code):''}${c.depuis?' · membre depuis le '+esc(fShort(c.depuis)):''}</div>
  ${c.notes?`<p style="white-space:pre-wrap;margin:12px 0 0">${esc(c.notes)}</p>`:''}
+ ${musBlock([id],'Sa musique')}
  <div class="stats"><div><b>${done}</b><small>Séances faites</small></div><button type="button" class="upbtn" ${up?'':'disabled'} aria-expanded="false" onclick="const l=document.getElementById('upL');l.hidden=!l.hidden;this.setAttribute('aria-expanded',!l.hidden)"><b>${up}</b><small>À venir ${up?'▾':''}</small>${(()=>{const n=R.filter(r=>r.date>=td&&(r.statut||'prevu')==='prevu').sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')))[0];return n?`<small class="nxt">${esc(fShort(n.date))}${n.heure?' · '+esc(n.heure):''}</small>`:''})()}</button><div><b>${c.abonne?'∞':(+c.pack||0)}</b><small>${c.abonne?'Abonnée':'Restant pack'}</small></div></div>
  <div id="upL" hidden>${(()=>{const U=R.filter(r=>r.date>=td&&(r.statut||'prevu')==='prevu').sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));return U.length?`<h3 style="font-size:17px;margin:0 0 6px">Séances à venir</h3><div class="list" style="box-shadow:none;border:1px solid var(--line);margin-bottom:12px">${U.map(r=>rdvRow(r,true)).join('')}</div>`:''})()}</div>
  ${!c.abonne&&(+c.pack||0)<=1?`<button class="cta" style="width:100%;margin:4px 0 12px" data-act="relance-pack" data-id="${esc(id)}">${(+c.pack||0)===0?'Pack terminé · Relancer pack':'Dernière séance · Relancer pack'}</button>`:''}
@@ -1043,7 +1052,7 @@ render();
   mode='db';assetsNS=null;
   $('#sync').textContent='Chargement…';
   const all=[];for(let f=0;;f+=1000){const{data,error}=await sb.from('gestion').select('id,data').range(f,f+999);if(error){$('#sync').textContent='Chargement impossible. Vérifie ta connexion.';return}all.push(...data);if(data.length<1000)break}
-  items=new Map(all.map(r=>[r.id,{...r.data,id:r.id}]));$('#sync').textContent='';setTimeout(syncInscrites,1500);
+  items=new Map(all.map(r=>[r.id,{...r.data,id:r.id}]));$('#sync').textContent='';setTimeout(syncInscrites,1500);setTimeout(loadMusique,1200);
   const repaint=()=>{if(!$('#sheet').classList.contains('on')||!$('#sf'))render();else{chrome();paintView()}};
   repaint();
   let t=null;

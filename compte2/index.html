@@ -908,6 +908,7 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
   ${N < new Date(2027, 0, 7) ? B('#evenement', '🍑', 'Bootycamp · 6 janvier', 'Invitation & inscription') : ''}
   ${B('#douleur', '🩹', 'J\'ai une douleur', 'Conseils, suivi, Marjorie prévenue')}
+  ${B('#musique', '🎧', 'Ma musique au studio', 'Ta playlist et tes goûts pendant les séances')}
   ${FINAN ? B('#finannee', '✨', 'Je suis reconnaissante', 'Mon bilan 2026 & mes intentions 2027') : ''}
  </nav>
  <nav class="card menu" aria-label="Studio" style="margin-top:14px">
@@ -1710,6 +1711,30 @@ async function santeView(){
  const g = $('#sGo'); if (g) g.onclick = async () => { try { await navigator.clipboard.writeText(lienPerso); } catch (e) {} };
 }
 
+/* ---------- Ma musique ---------- */
+const MUS_G = ['Pop', 'Rap / Hip-hop', 'R&B', 'Électro / House', 'Reggaeton / Latino', 'Afro / Amapiano', 'Dancehall', 'Rock', 'Techno', 'Variété française', 'Années 80-90', 'Années 2000', 'Disco / Funk', 'Peu importe'];
+const MUS_E = [['douce', '🌙 Douce'], ['motivante', '🔥 Motivante'], ['afond', '⚡ À fond']];
+async function musiqueView(){
+ const { data: m } = await sb.from('musique').select('*').eq('user_id', user.id).maybeSingle();
+ const g = new Set(m?.genres || []); let en = m?.energie || '';
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a><div class="ptitle"><h1>🎧 Ma musique au studio</h1></div>
+ <section class="card"><p style="margin:0">Dis à Marjorie ce qui te fait vibrer : pendant tes séances, elle met <b>ta</b> musique. Pour les séances à plusieurs, elle mélange les goûts de tout le monde 🎶</p></section>
+ <section class="card"><h2>Mes styles préférés</h2><div class="chips" id="mG">${MUS_G.map(x => `<button type="button" class="chip" aria-pressed="${g.has(x)}" data-g="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>
+ <section class="card"><h2>Mon énergie</h2><div class="chips" id="mE">${MUS_E.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${en === v}" data-e="${v}">${l}</button>`).join('')}</div></section>
+ <section class="card"><h2>Mes artistes préférés</h2><input id="mA" placeholder="Ex. Beyoncé, Aya Nakamura, David Guetta" value="${esc(m?.artistes || '')}" aria-label="Mes artistes préférés">
+  <h2 style="margin-top:16px">Ma playlist</h2><input id="mL" type="url" inputmode="url" placeholder="Colle le lien de ta playlist" value="${esc(m?.lien || '')}" aria-label="Lien de ma playlist">
+  <p class="note" style="margin:6px 0 0">Spotify, Apple Music, Deezer ou YouTube : ouvre ta playlist → <b>Partager</b> → <b>Copier le lien</b>, puis colle-le ici.</p>
+  <h2 style="margin-top:16px">Ce que je ne veux pas entendre</h2><input id="mX" placeholder="Ex. pas de rock, pas de musique triste" value="${esc(m?.eviter || '')}" aria-label="Ce que je ne veux pas entendre"></section>
+ <button class="btn" type="button" id="mSave">Enregistrer ma musique</button>`;
+ $('#mG').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? g.add(b.dataset.g) : g.delete(b.dataset.g); };
+ $('#mE').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; en = en === b.dataset.e ? '' : b.dataset.e; $('#mE').querySelectorAll('[data-e]').forEach(x => x.setAttribute('aria-pressed', x.dataset.e === en)); };
+ $('#mSave').onclick = async () => {
+  let lien = $('#mL').value.trim(); const mt = lien.match(/https?:\/\/\S+/); lien = mt ? mt[0] : '';
+  if ($('#mL').value.trim() && !lien) { toast('Le lien de la playlist ne semble pas valide'); return; }
+  const { error } = await sb.from('musique').upsert({ user_id: user.id, genres: [...g], energie: en || null, artistes: $('#mA').value.trim() || null, eviter: $('#mX').value.trim() || null, lien: lien || null, maj: new Date().toISOString() });
+  if (error) { toast('Oups, réessaie'); return; } toast('C\'est noté 🎶 Marjorie a ta musique'); location.hash = '#accueil'; };
+}
+
 /* ---------- Parrainage ---------- */
 function parrainView(){
  const code = profil.code_parrain || '', lien = `https://elitestudionice.fr/?parrain=${code}`;
@@ -1837,7 +1862,7 @@ function guide(force){
  if (!force && !unefois('guide-v3')) return;
  const L = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
  const P = [['👋', 'Bienvenue dans ton appli Elite Studio', "Tout ton coaching avec Marjorie, au même endroit. Voici en quelques écrans tout ce que tu peux y faire. Tu pourras revoir ce guide quand tu veux depuis « Mon espace »."],
-  ['🏠', 'Mon espace', L(["Tes <b>messages</b> avec Marjorie : écris-lui quand tu veux", "🩹 <b>J'ai une douleur</b> : des conseils adaptés, le suivi de ta douleur, et Marjorie est prévenue pour adapter tes séances", "Ton <b>pack</b> et tes <b>séances restantes</b>", "Ton <b>bilan du samedi</b> : énergie, sommeil, moral, faim", "Le <b>défi du moment</b> et son classement", "Le <b>parrainage</b> : une séance offerte pour toi et ton amie", "Tes <b>rappels</b> sur ton téléphone et ton <b>profil</b>"])],
+  ['🏠', 'Mon espace', L(["Tes <b>messages</b> avec Marjorie : écris-lui quand tu veux", "🩹 <b>J'ai une douleur</b> : des conseils adaptés, le suivi de ta douleur, et Marjorie est prévenue pour adapter tes séances", "🎧 <b>Ma musique au studio</b> : tes styles, tes artistes et ta playlist pour tes séances", "Ton <b>pack</b> et tes <b>séances restantes</b>", "Ton <b>bilan du samedi</b> : énergie, sommeil, moral, faim", "Le <b>défi du moment</b> et son classement", "Le <b>parrainage</b> : une séance offerte pour toi et ton amie", "Tes <b>rappels</b> sur ton téléphone et ton <b>profil</b>"])],
   ['📅', 'Réserver', L(["Choisis ton <b>créneau</b> en un tap", "Ton pack est <b>décompté tout seul</b>", "Annulation possible jusqu'à <b>24 h avant</b>", "Achète ou renouvelle ton <b>pack</b> directement", "Une <b>liste d'attente</b> si le créneau est complet"])],
   ['📔', 'Mon journal', L(["Ton <b>objectif calories et macros</b> du jour, calculé pour toi", "Ton <b>humeur</b>, ton <b>eau</b>, ton <b>sommeil</b>, ta gratitude", "Tes <b>pas et calories brûlées</b>, remplis tout seuls depuis ton iPhone", "Ta <b>série de jours</b> 🔥 : ne la casse pas !"])],
   ['📸', 'Mes repas en 3 secondes', L(["<b>Scanne ton assiette</b> : l'appli estime calories et macros", "<b>Scanne le code-barres</b> d'un produit (plus de 3 millions référencés)", "Ou <b>cherche un aliment</b> : la base de données est intégrée", "Tout se range dans ton journal, Marjorie le voit"])],
@@ -1917,7 +1942,7 @@ async function runningView(){
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil', douleur: 'accueil', evenement: 'accueil' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil', douleur: 'accueil', evenement: 'accueil', musique: 'accueil' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1928,7 +1953,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView, douleur: () => douleurView(a), evenement: evenementView };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView, douleur: () => douleurView(a), evenement: evenementView, musique: musiqueView };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
