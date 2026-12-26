@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bootycamp & soirée de lancement · 6 janvier · Elite Studio</title>
+<meta name="description" content="Marjorie et Sarah t'invitent au lancement de leur collaboration à Elite Studio : Bootycamp à 17h, 18h et 19h, puis apéritif d'inauguration à 20h. Mercredi 6 janvier 2027, Nice.">
+<meta property="og:title" content="Bootycamp & soirée de lancement · mercredi 6 janvier">
+<meta property="og:description" content="Sessions à 17h, 18h, 19h (20 places) et apéritif à 20h · Elite Studio, 2 rue Lascaris, Nice">
+<meta property="og:image" content="https://elitestudionice.fr/evenements/bootycamp-2027.jpg">
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2E2726;--acc:#93665F;--bg:#E2D1C5;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Urbanist,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+img.inv{width:100%;border-radius:20px;display:block;margin-bottom:14px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+h1{font-family:'Playfair Display',Georgia,serif;font-size:26px;margin:4px 0 8px}h2{font-size:18px;margin:0 0 6px}
+.note{font-size:13px;color:#76696A}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chips label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(147,102,95,.3);border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer}
+.chips input{display:none}.chips label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.f{margin:10px 0}.f label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(147,102,95,.3);font:inherit;background:#FBF7F5}
+.btn{display:block;width:100%;background:var(--acc);color:#fff;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.ok{border:2px solid var(--acc)}
+.foot{text-align:center;font-size:13px;color:#76696A;margin-top:14px}
+.foot a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+ <img class="inv" src="/evenements/bootycamp-2027.jpg" alt="Invitation : Bootycamp et soirée de lancement, mercredi 6 janvier 2027 à Elite Studio, 2 rue Lascaris à Nice. Sessions à 17h, 18h et 19h, apéritif à 20h.">
+ <div id="app"><div class="card"><p>Chargement…</p></div></div>
+ <p class="foot">Déjà cliente ? Inscris-toi directement dans <a href="/compte/#evenement">ton appli Elite Studio</a>.</p>
+</main>
+<script src="/compte/config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: false } });
+const EVT = 'bootycamp-2027-01-06', CAP = 20, app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function vue(){
+ const { data } = await sb.rpc('evt_places', { ev: EVT });
+ const pris = Object.fromEntries((data || []).map(x => [x.creneau, x.pris]));
+ app.innerHTML = `<form id="f">
+ <div class="card"><h1>Je m'inscris ✨</h1><p class="note" style="margin:0">Mercredi 6 janvier 2027 · Elite Studio, 2 rue Lascaris, Nice</p>
+  <div class="f"><label for="nom">Prénom et nom</label><input id="nom" type="text" required autocomplete="name"></div>
+  <div class="f"><label for="tel">Téléphone</label><input id="tel" type="tel" required autocomplete="tel" placeholder="06 …"></div>
+  <div class="f"><label for="em">E-mail (facultatif)</label><input id="em" type="email" autocomplete="email"></div></div>
+ <div class="card"><h2>🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">20 places par session.</p>
+  <div class="chips">${['17:00', '18:00', '19:00'].map(c => { const r = CAP - (pris[c] || 0); return `<label><input type="radio" name="cr" value="${c}" ${r <= 0 ? 'disabled' : ''}>${c.replace(':00', 'h')} · ${r <= 0 ? 'complet' : r + ' place' + (r > 1 ? 's' : '')}</label>`; }).join('')}<label><input type="radio" name="cr" value="">Juste l'apéritif</label></div>
+  <div class="chips"><label><input type="radio" name="acc" value="0" checked>Je viens seule</label><label><input type="radio" name="acc" value="1">Je viens avec quelqu'un</label></div>
+  <div class="f" id="fi" style="display:none"><label for="inv">Son prénom</label><input id="inv" type="text"></div></div>
+ <div class="card"><h2>🥂 Apéritif d'inauguration · 20h</h2><p class="note" style="margin:0">Ouvert à tous, même sans participer au cours.</p>
+  <div class="chips"><label><input type="radio" name="ap" value="1" checked>Je viens à l'apéro</label><label><input type="radio" name="ap" value="0">Pas pour moi</label></div>
+  <div class="f"><label for="nb">Nous serons (toi comprise)</label><select id="nb">${[1, 2, 3, 4, 5, 6].map(n => `<option>${n}</option>`).join('')}</select></div></div>
+ <button class="btn" type="submit">Je m'inscris ✨</button><p class="note" style="text-align:center">Tes coordonnées servent uniquement à organiser l'événement.</p></form>`;
+ document.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { document.getElementById('fi').style.display = document.querySelector('[name=acc]:checked').value === '1' ? '' : 'none'; });
+ document.getElementById('f').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target), cr = F.get('cr');
+  if (cr === null) return alert("Choisis ta session (ou « Juste l'apéritif »).");
+  const acc = cr ? +F.get('acc') : 0, ap = F.get('ap') === '1';
+  if (!cr && !ap) return alert("Choisis au moins une session ou l'apéritif 😉");
+  const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Envoi…';
+  const row = { evenement: EVT, nom: document.getElementById('nom').value.trim(), tel: document.getElementById('tel').value.trim(), email: document.getElementById('em').value.trim() || null, creneau: cr || null, accomp: acc, invite_nom: acc ? (document.getElementById('inv').value.trim() || null) : null, apero: ap, apero_nb: ap ? +document.getElementById('nb').value : 0 };
+  const { error } = await sb.from('evt_inscriptions').insert(row);
+  if (error) { b.disabled = false; b.textContent = "Je m'inscris ✨"; return alert(/COMPLET/.test(error.message) ? "Oups, cette session vient d'être complète. Choisis-en une autre." : "L'inscription n'a pas marché, réessaie."); }
+  app.innerHTML = `<div class="card ok"><h1>C'est noté ${esc(row.nom.split(' ')[0])} ! 🍑</h1><p>${row.creneau ? `Bootycamp à <b>${row.creneau.replace(':00', 'h')}</b>${row.accomp ? ' avec ' + esc(row.invite_nom || 'une personne') : ''}` : 'Pas de Bootycamp'}${row.apero ? ` · apéritif à <b>20h</b> (${row.apero_nb} personne${row.apero_nb > 1 ? 's' : ''})` : ''}.</p><p>Rendez-vous le <b>mercredi 6 janvier</b> à Elite Studio, 2 rue Lascaris à Nice. Prévois une tenue de sport et une bouteille d'eau 💧</p><p class="note">Un empêchement ? Préviens Marjorie au 06 31 70 52 84.</p></div>`; };
+}
+vue();
+</script>
+</body>
+</html>

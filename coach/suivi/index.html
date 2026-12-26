@@ -466,7 +466,7 @@ async function contenusView(){
  const [{ data: rec }, { data: vid }] = await Promise.all([sb.from('recettes').select('*').order('cree_le', { ascending: false }), sb.from('videos').select('*').order('cree_le', { ascending: false })]);
  const R0 = rec || [], V0 = vid || [], DP = await defisProgsHTML() + await dietesAttenteHTML();
  const AT = await aTournerHTML();
- app.innerHTML = `<h1>Contenus</h1><p class="sub">Ce que tu ajoutes ici apparaît tout de suite dans l'appli des clientes : programmes, défis, vidéos et recettes.</p>${AT}${DP}
+ app.innerHTML = `<h1>Contenus</h1><p class="sub">Ce que tu ajoutes ici apparaît tout de suite dans l'appli des clientes : programmes, défis, vidéos et recettes.</p><a class="card" href="#evenement" style="display:block;text-decoration:none;color:inherit"><b>🍑 Bootycamp du 6 janvier : voir les inscriptions ›</b></a>${AT}${DP}
  <details class="card" id="dV"><summary>➕ Ajouter une vidéo</summary>
   <form id="fV"><div class="f"><label for="vT">Titre</label><input id="vT" required placeholder="Ex. : Gainage 10 minutes"></div>
    <div class="grid2"><div class="f"><label for="vC">Catégorie</label><select id="vC">${opt(VCATS)}</select></div><div class="f"><label for="vL">Où</label><select id="vL">${opt(LIEUX)}</select></div></div>
@@ -509,6 +509,18 @@ async function contenusView(){
  app.querySelectorAll('[data-dr]').forEach(b => b.onclick = async () => { if (!confirm("Retirer cette recette de l'appli ?")) return; await sb.from('recettes').delete().eq('id', b.dataset.dr); toast('Recette retirée'); contenusView(); });
 }
 
+async function evenementView(){
+ const { data } = await sb.from('evt_inscriptions').select('*').eq('evenement', 'bootycamp-2027-01-06').eq('annule', false).order('cree_le');
+ const L = data || [], C = ['17:00', '18:00', '19:00'];
+ const nb = c => L.filter(x => x.creneau === c).reduce((n, x) => n + 1 + (x.accomp || 0), 0), apero = L.filter(x => x.apero).reduce((n, x) => n + (x.apero_nb || 1), 0);
+ const ligne = x => `<div class="kv"><span><b>${esc(x.nom || x.email || '—')}</b>${x.accomp ? ' + ' + esc(x.invite_nom || '1 personne') : ''}${x.user_id ? '' : ' <span class="pill">hors appli</span>'}<br><span class="note">${[x.tel, x.email].filter(Boolean).map(esc).join(' · ')}${x.apero ? ' · 🥂 apéro (' + (x.apero_nb || 1) + ')' : ''}</span></span></div>`;
+ app.innerHTML = `<h1>🍑 Bootycamp · 6 janvier</h1><p class="sub">Inscriptions en direct, depuis l'appli et le lien public. 20 places par session.</p>
+ <div class="kpis">${C.map(c => `<div class="kpi"><small>${c.replace(':00', 'h')}</small><b>${nb(c)}/20</b></div>`).join('')}<div class="kpi"><small>Apéritif 20h</small><b>${apero}</b></div></div>
+ <div class="card"><p style="margin:0 0 6px"><b>Lien d'inscription à partager</b> (pour celles qui n'ont pas l'appli) :</p><p style="margin:0"><a href="https://elitestudionice.fr/bootycamp/" target="_blank" rel="noopener">elitestudionice.fr/bootycamp</a></p></div>
+ ${C.map(c => `<div class="card"><h2>${c.replace(':00', 'h')} · ${nb(c)} personne${nb(c) > 1 ? 's' : ''}</h2>${L.filter(x => x.creneau === c).map(ligne).join('') || '<p class="note">Personne pour l\'instant.</p>'}</div>`).join('')}
+ <div class="card"><h2>🥂 Apéritif seulement</h2>${L.filter(x => !x.creneau).map(ligne).join('') || '<p class="note">Personne pour l\'instant.</p>'}</div>`;
+}
+
 async function route(){
  if (!user) return;
  const h = location.hash.slice(1) || 'clientes', tab = h.startsWith('c/') ? 'clientes' : h;
@@ -517,7 +529,7 @@ async function route(){
  badges();
  try {
   if (h.startsWith('c/')) await ficheView(h.slice(2));
-  else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else if (tab === 'contenus') await contenusView(); else await clientesView();
+  else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else if (tab === 'contenus') await contenusView(); else if (tab === 'evenement') await evenementView(); else await clientesView();
  } catch (e) { console.error(e); app.innerHTML = '<h1>Oups</h1><p class="sub">Chargement impossible. Vérifie ta connexion.</p><p class="sub" style="font-size:12px;opacity:.6">' + esc(String(e && e.message || e)).slice(0, 200) + '</p>'; }
  window.scrollTo(0, 0);
 }

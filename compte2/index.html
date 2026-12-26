@@ -488,7 +488,7 @@ async function reserverView(){
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Réserver</h1></div>
  ${N0 < new Date(2026, 11, 26) ? `<div class="offre evt"><b>🎄 Le studio est en vacances le 25 décembre</b><span>Pas de séance ce jour-là. Bonne fête à tous ! ✨</span></div>` : ''}
  ${offre ? `<a class="offre" href="#packs"><b>${offre[0]}</b><i aria-hidden="true">›</i><span>${offre[1]}</span></a>` : ''}
- ${N0 < new Date(2027, 0, 7) ? `<div class="offre evt"><b>📅 Prochain événement : mercredi 6 janvier</b><span>Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent bientôt, tu verras ! ✨</span></div>` : ''}
+ ${N0 < new Date(2027, 0, 7) ? `<a class="offre evt" href="#evenement"><b>🍑 Bootycamp & soirée de lancement · mercredi 6 janvier</b><span>Sessions à 17h, 18h et 19h (20 places), apéritif à 20h. Touche ici pour t'inscrire ✨</span></a>` : ''}
  <a class="offre par" href="#parrain"><b>👭 Invite une amie</b><i aria-hidden="true">›</i><span>Quand elle prend son premier pack, vous recevez chacune une séance offerte.</span></a>
  ${aVenir?.length ? `<section class="card"><h2>Mes prochaines séances</h2>${aVenir.map(x => { const tard = new Date(x.debut).getTime() - Date.now() < 24 * 3600e3; return `<div class="kv"><span><b>${esc(fDT(x.debut))}</b></span>${tard ? '<span class="note" style="text-align:right">Moins de 24 h :<br>écris à Marjorie</span>' : `<span><button class="btn ghost small" type="button" data-solo="${esc(x.id)}" data-on="${x.solo ? '0' : '1'}" style="margin-right:6px">${x.solo ? '🔒 En solo' : 'Passer en solo'}</button><button class="btn ghost small" type="button" data-annul="${esc(x.id)}" data-quand="${esc(fDT(x.debut))}">Annuler</button></span>`}</div>`; }).join('')}<p class="note" style="margin:8px 0 0">« Passer en solo » : le créneau est pour toi seule, personne d'autre ne peut s'y inscrire. Annulation gratuite jusqu'à 24 h avant. <a href="#reservations">Liste d'attente</a></p></section>` : ''}
  <p class="sub">Choisis ta séance, puis ton jour et ton heure. 📱 Rappel par SMS 24 h avant.</p>
@@ -876,7 +876,7 @@ async function accueilView(){
  const N = new Date(), slides = [];
  if (FINAN) slides.push(['✨ <span class="or27">2027 is coming</span>', 'Gratitude, fiertés de 2026 et intentions pour 2027 : ta fin d\'année en 3 minutes.', 'Je fais mon bilan de l\'année', '#finannee']);
  if (N < new Date(2027, 0, 16)) slides.push(['🥗 Nouvelles recettes en ligne', '30 nouvelles recettes healthy : petit-déj, plats, snacks, desserts et boissons, avec calories et macros.', 'Je découvre', '#nutrition']);
- if (N < new Date(2027, 0, 7)) slides.push(['Événement · mercredi 6 janvier', 'Booty & bandes de résistance, sur 3 créneaux. Les invitations arrivent très bientôt !', 'Bientôt', '#reserver']);
+ if (N < new Date(2027, 0, 7)) slides.unshift(['🍑 Bootycamp & soirée de lancement', 'Mercredi 6 janvier avec Marjorie et Sarah : sessions à 17h, 18h, 19h, puis apéritif à 20h.', 'Je m\'inscris', '#evenement']);
  if (N < new Date(2027, 0, 16)) slides.push(['🏆 Défi du moment · jusqu\'au 15 janvier', '100 burpees en moins de 7 minutes, et gagne ton shaker protéiné !', 'Je relève le défi', '>defi']);
  slides.push(['Bientôt : Bikini Body', "Un programme d'un mois, au studio ou à la maison avec les vidéos de Marjorie.", 'Découvrir', '#entrainement']);
  slides.push(['Mon journal', 'Pas, eau, sommeil, humeur : 30 secondes par jour pour rester régulière.', "J'y vais", '#journal']);
@@ -906,6 +906,7 @@ ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟�
  <nav class="bubbles" aria-label="Mon espace">
   ${B('#reservations', '🗓️', 'Mes réservations', "À venir, liste d'attente")}
   ${B('#packs', '🎟️', 'Mes packs', 'Racheter des séances')}
+  ${N < new Date(2027, 0, 7) ? B('#evenement', '🍑', 'Bootycamp · 6 janvier', 'Invitation & inscription') : ''}
   ${B('#douleur', '🩹', 'J\'ai une douleur', 'Conseils, suivi, Marjorie prévenue')}
   ${FINAN ? B('#finannee', '✨', 'Je suis reconnaissante', 'Mon bilan 2026 & mes intentions 2027') : ''}
  </nav>
@@ -979,6 +980,41 @@ const FA_G = ['Ma santé', 'Mon corps, qui m\'a portée toute l\'année', 'Ma fa
 const FA_F = ['J\'ai été régulière à l\'entraînement', 'J\'ai osé commencer', 'J\'ai progressé en force', 'J\'ai amélioré mon alimentation', 'J\'ai pris soin de moi', 'J\'ai mieux dormi', 'Je me suis sentie plus confiante', 'J\'ai tenu bon dans les moments durs', 'J\'ai atteint un objectif', 'J\'ai appris à dire non', 'J\'ai bougé plus au quotidien', 'Je me suis rapprochée de mon poids de forme'];
 const FA_I = ['M\'entraîner 3 fois par semaine', 'Boire 1,5 L d\'eau par jour', 'Dormir 7 h par nuit', 'Manger plus de légumes', 'Préparer mes repas à l\'avance', 'Marcher 8 000 pas par jour', 'Faire un Hyrox', 'Courir 10 km', 'Réussir mes premières tractions', 'Prendre plus de temps pour moi', 'Moins d\'écrans le soir', 'M\'étirer après chaque séance', 'Oser essayer quelque chose de nouveau', 'Être plus douce avec moi-même', 'Faire mon bilan chaque semaine', 'Garder ma série du journal'];
 const FA_M = ['Force', 'Confiance', 'Discipline', 'Équilibre', 'Sérénité', 'Audace', 'Énergie', 'Liberté', 'Douceur', 'Persévérance', 'Lumière', 'Fierté'];
+/* ---------- Événement : Bootycamp & soirée de lancement du 6 janvier ---------- */
+const EVT = 'bootycamp-2027-01-06', EVT_CAP = 20;
+async function evenementView(){
+ const [{ data: mine }, { data: pl }] = await Promise.all([
+  sb.from('evt_inscriptions').select('*').eq('evenement', EVT).eq('user_id', user.id).maybeSingle(),
+  sb.rpc('evt_places', { ev: EVT })]);
+ const pris = Object.fromEntries((pl || []).map(x => [x.creneau, x.pris])), m = mine && !mine.annule ? mine : null;
+ const reste = c => EVT_CAP - (pris[c] || 0) + (m && m.creneau === c ? 1 + m.accomp : 0);
+ const fini = new Date() > new Date('2027-01-06T21:00:00');
+ app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a>
+ <img src="/evenements/bootycamp-2027.jpg" alt="Invitation : Bootycamp et soirée de lancement, mercredi 6 janvier 2027 à Elite Studio" style="width:100%;border-radius:20px;display:block;margin-bottom:14px">
+ ${m ? `<section class="card" style="border:2px solid #93665F"><h2 style="margin:0 0 6px">✅ Tu es inscrite !</h2><p style="margin:0">${m.creneau ? `<b>Bootycamp à ${m.creneau.replace(':00', 'h')}</b>${m.accomp ? ' avec ' + esc(m.invite_nom || 'une personne') : ', seule'}` : 'Pas de Bootycamp'}${m.apero ? ` · <b>apéritif à 20h</b> (${m.apero_nb || 1} personne${(m.apero_nb || 1) > 1 ? 's' : ''})` : ''}</p><p class="note" style="margin:8px 0 0">Tu peux modifier ton inscription ci-dessous jusqu'au jour J.</p></section>` : ''}
+ ${fini ? '<section class="card"><p style="margin:0">Merci à toutes d\'être venues ! 🍑✨</p></section>' : `<form id="fE">
+ <section class="card"><h2 style="margin:0 0 4px">🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">20 places par session, sur réservation.</p>
+  <div class="chips">${['17:00', '18:00', '19:00'].map(c => { const r = reste(c); return `<label style="${r <= 0 ? 'opacity:.45' : ''}"><input type="radio" name="cr" value="${c}" ${m?.creneau === c ? 'checked' : ''} ${r <= 0 ? 'disabled' : ''}>${c.replace(':00', 'h')} · ${r <= 0 ? 'complet' : r + ' place' + (r > 1 ? 's' : '')}</label>`; }).join('')}<label><input type="radio" name="cr" value="" ${m && !m.creneau ? 'checked' : ''}>Juste l'apéritif</label></div>
+  <div class="chips"><label><input type="radio" name="acc" value="0" ${!m || !m.accomp ? 'checked' : ''}>Je viens seule</label><label><input type="radio" name="acc" value="1" ${m?.accomp ? 'checked' : ''}>Je viens avec quelqu'un</label></div>
+  <div class="f" id="fInv" style="${m?.accomp ? '' : 'display:none'}"><label for="eInv">Son prénom</label><input id="eInv" value="${esc(m?.invite_nom || '')}" placeholder="Ex. : Julie"></div></section>
+ <section class="card"><h2 style="margin:0 0 4px">🥂 Apéritif d'inauguration · 20h</h2><p class="note" style="margin:0">Ouvert à tous, même sans participer au cours. Viens comme tu es, et avec qui tu veux !</p>
+  <div class="chips"><label><input type="radio" name="ap" value="1" ${!m || m.apero ? 'checked' : ''}>Je viens à l'apéro</label><label><input type="radio" name="ap" value="0" ${m && !m.apero ? 'checked' : ''}>Pas pour moi</label></div>
+  <div class="f"><label for="eNb">Nous serons (toi comprise)</label><select id="eNb">${[1, 2, 3, 4, 5, 6].map(n => `<option ${(m?.apero_nb || 1) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></section>
+ <button class="btn" type="submit" style="width:100%">${m ? 'Mettre à jour mon inscription' : 'Je m\'inscris ✨'}</button>
+ ${m ? '<button class="btn ghost" type="button" id="eAnn" style="width:100%;margin-top:8px">Annuler mon inscription</button>' : ''}</form>`}
+ <p class="note" style="text-align:center;margin-top:12px">Elite Studio · 2 rue Lascaris, Nice · Marjorie & Sarah</p>`;
+ if (fini) return;
+ app.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { $('#fInv').style.display = $('[name=acc]:checked').value === '1' ? '' : 'none'; });
+ $('#fE').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target); const cr = F.get('cr');
+  if (cr === null) return toast('Choisis ta session (ou « Juste l\'apéritif »).');
+  const acc = cr ? +F.get('acc') : 0, ap = F.get('ap') === '1';
+  if (!cr && !ap) return toast('Choisis au moins une session ou l\'apéritif 😉');
+  const row = { evenement: EVT, user_id: user.id, nom: [profil.prenom, profil.nom].filter(Boolean).join(' ') || null, email: user.email, tel: profil.telephone || null, creneau: cr || null, accomp: acc, invite_nom: acc ? ($('#eInv').value.trim() || null) : null, apero: ap, apero_nb: ap ? +$('#eNb').value : 0, annule: false };
+  const { error } = m || mine ? await sb.from('evt_inscriptions').update(row).eq('id', (m || mine).id) : await sb.from('evt_inscriptions').insert(row);
+  if (error) return toast(/COMPLET/.test(error.message) ? 'Oups, cette session vient d\'être complète. Choisis-en une autre.' : "L'inscription n'a pas marché, réessaie.");
+  if (typeof fete === 'function') fete('🍑 À mercredi 6 janvier !'); evenementView(); };
+ const an = $('#eAnn'); if (an) an.onclick = async () => { if (!confirm('Annuler ton inscription ?')) return; await sb.from('evt_inscriptions').update({ annule: true }).eq('id', m.id); toast('Inscription annulée'); evenementView(); };
+}
 /* ---------- Douleurs / bobos ---------- */
 const DZ = {
  genou: { l: 'Genou', c: ['Garde le mouvement : marche, vélo doux ou natation si ça ne fait pas mal.', 'Réduis les squats profonds, fentes et sauts tant que la douleur est là.', 'Renforce doucement autour du genou, sans douleur : quadriceps et fessiers.'],
@@ -1871,7 +1907,7 @@ async function runningView(){
 
 /* ---------- Navigation ---------- */
 function go(tab){ if (location.hash !== '#' + tab) location.hash = tab; else route(); }
-const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil', douleur: 'accueil' };
+const TOP = { accueil: 'accueil', entrainement: 'entrainement', nutrition: 'nutrition', journal: 'journal', evolution: 'journal', profil: 'accueil', reserver: 'reserver', messages: 'accueil', reservations: 'reserver', packs: 'accueil', edition: 'accueil', motdepasse: 'accueil', bilan: 'accueil', rappels: 'accueil', sante: 'journal', parrain: 'accueil', defi: 'accueil', programme: 'entrainement', running: 'entrainement', seance: 'entrainement', finannee: 'accueil', douleur: 'accueil', evenement: 'accueil' };
 let serieChargee = false;
 async function route(){
  if (!user) return;
@@ -1882,7 +1918,7 @@ async function route(){
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }
  const V = { accueil: accueilView, entrainement: () => entrainementView(a), nutrition: () => nutritionView(a, b), journal: () => journalView(a), evolution: () => journalView(), profil: accueilView,
-  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView, douleur: () => douleurView(a) };
+  reserver: reserverView, messages: messagesView, reservations: reservationsView, packs: packsView, edition: () => profilForm(false), motdepasse: motdepasseView, bilan: bilanView, rappels: rappelsView, sante: santeView, parrain: parrainView, defi: () => defiView(a), programme: () => programmeView(a), running: runningView, seance: () => seanceMaisonView(a), finannee: finAnneeView, douleur: () => douleurView(a), evenement: evenementView };
  if (route.der !== tab) app.innerHTML = SKEL; route.der = tab;
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
