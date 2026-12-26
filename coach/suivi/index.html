@@ -373,7 +373,7 @@ async function dietesAttenteHTML(){
 async function defisProgsHTML(){
  if (!P.length) await loadProfils();
  const { data: DP } = await sb.from('defi_participants').select('*');
- const [{ data: D }, { data: P }, { data: S }, { data: A }] = await Promise.all([sb.from('defis').select('*').order('debut', { ascending: false }), sb.from('programmes').select('*').order('cree_le', { ascending: false }), sb.from('programme_seances').select('*').order('semaine').order('jour'), sb.from('programme_acces').select('*')]);
+ const [{ data: D }, { data: PG }, { data: S }, { data: A }] = await Promise.all([sb.from('defis').select('*').order('debut', { ascending: false }), sb.from('programmes').select('*').order('cree_le', { ascending: false }), sb.from('programme_seances').select('*').order('semaine').order('jour'), sb.from('programme_acces').select('*')]);
  const ME = { temps: 'Chrono (ex. 100 burpees, le plus rapide gagne)', pas: 'Pas par jour (moyenne)', eau: 'Jours à 1,5 L d\'eau', journal: 'Jours de journal rempli' };
  return `<details class="card"><summary>🏆 Défis du mois (${(D || []).length})</summary>
   <form id="fD"><div class="f"><label for="dT">Titre</label><input id="dT" required placeholder="Ex. : 10 000 pas par jour en janvier"></div>
@@ -384,7 +384,7 @@ async function defisProgsHTML(){
   ${(D || []).map(d => `<div class="mini-row"><span class="ph">🏆</span><span class="grow"><b>${esc(d.titre)}</b><small>${esc(fDate(d.debut))} → ${esc(fDate(d.fin))} · ${esc(ME[d.mesure] || d.mesure)} · objectif ${d.mesure === 'temps' ? chrono(d.cible) : d.cible}</small></span><button class="btn ghost small" data-dd="${d.id}">Retirer</button></div>
   ${(() => { const L = (DP || []).filter(x => x.defi_id === d.id).map(x => ({ ...x, p: P.find(c => c.id === x.user_id) })).sort((a, b) => d.mesure === 'temps' ? (a.resultat ?? 1e9) - (b.resultat ?? 1e9) : 0);
    return L.length ? `<details style="margin:4px 0 10px"><summary class="note">${L.length} participante(s) · voir le classement</summary>${L.map((x, i) => `<div class="kv"><span>${d.mesure === 'temps' && x.resultat && i < 3 ? ['🥇', '🥈', '🥉'][i] : '·'} <a href="#c/${x.user_id}">${esc(x.p ? nom(x.p) : 'Cliente')}</a>${x.visible ? '' : ' <span class="note">(prénom caché aux autres)</span>'}</span><b>${d.mesure === 'temps' ? (x.resultat ? chrono(x.resultat) + (+x.resultat <= +d.cible ? ' ✅' : '') : '—') : ''}</b></div>`).join('')}</details>` : '<p class="note" style="margin:0 0 10px">Personne d\'inscrit pour le moment.</p>'; })()}`).join('')}</details>
- <details class="card"><summary>📘 Programmes (${(P || []).length})</summary>
+ <details class="card"><summary>📘 Programmes (${(PG || []).length})</summary>
   <form id="fP"><div class="f"><label for="pgT">Titre</label><input id="pgT" required placeholder="Ex. : Bikini Body"></div>
    <div class="f"><label for="pgS">Sous-titre</label><input id="pgS" placeholder="Ex. : 4 semaines · studio ou maison"></div>
    <div class="f"><label for="pgD">Description</label><textarea id="pgD" style="min-height:70px"></textarea></div>
@@ -392,7 +392,7 @@ async function defisProgsHTML(){
    <div class="f"><label for="pgL">Lien de paiement Stripe (facultatif)</label><input id="pgL" placeholder="https://buy.stripe.com/…"></div>
    <div class="f"><label for="pgF">Photo</label><input id="pgF" type="file" accept="image/*"></div>
    <button class="btn small" type="submit">Créer le programme</button></form>
-  ${(P || []).map(p => { const SS = (S || []).filter(x => x.programme_id === p.id), AA = (A || []).filter(a => a.programme_id === p.id);
+  ${(PG || []).map(p => { const SS = (S || []).filter(x => x.programme_id === p.id), AA = (A || []).filter(a => a.programme_id === p.id);
    return `<div class="card" style="background:var(--card2);margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.titre)}</b><span><button class="btn ghost small" data-pact="${p.id}" data-v="${p.actif ? 0 : 1}">${p.actif ? 'Masquer' : 'Afficher'}</button> <button class="btn ghost small" data-pdel="${p.id}">Supprimer</button></span></div>
     <p class="note">${SS.length} séance(s) · ${AA.length} cliente(s) · ${p.lien_stripe ? 'paiement Stripe relié' : 'pas encore de paiement'}</p>
     ${SS.map(x => `<div class="kv"><span>S${x.semaine} · J${x.jour} · ${esc(x.titre)}</span><button class="btn ghost small" data-sdel="${x.id}">×</button></div>`).join('')}
