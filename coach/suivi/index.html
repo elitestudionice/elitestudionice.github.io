@@ -514,7 +514,7 @@ async function route(){
  try {
   if (h.startsWith('c/')) await ficheView(h.slice(2));
   else if (tab === 'bilans') await bilansView(); else if (tab === 'messages') await messagesView(); else if (tab === 'attente') await attenteView(); else if (tab === 'contenus') await contenusView(); else await clientesView();
- } catch (e) { app.innerHTML = '<h1>Oups</h1><p class="sub">Chargement impossible. Vérifie ta connexion.</p>'; }
+ } catch (e) { console.error(e); app.innerHTML = '<h1>Oups</h1><p class="sub">Chargement impossible. Vérifie ta connexion.</p><p class="sub" style="font-size:12px;opacity:.6">' + esc(String(e && e.message || e)).slice(0, 200) + '</p>'; }
  window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
