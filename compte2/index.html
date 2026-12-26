@@ -886,9 +886,10 @@ async function loadSerie(){
 
 /* ---------- Accueil ---------- */
 /* ---------- Appli payante : fin de l'essai gratuit ---------- */
+function apercuBarre(){ return route.acc && route.acc.apercu ? `<div style="background:#111;color:#C9A227;text-align:center;padding:8px;border-radius:10px;margin:0 0 10px;font-size:13px">👀 Aperçu coach : ${route.acc.raison === 'essai' ? 'essai en cours' : route.acc.raison === 'appli' ? 'abonnée appli' : 'essai terminé'} · <a style="color:#fff" href="?apercu=off#accueil">Quitter l'aperçu</a></div>` : ''; }
 function paywallView(acc){
  const lien = acc.lien ? avecMoi(acc.lien, true) : '#packs';
- app.innerHTML = `<div class="ptitle"><h1>Continue ton suivi 💪</h1></div>
+ app.innerHTML = apercuBarre() + `<div class="ptitle"><h1>Continue ton suivi 💪</h1></div>
  <section class="card"><p style="margin:0 0 10px"><b>Tes 3 jours offerts sont terminés.</b></p>
  <p class="note" style="margin:0">Rien n'est perdu : ton journal, tes repas, tes mensurations, tes photos et tes bilans sont gardés. Tu les retrouves dès que tu continues.</p></section>
  <section class="card"><h2>L'appli Elite Studio</h2><p style="margin:0 0 6px;font-size:26px;font-weight:800">${esc(acc.prix || '14,99 €/mois')}</p>
@@ -931,7 +932,7 @@ async function accueilView(){
  app.innerHTML = `<div class="hello"><label class="hat-wrap" for="avf" title="Changer ma photo de profil"><span class="avatar" id="av" style="width:58px;height:58px;font-size:22px">${initiale()}${profil.avatar ? '' : '<span class="cam">📷</span>'}</span>${FINAN ? '<span class="badge27">2027 ✨</span>' : ''}${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</label><div><span class="note">Bonjour</span><b style="display:block;font-size:23px;line-height:1.1">${esc(profil.prenom || '')} 👋</b>${profil.avatar ? '' : '<label for="avf" class="addph">📷 Ajoute ta photo de profil</label>'}</div><input type="file" id="avf" accept="image/*" hidden></div>
  <div class="banner" id="ban">${slides.map(([t, s, c, h]) => `<a class="slide" href="${h[0] === '>' ? '#accueil' : h}" ${h[0] === '>' ? `data-go="${h.slice(1)}"` : ''}><b>${t}</b><p>${s}</p><span class="cta">${c}</span></a>`).join('')}</div>
  <div class="dots" id="dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
- ${essaiBandeau()}
+ ${apercuBarre()}${essaiBandeau()}
  ${bilanDu ? `<div class="alert"><b>🔴 Ton bilan de la semaine est à faire aujourd'hui !</b><p class="note" style="margin:4px 0 10px">2 minutes pour dire à Marjorie comment s'est passée ta semaine, à envoyer avant dimanche.</p><a class="btn" href="#bilan">Faire mon bilan</a></div>` : ''}
 ${!solde?.abonnee && reste <= 0 ? `<a class="alert-pack" href="#packs"><b>🎟️ Tu n'as plus de séance</b><span>Reprends un pack pour continuer à réserver tes séances.</span><i aria-hidden="true">Reprendre ›</i></a>` : !solde?.abonnee && reste === 1 ? `<a class="alert-pack doux" href="#packs"><b>⏳ Plus qu'une séance dans ton pack</b><span>Pense à le renouveler pour ne pas être coupée dans ton élan.</span><i aria-hidden="true">Voir les packs ›</i></a>` : ''}
  <a class="profil-mini" href="#edition"><span class="hat-wrap sm"><span class="avatar" id="av2" style="width:44px;height:44px;font-size:17px;cursor:inherit;border-width:2px">${initiale()}</span>${FINAN ? '<span class="badge27">2027</span>' : ''}${NOEL ? '<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44 C14 20 30 6 50 10 C44 16 42 26 44 40 Z" fill="#C8322F"/><path d="M50 10 C54 12 56 16 55 20" fill="none" stroke="#C8322F" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="22" r="6" fill="#fff"/><rect x="2" y="38" width="46" height="12" rx="6" fill="#fff"/></svg>' : ''}</span><span><small>Mon profil</small><b>${esc([profil.prenom, profil.nom].filter(Boolean).join(' '))}</b><span>Infos, objectifs, photos, mensurations</span></span><i aria-hidden="true">›</i></a>
@@ -2004,6 +2005,15 @@ async function route(){
  const [h, a, b] = location.hash.slice(1).split('/'), tab = TOP[h] ? h : 'accueil';
  if (/[?&]appli=ok/.test(location.search)) { route.accT = 0; history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => { route.accT = 0; route(); }, 6000); }
  if (!route.acc || Date.now() - route.accT > 300000) { try { const { data } = await sb.rpc('acces_appli'); route.acc = data || { ok: true }; } catch (e) { route.acc = { ok: true }; } route.accT = Date.now(); }
+ { const m = location.search.match(/[?&]apercu=(\w+)/); if (m) { try { sessionStorage.setItem('apercu', m[1]); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); }
+   let ap = ''; try { ap = sessionStorage.getItem('apercu') || ''; } catch (e) {}
+   if (ap && route.acc && route.acc.raison === 'coach' && route.acc.vrai !== false) {
+     const L = 'https://buy.stripe.com/8x228rdAe2Rt9rOcN2dAk05';
+     if (ap === 'essai') route.acc = { ok: true, raison: 'essai', essai_fin: new Date(Date.now() + 2.5 * 864e5).toISOString(), lien: L, prix: '14,99 €/mois', apercu: 1 };
+     else if (ap === 'fin') route.acc = { ok: false, raison: 'fin_essai', lien: L, prix: '14,99 €/mois', apercu: 1 };
+     else if (ap === 'abonnee') route.acc = { ok: true, raison: 'appli', apercu: 1 };
+     else { try { sessionStorage.removeItem('apercu'); } catch (e) {} }
+   } }
  if (route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil'].includes(h)) { $('#tabs').classList.remove('hidden'); return paywallView(route.acc); }
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
