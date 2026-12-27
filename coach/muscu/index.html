@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elite Studio · Muscu & Cross</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E2D1C5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#E2D1C5;--card:#fff;--card2:#F4EDEA;--line:#E2D6D1;--ink:#2E2726;--mute:#76696A;--acc:#93665F;--acc2:#8A5E57;--clay:#AA7B6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;max-width:900px;margin:0 auto}
+header.top img{width:44px;height:44px;border-radius:50%}header.top b{display:block;font-size:18px;line-height:1.1}header.top small{color:var(--mute)}
+.back{margin-left:auto;font-weight:700;text-decoration:none;background:#fff;border-radius:999px;padding:10px 16px;color:inherit}
+h1{font-size:28px;line-height:1.1;margin:10px 0 4px;font-weight:800}.sub{color:var(--mute);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.small{min-height:38px;padding:0 12px;font-size:14px}.btn[disabled]{opacity:.5}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tabs button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#fff;font-weight:700;cursor:pointer;min-height:42px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(46,39,38,.06)}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--acc2);background:#F1E4E0;border-radius:999px;padding:3px 10px}
+.card h2{font-size:22px;margin:8px 0 2px;line-height:1.2}.fmt{font-weight:800;color:var(--clay);margin:0 0 10px}
+.txt{white-space:pre-wrap;font-size:16px;line-height:1.6;background:var(--card2);border-radius:16px;padding:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{text-align:center;padding:30px 18px}
+/* Mode tableau : gros texte plein écran */
+#board{position:fixed;inset:0;background:#1F1A19;color:#fff;z-index:50;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 24px 40px}
+#board h2{font-size:clamp(28px,6vw,56px);margin:0;line-height:1.1}#board .fmt{color:#E7B9AE;font-size:clamp(20px,4vw,34px);margin:8px 0 18px}
+#board .txt{background:none;padding:0;font-size:clamp(20px,4.2vw,38px);line-height:1.45}
+#board .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#1F1A19;font-size:26px;cursor:pointer}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+h3{font-size:17px;margin:14px 0 6px}.jour{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+table.ex{width:100%;border-collapse:collapse;font-size:15px}table.ex td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}table.ex td:nth-child(2){white-space:nowrap;font-weight:700;color:var(--acc2);text-align:right}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+
+<body>
+<header class="top"><img src="../../logo.jpg" alt="" width="44" height="44"><div><b>Elite Studio</b><small>Muscu & Cross</small></div><a class="back" href="../">‹ Gestion</a></header>
+<main class="wrap" id="app" aria-live="polite"><p class="sub">Chargement…</p></main>
+<div id="board" class="hidden" role="dialog" aria-modal="true" aria-label="Mode tableau"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>window.__eliteLock=async(name,t,fn)=>{if(!(navigator.locks&&navigator.locks.request))return fn();const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);try{return await navigator.locks.request('elite-'+name,{mode:'exclusive',signal:ac.signal},async()=>{clearTimeout(tm);return await fn()})}catch(e){clearTimeout(tm);if(e&&e.name==='AbortError')return fn();throw e}};</script>
+<script src="../../compte/config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const sb = createClient(window.ELITE.url, window.ELITE.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', lock:(n,t,fn)=>window.__eliteLock(n,t,fn) } });
+
+/* ---- Séances cross-training (format tableau) ---- */
+const CROSS = [
+ { id:'c1', titre:'Snatch & Burn', format:'EMOM 30 min · cardio intense · ≈ 1 h',
+   texte:`ÉCHAUFFEMENT (12 min)
+3 tours : 250 m rameur · 10 air squats · 8 inchworms · 10 PVC pass-through
+Technique snatch à vide : 3 × 5 (high pull · muscle snatch · overhead squat)
+
+PARTIE A · SNATCH (12 min)
+EMOM 12 : 3 power snatch
+Monter progressivement · cible ≈ 70 % du max
+(H 40-60 kg · F 25-40 kg)
+
+PARTIE B · EMOM 30 (5 tours de 6 min)
+Min 1 · 12/9 cal rameur ou assault bike
+Min 2 · 5 power snatch (H 40 / F 25 kg)
+Min 3 · 12 burpees over the bar
+Min 4 · 15 wall balls (9 / 6 kg)
+Min 5 · 40 double-unders (ou 80 simples)
+Min 6 · repos
+
+FINISHER (4 min) · Tabata
+Hollow rock / repos 20 s · 8 tours
+
+RETOUR AU CALME
+Étirements épaules, hanches, ischios · 5 min`},
+ { id:'c2', titre:'Le Chipper du dimanche', format:'For time · cap 25 min · cardio + snatch',
+   texte:`ÉCHAUFFEMENT (10 min)
+2 tours : 400 m course · 10 KB swings légers · 10 fentes · 5 burpees
+3 × 5 DB snatch alternés léger (gainage, hanche explosive)
+
+PARTIE A · FORCE-VITESSE (10 min)
+Toutes les 90 s × 6 : 2 hang squat snatch
+(technique avant la charge)
+
+PARTIE B · CHIPPER FOR TIME (cap 25 min)
+50 double-unders (ou 100 simples)
+40 cal rameur
+30 DB snatch alternés (H 22,5 / F 15 kg)
+20 box jump over (60 / 50 cm)
+10 power snatch (H 50 / F 30 kg)
+20 box jump over
+30 DB snatch alternés
+40 cal rameur
+50 double-unders
+
+En binôme : partager les reps, un seul travaille à la fois.
+
+RETOUR AU CALME
+5 min vélo très lent · étirements dos et épaules`}
+];
+
+/* ---- Musculation pure : programmes hypertrophie (homme) ---- */
+const REGLES = `Hypertrophie : 8-12 reps (6-8 sur les gros polyarticulaires), arrêter à 1-2 reps de l'échec (RIR 1-2).
+Repos : 2-3 min sur les gros mouvements, 60-90 s sur l'isolation. Tempo contrôlé : 2-3 s à la descente.
+Progression : quand toutes les séries atteignent le haut de la fourchette, ajouter 2,5 kg (ou 1 rep par série la semaine suivante).
+Échauffement : 2-3 séries montantes sur le 1er exercice. Une semaine allégée (-40 % de volume) toutes les 6 à 8 semaines.`;
+const PROGS = [
+ { id:'ppl', titre:'Push · Pull · Legs', format:'6 jours · 2 fois chaque muscle · niveau confirmé', jours:[
+  ['Lundi · Pecs · Épaules · Triceps', [['Développé couché barre','4 × 6-8'],['Développé incliné haltères','3 × 8-10'],['Développé militaire debout','3 × 6-8'],['Écarté poulie vis-à-vis','3 × 12-15'],['Élévations latérales haltères','4 × 12-15'],['Dips lestés','3 × 8-10'],['Extension triceps poulie corde','3 × 10-12']]],
+  ['Mardi · Dos · Biceps', [['Tractions lestées','4 × 6-8'],['Rowing barre buste penché','4 × 8-10'],['Tirage vertical prise serrée','3 × 10-12'],['Rowing unilatéral haltère','3 × 10-12'],['Face pull','3 × 15'],['Curl barre EZ','3 × 8-10'],['Curl marteau','3 × 10-12']]],
+  ['Mercredi · Jambes · Abdos', [['Squat arrière','4 × 6-8'],['Soulevé de terre roumain','3 × 8-10'],['Presse à cuisses','3 × 10-12'],['Leg curl allongé','3 × 10-12'],['Leg extension','3 × 12-15'],['Mollets debout','4 × 12-15'],['Relevés de jambes suspendu','3 × 12-15']]],
+  ['Jeudi · Pecs · Épaules · Triceps (variante)', [['Développé incliné barre','4 × 6-8'],['Développé couché haltères','3 × 8-10'],['Développé Arnold assis','3 × 8-10'],['Pec deck','3 × 12-15'],['Élévations latérales poulie','3 × 12-15'],['Oiseau (deltoïde arrière)','3 × 15'],['Barre au front','3 × 8-10']]],
+  ['Vendredi · Dos · Biceps (variante)', [['Soulevé de terre','3 × 5'],['Tirage vertical prise large','4 × 8-10'],['Rowing assis poulie','3 × 10-12'],['Pull-over poulie','3 × 12-15'],['Shrugs haltères','3 × 12'],['Curl incliné haltères','3 × 10-12'],['Curl poulie basse','2 × 12-15']]],
+  ['Samedi · Jambes · Abdos (variante)', [['Front squat ou hack squat','4 × 8-10'],['Hip thrust barre','3 × 8-10'],['Fentes bulgares haltères','3 × 10 / jambe'],['Leg curl assis','3 × 12'],['Adducteurs machine','2 × 15'],['Mollets assis','4 × 15'],['Crunch poulie','3 × 12-15']]],
+  ['Dimanche', [['Repos · marche 30-45 min','—']]]]},
+ { id:'ul', titre:'Haut · Bas', format:'4 jours · 2 fois chaque muscle · le plus simple à tenir', jours:[
+  ['Lundi · Haut du corps (force)', [['Développé couché barre','4 × 6-8'],['Rowing barre','4 × 6-8'],['Développé militaire','3 × 8'],['Tractions','3 × max (6-10)'],['Élévations latérales','3 × 12-15'],['Curl barre + barre au front (superset)','3 × 10']]],
+  ['Mardi · Bas du corps (force)', [['Squat arrière','4 × 6-8'],['Soulevé de terre roumain','3 × 8'],['Presse à cuisses','3 × 10'],['Leg curl','3 × 10-12'],['Mollets debout','4 × 12'],['Planche lestée','3 × 45 s']]],
+  ['Mercredi', [['Repos ou cardio léger 30 min','—']]],
+  ['Jeudi · Haut du corps (volume)', [['Développé incliné haltères','4 × 10-12'],['Tirage vertical','4 × 10-12'],['Dips','3 × 10-12'],['Rowing poulie assis','3 × 12'],['Écarté poulie','3 × 15'],['Face pull','3 × 15'],['Curl marteau + extension corde (superset)','3 × 12']]],
+  ['Vendredi · Bas du corps (volume)', [['Hack squat ou front squat','4 × 10'],['Hip thrust','3 × 10-12'],['Fentes marchées','3 × 12 / jambe'],['Leg extension','3 × 15'],['Leg curl assis','3 × 12-15'],['Mollets assis','4 × 15'],['Relevés de jambes','3 × 15']]],
+  ['Week-end', [['Repos','—']]]]},
+ { id:'split', titre:'Split 5 jours', format:'1 muscle principal par jour · gros volume · confirmé', jours:[
+  ['Lundi · Pecs · Abdos', [['Développé couché barre','4 × 6-8'],['Développé incliné haltères','4 × 8-10'],['Dips buste penché','3 × 10'],['Écarté haltères incliné','3 × 12'],['Écarté poulie basse → haute','3 × 15'],['Crunch poulie','3 × 12-15'],['Relevés de jambes suspendu','3 × 12-15']]],
+  ['Mardi · Dos', [['Tractions lestées','4 × 6-8'],['Rowing barre','4 × 8'],['Tirage vertical prise neutre','3 × 10-12'],['Rowing unilatéral haltère','3 × 10'],['Pull-over poulie','3 × 15'],['Hyperextensions','3 × 12-15']]],
+  ['Mercredi · Jambes', [['Squat arrière','5 × 6-8'],['Presse à cuisses','4 × 10-12'],['Soulevé de terre roumain','4 × 8-10'],['Leg curl allongé','3 × 12'],['Leg extension','3 × 15'],['Mollets debout','5 × 12-15']]],
+  ['Jeudi · Épaules · Abdos', [['Développé militaire debout','4 × 6-8'],['Développé haltères assis','3 × 8-10'],['Élévations latérales (série dégressive à la fin)','4 × 12-15'],['Oiseau poulie','4 × 15'],['Shrugs barre','3 × 10-12'],['Roue abdominale','3 × 10-12'],['Gainage latéral','3 × 40 s / côté']]],
+  ['Vendredi · Bras', [['Barre au front + curl barre EZ (superset)','4 × 8-10'],['Dips serrés banc','3 × 10-12'],['Curl incliné haltères','3 × 10-12'],['Extension corde poulie','3 × 12-15'],['Curl marteau','3 × 12'],['Curl poulie araignée','2 × 15']]],
+  ['Week-end', [['Repos','—']]]]}
+];
+const progTexte = p => `${p.titre} · ${p.format}\n\n` + p.jours.map(([j, ex]) => j + '\n' + ex.map(([n, s]) => `- ${n} : ${s}`).join('\n')).join('\n\n') + '\n\nRègles\n' + REGLES;
+
+let onglet = 'cross';
+function rendu(){
+ app.innerHTML = `<h1>Muscu & Cross</h1><p class="sub">Tes séances prêtes à coacher : cross-training cardio et programmes de musculation pure.</p>
+ <div class="tabs" role="group" aria-label="Rubrique"><button data-o="cross" aria-pressed="${onglet === 'cross'}">🏋️ Cross-training</button><button data-o="muscu" aria-pressed="${onglet === 'muscu'}">💪 Musculation pure</button></div>
+ ${onglet === 'cross' ? CROSS.map(w => `<article class="card"><span class="tag">Cross-training · cardio</span><h2>${esc(w.titre)}</h2><p class="fmt">${esc(w.format)}</p><div class="txt">${esc(w.texte)}</div>
+  <div class="acts"><button class="btn small" data-board="${w.id}">📺 Mode tableau</button><button class="btn ghost small" data-copy="${w.id}">Copier</button></div></article>`).join('')
+ : `<section class="card"><span class="tag">Homme · hypertrophie</span><h2>Les règles pour tous les programmes</h2><div class="txt">${esc(REGLES)}</div></section>` + PROGS.map(p => `<article class="card"><span class="tag">Semaine type</span><h2>${esc(p.titre)}</h2><p class="fmt">${esc(p.format)}</p>
+  ${p.jours.map(([j, ex]) => `<div class="jour"><h3>${esc(j)}</h3><table class="ex">${ex.map(([n, s]) => `<tr><td>${esc(n)}</td><td>${esc(s)}</td></tr>`).join('')}</table></div>`).join('')}
+  <div class="acts"><button class="btn ghost small" data-copy="${p.id}">Copier le programme</button></div></article>`).join('')}`;
+}
+function tableau(id){
+ const w = CROSS.find(x => x.id === id); if (!w) return;
+ const b = $('#board'); b.innerHTML = `<button class="x" aria-label="Fermer">×</button><h2>${esc(w.titre)}</h2><p class="fmt">${esc(w.format)}</p><div class="txt">${esc(w.texte)}</div>`;
+ b.classList.remove('hidden'); b.querySelector('.x').onclick = () => b.classList.add('hidden'); b.querySelector('.x').focus();
+ try { navigator.wakeLock?.request('screen'); } catch (e) {}
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#board').classList.add('hidden'); });
+app.addEventListener('click', async e => {
+ const b = e.target.closest('button'); if (!b) return;
+ if (b.dataset.o) { onglet = b.dataset.o; return rendu(); }
+ if (b.dataset.board) return tableau(b.dataset.board);
+ if (b.dataset.copy) {
+  const w = CROSS.find(x => x.id === b.dataset.copy), p = PROGS.find(x => x.id === b.dataset.copy);
+  const t = w ? `${w.titre}\n${w.format}\n\n${w.texte}` : progTexte(p);
+  try { await navigator.clipboard.writeText(t); toast('Copié'); } catch (er) { toast('Copie impossible'); } return;
+ }
+});
+if (location.hash === '#muscu') onglet = 'muscu';
+const { data: { session } } = await sb.auth.getSession();
+if (!session) app.innerHTML = `<div class="card empty"><p>Connecte-toi d'abord dans ton appli coach.</p><a class="btn" href="../">Aller à la connexion</a></div>`;
+else rendu();
+</script>
+</body>
+</html>
