@@ -488,9 +488,9 @@ function agendaCard(){
  const u = 'lpjuysmfeexysezhwqxf.supabase.co/functions/v1/agenda-ics?t=' + tk, android = /Android/.test(navigator.userAgent);
  const href = android ? 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent('webcal://' + u) : 'webcal://' + u;
  const fait = (() => { try { return localStorage.getItem('agenda-ok') === '1'; } catch (e) { return false; } })();
- return `<section class="card"><h2>📅 Mes séances dans mon agenda</h2><p class="note" style="margin:0 0 10px">${fait ? 'C\'est activé : chaque séance que tu réserves s\'ajoute toute seule à l\'agenda de ton téléphone, avec un rappel 2 h avant.' : 'Une seule fois : ensuite, chaque séance que tu réserves s\'ajoute toute seule à l\'agenda de ton téléphone, avec un rappel 2 h avant.'}</p>
- <a class="btn${fait ? ' ghost' : ''}" href="${href}" ${android ? 'target="_blank" rel="noopener"' : ''} onclick="try{localStorage.setItem('agenda-ok','1')}catch(e){}">${fait ? 'Réactiver sur ce téléphone' : 'Ajouter mes séances à mon agenda'}</a>
- <p class="note" style="margin:8px 0 0">${android ? 'Google Agenda s\'ouvre : appuie sur « Ajouter ».' : 'Ton iPhone te demande de t\'abonner au calendrier « Elite Studio » : appuie sur « S\'abonner », puis « OK ».'}</p></section>`;
+ return `<section class="card"><h2>📅 Mes séances dans mon agenda</h2><p class="note" style="margin:0 0 10px">${fait ? '✅ <b>C\'est activé.</b> Tes séances à venir sont dans le calendrier « Elite Studio » de ton téléphone, avec un rappel 2 h avant. Une nouvelle réservation peut mettre jusqu\'à une heure à apparaître.' : 'Une seule fois : ensuite, chaque séance que tu réserves s\'ajoute toute seule à l\'agenda de ton téléphone, avec un rappel 2 h avant.'}</p>
+ ${fait ? `<p class="note" style="margin:0">Tu ne vois pas le calendrier « Elite Studio » ? <a href="${href}" ${android ? 'target="_blank" rel="noopener"' : ''}>Ajoute-le à nouveau</a>.</p>` : `<a class="btn" href="${href}" ${android ? 'target="_blank" rel="noopener"' : ''} onclick="try{localStorage.setItem('agenda-ok','1')}catch(e){}">Ajouter mes séances à mon agenda</a>`}
+ ${fait ? '' : `<p class="note" style="margin:8px 0 0">${android ? 'Google Agenda s\'ouvre : appuie sur « Ajouter ».' : 'Ton iPhone te demande de t\'abonner au calendrier « Elite Studio » : appuie sur « S\'abonner », choisis ta couleur si tu veux, puis « Ajouter » ou « OK ».'}</p>`}</section>`;
 }
 /* « Je souhaite être seule » au moment de réserver une séance avec le pack */
 function soloToggle(){
