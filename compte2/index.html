@@ -245,6 +245,9 @@ nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
 .meal-i{display:flex;gap:12px;align-items:center;margin-top:10px;background:var(--card2);border-radius:16px;padding:8px}.meal-i img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#ddd}.meal-i span{flex:1;font-size:15px;white-space:pre-wrap}.meal-i button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:18px;flex:none}
 .mealf{margin-top:10px;background:var(--card2);border-radius:16px;padding:12px}.mealf textarea{min-height:70px;margin-bottom:8px}.ph-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph-pick img{width:56px;height:56px;border-radius:12px;object-fit:cover}
 
+#app.flou{filter:blur(9px);pointer-events:none;user-select:none}
+#pwOv{position:fixed;left:0;right:0;top:0;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(46,39,38,.18);z-index:40}
+#pwOv .pw-c{background:#fff;border-radius:26px;padding:24px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(46,39,38,.3)}
 </style>
 </head>
 <body>
@@ -887,6 +890,17 @@ async function loadSerie(){
 /* ---------- Accueil ---------- */
 /* ---------- Appli payante : fin de l'essai gratuit ---------- */
 function apercuBarre(){ return route.acc && route.acc.apercu ? `<div style="background:#111;color:#C9A227;text-align:center;padding:8px;border-radius:10px;margin:0 0 10px;font-size:13px">👀 Aperçu coach : ${route.acc.raison === 'essai' ? (sessionStorage.getItem('apercu') === 'nouvelle' ? 'nouvelle inscrite' : 'essai en cours') : route.acc.raison === 'appli' ? 'abonnée appli' : 'essai terminé'} · <a style="color:#fff" href="?apercu=off#accueil">Quitter l'aperçu</a></div>` : ''; }
+function paywallOverlay(acc){
+ const lien = acc.lien ? avecMoi(acc.lien, true) : '#packs';
+ app.classList.add('flou'); app.setAttribute('aria-hidden', 'true'); app.inert = true;
+ const o = document.createElement('div'); o.id = 'pwOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Ton essai est terminé');
+ o.innerHTML = `<div class="pw-c">${apercuBarre()}<div style="font-size:44px;line-height:1">🔒</div><h2 style="margin:8px 0 6px">Ton essai de 3 jours est terminé</h2>
+ <p class="note" style="margin:0 0 14px">Rien n'est perdu : ton journal, tes repas, tes mensurations, tes photos et tes bilans t'attendent.</p>
+ <p style="margin:0 0 12px;font-size:28px;font-weight:800">${esc(acc.prix || '10,99 €/mois')}</p>
+ <a class="btn" href="${lien}" style="display:block;text-align:center;text-decoration:none">Continuer avec l'appli ✨</a>
+ <p class="note" style="margin:10px 0 0">Sans engagement · ou <a href="#packs">incluse avec un pack</a> de séances au studio</p></div>`;
+ document.body.appendChild(o); o.querySelector('.btn').focus();
+}
 function paywallView(acc){
  const lien = acc.lien ? avecMoi(acc.lien, true) : '#packs';
  app.innerHTML = apercuBarre() + `<div class="ptitle"><h1>Continue ton suivi 💪</h1></div>
@@ -2020,7 +2034,8 @@ async function route(){
      else if (ap === 'abonnee') route.acc = { ok: true, raison: 'appli', apercu: 1 };
      else { try { sessionStorage.removeItem('apercu'); } catch (e) {} }
    } }
- if (route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil', 'evenement'].includes(h)) { $('#tabs').classList.remove('hidden'); return paywallView(route.acc); }
+ const verrou = !!(route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil', 'evenement'].includes(h));
+ document.getElementById('pwOv')?.remove(); app.classList.remove('flou'); app.removeAttribute('aria-hidden'); app.inert = false;
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }
@@ -2030,6 +2045,7 @@ async function route(){
  try { await V[tab](); }
  catch (e) { console.error(e); app.innerHTML = `<h1>Oups</h1><p class="sub">Impossible de charger tes données. Vérifie ta connexion et réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button>`; }
  if (tab !== 'messages') window.scrollTo(0, 0);
+ if (verrou && location.hash.slice(1).split('/')[0] === h) paywallOverlay(route.acc);
 }
 
 window.addEventListener('hashchange', route);
