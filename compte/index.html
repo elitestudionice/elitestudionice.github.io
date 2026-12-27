@@ -893,8 +893,8 @@ function apercuBarre(){ return route.acc && route.acc.apercu ? `<div style="back
 function paywallOverlay(acc){
  const lien = acc.lien ? avecMoi(acc.lien, true) : '#packs';
  app.classList.add('flou'); app.setAttribute('aria-hidden', 'true'); app.inert = true;
- const o = document.createElement('div'); o.id = 'pwOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Ton essai est terminé');
- o.innerHTML = `<div class="pw-c">${apercuBarre()}<div style="font-size:44px;line-height:1">🔒</div><h2 style="margin:8px 0 6px">Ton essai de 3 jours est terminé</h2>
+ const o = document.createElement('div'); o.id = 'pwOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Continue l\'aventure avec nous');
+ o.innerHTML = `<div class="pw-c">${apercuBarre()}<div style="font-size:44px;line-height:1">🔒</div><h2 style="margin:8px 0 4px">Continue l'aventure avec nous 💪</h2><p style="margin:0 0 8px;font-weight:700;color:#8A5E57">Tes 3 jours offerts sont terminés</p>
  <p class="note" style="margin:0 0 14px">Rien n'est perdu : ton journal, tes repas, tes mensurations, tes photos et tes bilans t'attendent.</p>
  <p style="margin:0 0 12px;font-size:28px;font-weight:800">${esc(acc.prix || '10,99 €/mois')}</p>
  <a class="btn" href="${lien}" style="display:block;text-align:center;text-decoration:none">Continuer avec l'appli ✨</a>
