@@ -1030,6 +1030,10 @@ const FA_I = ['M\'entraîner 3 fois par semaine', 'Boire 1,5 L d\'eau par jour',
 const FA_M = ['Force', 'Confiance', 'Discipline', 'Équilibre', 'Sérénité', 'Audace', 'Énergie', 'Liberté', 'Douceur', 'Persévérance', 'Lumière', 'Fierté'];
 /* ---------- Événement : Bootycamp & soirée de lancement du 6 janvier ---------- */
 const EVT = 'bootycamp-2027-01-06', EVT_CAP = 15;
+const evtCal = (cr, ap) => { const t0 = cr || '20:00', h = +t0.slice(0, 2), hf = ap ? 22 : h + 1, p = n => String(n - 1).padStart(2, '0') + '0000Z', tit = cr ? `Bootycamp ${cr.replace(':00', 'h')} · Elite Studio` : 'Apéritif de lancement · Elite Studio', lieu = 'Elite Studio, 2 rue Lascaris, 06300 Nice';
+ const g = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(tit)}&dates=20270106T${p(h)}/20270106T${p(hf)}&location=${encodeURIComponent(lieu)}&details=${encodeURIComponent("Tenue de sport et bouteille d'eau")}`;
+ const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elite Studio//FR', 'BEGIN:VEVENT', 'UID:bootycamp-' + (cr || 'apero') + '@elitestudionice.fr', 'DTSTAMP:20261227T000000Z', `DTSTART:20270106T${p(h)}`, `DTEND:20270106T${p(hf)}`, 'SUMMARY:' + tit, 'LOCATION:' + lieu.replace(/,/g, '\\,'), 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + tit, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+ return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="bootycamp.ics">📅 Ajouter à mon calendrier</a><a class="btn ghost" style="flex:1;text-align:center;text-decoration:none" href="${g}" target="_blank" rel="noopener">Google Agenda</a></div>`; };
 async function evenementView(){
  const [{ data: mine }, { data: pl }] = await Promise.all([
   sb.from('evt_inscriptions').select('*').eq('evenement', EVT).eq('user_id', user.id).maybeSingle(),
@@ -1039,7 +1043,7 @@ async function evenementView(){
  const fini = new Date() > new Date('2027-01-06T21:00:00');
  app.innerHTML = `<a class="back" href="#accueil">‹ Mon espace</a>
  <img src="/evenements/bootycamp-2027.jpg" alt="Invitation : Bootycamp et soirée de lancement, mercredi 6 janvier 2027 à Elite Studio" style="width:100%;border-radius:20px;display:block;margin-bottom:14px">
- ${m ? `<section class="card" style="border:2px solid #93665F"><h2 style="margin:0 0 6px">✅ Tu es inscrite !</h2><p style="margin:0">${m.creneau ? `<b>Bootycamp à ${m.creneau.replace(':00', 'h')}</b>${m.accomp ? ' avec ' + esc(m.invite_nom || 'une personne') : ', seule'}` : 'Pas de Bootycamp'}${m.apero ? ` · <b>apéritif à 20h</b> (${m.apero_nb || 1} personne${(m.apero_nb || 1) > 1 ? 's' : ''})` : ''}</p><p class="note" style="margin:8px 0 0">Tu peux modifier ton inscription ci-dessous jusqu'au jour J.</p></section>` : ''}
+ ${m ? `<section class="card" style="border:2px solid #93665F"><h2 style="margin:0 0 6px">✅ Tu es inscrite !</h2><p style="margin:0">${m.creneau ? `<b>Bootycamp à ${m.creneau.replace(':00', 'h')}</b>${m.accomp ? ' avec ' + esc(m.invite_nom || 'une personne') : ', seule'}` : 'Pas de Bootycamp'}${m.apero ? ` · <b>apéritif à 20h</b> (${m.apero_nb || 1} personne${(m.apero_nb || 1) > 1 ? 's' : ''})` : ''}</p>${evtCal(m.creneau, m.apero)}<p class="note" style="margin:8px 0 0">Tu peux modifier ton inscription ci-dessous jusqu'au jour J.</p></section>` : ''}
  ${fini ? '<section class="card"><p style="margin:0">Merci à toutes d\'être venues ! 🍑✨</p></section>' : `<form id="fE">
  <section class="card"><h2 style="margin:0 0 4px">🍑 Ma session Bootycamp</h2><p class="note" style="margin:0">15 places par session, sur réservation.</p>
   <div class="chips">${['17:00', '18:00', '19:00'].map(c => { const r = reste(c); return `<label style="${r <= 0 ? 'opacity:.45' : ''}"><input type="radio" name="cr" value="${c}" ${m?.creneau === c ? 'checked' : ''} ${r <= 0 ? 'disabled' : ''}>${c.replace(':00', 'h')} · ${r <= 0 ? 'complet' : r + ' place' + (r > 1 ? 's' : '')}</label>`; }).join('')}<label><input type="radio" name="cr" value="" ${m && !m.creneau ? 'checked' : ''}>Juste l'apéritif</label></div>
@@ -2014,7 +2018,7 @@ async function route(){
      else if (ap === 'abonnee') route.acc = { ok: true, raison: 'appli', apercu: 1 };
      else { try { sessionStorage.removeItem('apercu'); } catch (e) {} }
    } }
- if (route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil'].includes(h)) { $('#tabs').classList.remove('hidden'); return paywallView(route.acc); }
+ if (route.acc && route.acc.ok === false && !['reserver', 'packs', 'reservations', 'compte', 'messages', 'profil', 'evenement'].includes(h)) { $('#tabs').classList.remove('hidden'); return paywallView(route.acc); }
  $('#tabs').classList.remove('hidden');
  document.querySelectorAll('#tabs [data-tab]').forEach(x => { if (x.dataset.tab === TOP[tab]) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
  majBadge(); if (!serieChargee) { serieChargee = true; flocons(); paillettes(); loadSerie(); await majObjectifs(); setTimeout(guide, NOEL || FINAN ? 3800 : 600); }

@@ -526,13 +526,14 @@ async function contenusView(){
  app.querySelectorAll('[data-dr]').forEach(b => b.onclick = async () => { if (!confirm("Retirer cette recette de l'appli ?")) return; await sb.from('recettes').delete().eq('id', b.dataset.dr); toast('Recette retirée'); contenusView(); });
 }
 
+document.addEventListener('click', async e => { const b = e.target.closest('[data-evt-ann]'); if (!b) return; if (!confirm('Retirer cette inscription ? La place sera libérée.')) return; const { error } = await sb.from('evt_inscriptions').update({ annule: true }).eq('id', b.dataset.evtAnn); if (error) return alert('Impossible : ' + error.message); evenementView(); });
 async function evenementView(){
  const { data } = await sb.from('evt_inscriptions').select('*').eq('evenement', 'bootycamp-2027-01-06').eq('annule', false).order('cree_le');
  const L = data || [], C = ['17:00', '18:00', '19:00'];
  const nb = c => L.filter(x => x.creneau === c).reduce((n, x) => n + 1 + (x.accomp || 0), 0), apero = L.filter(x => x.apero).reduce((n, x) => n + (x.apero_nb || 1), 0);
- const ligne = x => `<div class="kv"><span><b>${esc(x.nom || x.email || '—')}</b>${x.accomp ? ' + ' + esc(x.invite_nom || '1 personne') : ''}${x.user_id ? '' : ' <span class="pill">hors appli</span>'}<br><span class="note">${[x.tel, x.email].filter(Boolean).map(esc).join(' · ')}${x.apero ? ' · 🥂 apéro (' + (x.apero_nb || 1) + ')' : ''}</span></span></div>`;
- app.innerHTML = `<h1>🍑 Bootycamp · 6 janvier</h1><p class="sub">Inscriptions en direct, depuis l'appli et le lien public. 15 places par session.</p>
- <div class="kpis">${C.map(c => `<div class="kpi"><small>${c.replace(':00', 'h')}</small><b>${nb(c)}/15</b></div>`).join('')}<div class="kpi"><small>Apéritif 20h</small><b>${apero}</b></div></div>
+ const ligne = x => `<div class="kv"><span><b>${esc(x.nom || x.email || '—')}</b>${x.accomp ? ' + ' + esc(x.invite_nom || '1 personne') : ''}${x.user_id ? '' : ' <span class="pill">hors appli</span>'}<br><span class="note">${[x.tel, x.email].filter(Boolean).map(esc).join(' · ')}${x.apero ? ' · 🥂 apéro (' + (x.apero_nb || 1) + ')' : ''}</span></span><button class="ghost small" data-evt-ann="${esc(x.id)}" style="flex:none">Retirer</button></div>`;
+ app.innerHTML = `<h1>🍑 Bootycamp · 6 janvier</h1><p class="sub">Inscriptions en direct, depuis l'appli et le lien public. 15 places par session · ${L.length} inscription${L.length > 1 ? 's' : ''} · <a href="#evenement" onclick="setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')),0)">↻ Actualiser</a></p>
+ <div class="kpis">${C.map(c => `<div class="kpi"><small>${c.replace(':00', 'h')} · reste ${Math.max(0, 15 - nb(c))}</small><b>${nb(c)}/15</b></div>`).join('')}<div class="kpi"><small>Apéritif 20h</small><b>${apero}</b></div></div>
  <div class="card"><p style="margin:0 0 6px"><b>Lien d'inscription à partager</b> (pour celles qui n'ont pas l'appli) :</p><p style="margin:0"><a href="https://elitestudionice.fr/bootycamp/" target="_blank" rel="noopener">elitestudionice.fr/bootycamp</a></p></div>
  ${C.map(c => `<div class="card"><h2>${c.replace(':00', 'h')} · ${nb(c)} personne${nb(c) > 1 ? 's' : ''}</h2>${L.filter(x => x.creneau === c).map(ligne).join('') || '<p class="note">Personne pour l\'instant.</p>'}</div>`).join('')}
  <div class="card"><h2>🥂 Apéritif seulement</h2>${L.filter(x => !x.creneau).map(ligne).join('') || '<p class="note">Personne pour l\'instant.</p>'}</div>`;
