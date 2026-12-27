@@ -1542,7 +1542,7 @@ async function journalView(jour){
  const champ = (id, l, v) => `<div><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v ?? ''}"></div>`;
  app.innerHTML = `<div class="ptitle"><small>ELITE STUDIO</small><h1>Mon journal</h1></div>
  <section class="aff"><small>Ma citation du jour</small><p>« ${esc(aff[0])} »</p><p style="font-family:inherit;font-size:13px;margin:10px 0 0;color:var(--acc);font-weight:700">— ${esc(aff[1])}</p>
-  <label for="jGra" class="note" style="display:block;margin:14px 0 6px;text-align:left">Aujourd'hui, je suis reconnaissante pour…</label><textarea id="jGra" style="min-height:60px;background:#fff">${esc(J.gratitude)}</textarea>
+  <label for="jGra" class="note" style="display:block;margin:14px 0 6px;text-align:left">Aujourd'hui, je suis reconnaissante pour…</label><textarea id="jGra" style="min-height:60px;background:#fff">${esc(J.gratitude)}</textarea><button class="btn" type="button" id="jGraOk" style="margin-top:8px;width:100%">${J.gratitude ? '✓ Enregistré' : 'OK, j\'enregistre ✓'}</button>
   <div class="humeur"><span id="lHum">Mon humeur</span><div role="radiogroup" aria-labelledby="lHum">${HUM.map((f, i) => `<button type="button" role="radio" data-hum="${i + 1}" aria-pressed="${J.humeur === i + 1}" aria-checked="${J.humeur === i + 1}" aria-label="${['Pas bien du tout', 'Pas top', 'Moyen', 'Bien', 'Au top'][i]}">${f}</button>`).join('')}</div></div></section>
  <div class="weeknav"><a href="#journal/${dec(-7)}" aria-label="Semaine précédente">‹</a><b>${esc(new Date(jour + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</b>${suiv ? `<a href="#journal/${suiv}" aria-label="Semaine suivante">›</a>` : '<span style="width:44px"></span>'}</div>
  <div class="days">${S.map(d => { const x = new Date(d + 'T12:00:00'), lab = `<small>${x.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${x.getDate()}</b>`; return d > auj ? `<span>${lab}</span>` : `<a href="#journal/${d}" class="${d === jour ? 'on' : ''}" ${d === jour ? 'aria-current="date"' : ''}>${lab}</a>`; }).join('')}</div>
@@ -1592,7 +1592,9 @@ async function journalView(jour){
  $('#jPas').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ pas: v != null ? Math.round(v) : null }); };
  $('#jKb').onchange = e => { const v = num(e.target.value.replace(/\s/g, '')); save({ kcal_actives: v != null ? Math.round(v) : null }); };
  $('#jSom').onchange = e => save({ sommeil_h: num(e.target.value) });
- $('#jGra').onchange = e => save({ gratitude: e.target.value.trim() || null });
+ $('#jGra').onchange = e => { if (e.target.dataset.ok) { delete e.target.dataset.ok; return; } save({ gratitude: e.target.value.trim() || null }); };
+ $('#jGra').oninput = () => { const b = $('#jGraOk'); if (b) b.textContent = 'OK, j\'enregistre ✓'; };
+ $('#jGraOk').onclick = async () => { const t = $('#jGra'), b = $('#jGraOk'); t.dataset.ok = '1'; t.blur(); await save({ gratitude: t.value.trim() || null }); b.textContent = '✓ Enregistré'; };
  app.querySelectorAll('[data-hum]').forEach(b => b.onclick = () => { app.querySelectorAll('[data-hum]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); save({ humeur: +b.dataset.hum }); });
  app.querySelectorAll('[data-eau]').forEach(b => b.onclick = () => { const av = eau; eau = Math.max(0, eau + +b.dataset.eau); $('#eauV').textContent = eau + ' ml'; if (av < 1500 && eau >= 1500 && unefois('fete-eau-' + jour)) fete('💧 Objectif eau atteint, bravo !'); clearTimeout(save.t); save.t = setTimeout(() => save({ eau_ml: eau }), 700); });
 
