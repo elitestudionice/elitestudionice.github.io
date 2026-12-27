@@ -886,7 +886,7 @@ async function loadSerie(){
 
 /* ---------- Accueil ---------- */
 /* ---------- Appli payante : fin de l'essai gratuit ---------- */
-function apercuBarre(){ return route.acc && route.acc.apercu ? `<div style="background:#111;color:#C9A227;text-align:center;padding:8px;border-radius:10px;margin:0 0 10px;font-size:13px">👀 Aperçu coach : ${route.acc.raison === 'essai' ? 'essai en cours' : route.acc.raison === 'appli' ? 'abonnée appli' : 'essai terminé'} · <a style="color:#fff" href="?apercu=off#accueil">Quitter l'aperçu</a></div>` : ''; }
+function apercuBarre(){ return route.acc && route.acc.apercu ? `<div style="background:#111;color:#C9A227;text-align:center;padding:8px;border-radius:10px;margin:0 0 10px;font-size:13px">👀 Aperçu coach : ${route.acc.raison === 'essai' ? (sessionStorage.getItem('apercu') === 'nouvelle' ? 'nouvelle inscrite' : 'essai en cours') : route.acc.raison === 'appli' ? 'abonnée appli' : 'essai terminé'} · <a style="color:#fff" href="?apercu=off#accueil">Quitter l'aperçu</a></div>` : ''; }
 function paywallView(acc){
  const lien = acc.lien ? avecMoi(acc.lien, true) : '#packs';
  app.innerHTML = apercuBarre() + `<div class="ptitle"><h1>Continue ton suivi 💪</h1></div>
@@ -1917,7 +1917,8 @@ const unefois = k => { try { if (localStorage.getItem(k)) return false; localSto
 function guide(force){
  if (!force && !unefois('guide-v3')) return;
  const L = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
- const P = [['👋', 'Bienvenue dans ton appli Elite Studio', "Tout ton coaching avec Marjorie, au même endroit. Voici en quelques écrans tout ce que tu peux y faire. Tu pourras revoir ce guide quand tu veux depuis « Mon espace »."],
+ const ESSAI = route.acc && route.acc.raison === 'essai';
+ const P = [['👋', 'Bienvenue dans ton appli Elite Studio', "Tout ton coaching avec Marjorie, au même endroit. Voici en quelques écrans tout ce que tu peux y faire. Tu pourras revoir ce guide quand tu veux depuis « Mon espace »." + (ESSAI ? "<p style='margin-top:12px;background:#F6EEE9;border-radius:14px;padding:12px'>🎁 <b>Tu as 3 jours pour tout découvrir gratuitement.</b> Ensuite, l'appli est à " + esc(route.acc.prix || '10,99 €/mois') + ", sans engagement, ou <b>incluse</b> avec un pack de séances au studio.</p>" : '')],
   ['🏠', 'Mon espace', L(["Tes <b>messages</b> avec Marjorie : écris-lui quand tu veux", "🩹 <b>J'ai une douleur</b> : des conseils adaptés, le suivi de ta douleur, et Marjorie est prévenue pour adapter tes séances", "🎧 <b>Ma musique au studio</b> : tes styles, tes artistes et ta playlist pour tes séances", "Ton <b>pack</b> et tes <b>séances restantes</b>", "Ton <b>bilan du samedi</b> : énergie, sommeil, moral, faim", "Le <b>défi du moment</b> et son classement", "Le <b>parrainage</b> : une séance offerte pour toi et ton amie", "Tes <b>rappels</b> sur ton téléphone et ton <b>profil</b>"])],
   ['📅', 'Réserver', L(["Choisis ton <b>créneau</b> en un tap", "Ton pack est <b>décompté tout seul</b>", "Annulation possible jusqu'à <b>24 h avant</b>", "Achète ou renouvelle ton <b>pack</b> directement", "Une <b>liste d'attente</b> si le créneau est complet"])],
   ['📔', 'Mon journal', L(["Ton <b>objectif calories et macros</b> du jour, calculé pour toi", "Ton <b>humeur</b>, ton <b>eau</b>, ton <b>sommeil</b>, ta gratitude", "Tes <b>pas et calories brûlées</b>, remplis tout seuls depuis ton iPhone", "Ta <b>série de jours</b> 🔥 : ne la casse pas !"])],
@@ -2013,7 +2014,8 @@ async function route(){
    let ap = ''; try { ap = sessionStorage.getItem('apercu') || ''; } catch (e) {}
    if (ap && route.acc && route.acc.raison === 'coach' && route.acc.vrai !== false) {
      const L = 'https://buy.stripe.com/3cI28r8fU0JlbzW8wMdAk06';
-     if (ap === 'essai') route.acc = { ok: true, raison: 'essai', essai_fin: new Date(Date.now() + 2.5 * 864e5).toISOString(), lien: L, prix: '10,99 €/mois', apercu: 1 };
+     if (ap === 'nouvelle') { route.acc = { ok: true, raison: 'essai', essai_fin: new Date(Date.now() + 3 * 864e5 - 60000).toISOString(), lien: L, prix: '10,99 €/mois', apercu: 1 }; if (!route.guideVu) { route.guideVu = 1; setTimeout(() => guide(true), 1200); } }
+     else if (ap === 'essai') route.acc = { ok: true, raison: 'essai', essai_fin: new Date(Date.now() + 2.5 * 864e5).toISOString(), lien: L, prix: '10,99 €/mois', apercu: 1 };
      else if (ap === 'fin') route.acc = { ok: false, raison: 'fin_essai', lien: L, prix: '10,99 €/mois', apercu: 1 };
      else if (ap === 'abonnee') route.acc = { ok: true, raison: 'appli', apercu: 1 };
      else { try { sessionStorage.removeItem('apercu'); } catch (e) {} }
