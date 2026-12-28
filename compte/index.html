@@ -248,6 +248,18 @@ nav.tabs a.mid svg{width:26px;height:26px}nav.tabs a.mid{color:#E9D8D2}
 #app.flou{filter:blur(9px);pointer-events:none;user-select:none}
 #pwOv{position:fixed;left:0;right:0;top:0;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(46,39,38,.18);z-index:40}
 #pwOv .pw-c{background:#fff;border-radius:26px;padding:24px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(46,39,38,.3)}
+#player{position:fixed;inset:0;z-index:200;background:#F7EFEA;color:#2E2726;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px);overflow-y:auto;text-align:center}
+#player[hidden]{display:none}
+.pl-top{display:flex;align-items:center;gap:12px;width:100%;max-width:520px}.pl-x{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:18px}
+.pl-bar{flex:1;height:8px;border-radius:4px;background:#EADBD3;overflow:hidden}.pl-bar i{display:block;height:100%;background:#93665F;transition:width .3s}.pl-n{font-size:13px;font-weight:700;color:#76696A;min-width:44px}
+.pl-bloc{margin:12px 0 0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5E57}
+.pl-av{margin:6px 0 0;background:#fff;border-radius:28px;padding:8px;box-shadow:0 10px 30px rgba(46,39,38,.08)}.pl-av.next{opacity:.75}
+.pl-list{display:flex;flex-direction:column;gap:6px;text-align:left;padding:6px 10px}.pl-list>div{display:flex;align-items:center;gap:10px}.pl-list small{display:block;color:#76696A}
+.pl-t{font-family:'Playfair Display',Georgia,serif;font-size:30px;line-height:1.1;margin:14px 0 4px}.pl-d{margin:0;color:#5b4b49;font-size:16px}
+.pl-ring{position:relative;width:170px;height:170px;margin:14px auto 0}.pl-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:800}
+.pl-reps{font-size:34px;font-weight:800;margin:18px 0 10px}.pl-ok{min-width:240px}
+.pl-ctrl{display:flex;gap:18px;align-items:center;margin-top:16px}.pl-ctrl button{border:0;background:#fff;border-radius:50%;width:56px;height:56px;font-size:22px;box-shadow:0 6px 16px rgba(46,39,38,.1)}.pl-ctrl button:disabled{opacity:.35}.pl-ctrl .pl-main{width:72px;height:72px;background:#2E2726;color:#fff;font-size:28px}
+.pl-nx{margin:14px 0 0;color:#76696A;font-size:14px}.pl-vid{margin-top:10px;font-weight:700;color:#8A5E57}
 </style>
 </head>
 <body>
@@ -1197,22 +1209,134 @@ async function finAnneeView(){
   const { error } = await sb.from('fin_annee').upsert(r); if (error) return toast("L'enregistrement n'a pas marché.");
   $('#carte27').innerHTML = carte(r); lierCarte(r); $('#carte27').scrollIntoView({ behavior: 'smooth' }); if (typeof fete === 'function') fete('✨ Belle année 2027 !'); };
 }
+/* ---------- Séance guidée : un chrono par exercice + avatar qui montre le mouvement ---------- */
+const AV_P = (() => {
+ const S = { h: [100, 38], n: [100, 52], p: [100, 102], k1: [96, 140], f1: [95, 178], k2: [104, 140], f2: [105, 178], e1: [90, 78], w1: [88, 102], e2: [110, 78], w2: [112, 102] };
+ const P = o => ({ ...S, ...o });
+ return {
+  squat: [P({ e1: [118, 72], w1: [140, 70], e2: [118, 72], w2: [140, 70] }), P({ h: [112, 76], n: [106, 90], p: [78, 132], k1: [112, 134], f1: [100, 178], k2: [114, 136], f2: [102, 178], e1: [124, 96], w1: [146, 92], e2: [124, 96], w2: [146, 92] })],
+  lunge: [P({ k1: [108, 140], f1: [112, 178], k2: [94, 140], f2: [88, 178] }), P({ h: [100, 62], n: [100, 76], p: [100, 126], k1: [132, 128], f1: [134, 178], k2: [88, 168], f2: [60, 176], e1: [92, 100], w1: [90, 122], e2: [108, 100], w2: [110, 122] })],
+  plank: [P({ h: [152, 108], n: [140, 114], p: [92, 124], k1: [66, 132], f1: [40, 142], k2: [66, 132], f2: [40, 142], e1: [140, 138], w1: [142, 160], e2: [140, 138], w2: [142, 160] }), P({ h: [152, 106], n: [140, 113], p: [92, 122], k1: [66, 131], f1: [40, 142], k2: [66, 131], f2: [40, 142], e1: [140, 137], w1: [142, 160], e2: [140, 137], w2: [142, 160] })],
+  pompe: [P({ h: [152, 100], n: [140, 106], p: [92, 120], k1: [66, 130], f1: [40, 142], k2: [66, 130], f2: [40, 142], e1: [140, 132], w1: [142, 160], e2: [140, 132], w2: [142, 160] }), P({ h: [156, 136], n: [142, 140], p: [92, 146], k1: [66, 148], f1: [40, 152], k2: [66, 148], f2: [40, 152], e1: [124, 140], w1: [142, 160], e2: [124, 140], w2: [142, 160] })],
+  climber: [P({ h: [152, 100], n: [140, 106], p: [92, 118], k1: [124, 132], f1: [110, 146], k2: [66, 130], f2: [40, 142], e1: [140, 132], w1: [142, 160], e2: [140, 132], w2: [142, 160] }), P({ h: [152, 100], n: [140, 106], p: [92, 118], k1: [66, 130], f1: [40, 142], k2: [124, 132], f2: [110, 146], e1: [140, 132], w1: [142, 160], e2: [140, 132], w2: [142, 160] })],
+  bridge: [P({ h: [40, 158], n: [56, 158], p: [104, 160], k1: [128, 128], f1: [146, 160], k2: [128, 128], f2: [146, 160], e1: [80, 162], w1: [100, 164], e2: [80, 162], w2: [100, 164] }), P({ h: [40, 158], n: [56, 154], p: [104, 124], k1: [130, 120], f1: [146, 160], k2: [130, 120], f2: [146, 160], e1: [80, 162], w1: [100, 164], e2: [80, 162], w2: [100, 164] })],
+  twist: [P({ h: [74, 92], n: [82, 106], p: [104, 150], k1: [132, 124], f1: [154, 138], k2: [132, 124], f2: [154, 138], e1: [100, 122], w1: [116, 112], e2: [100, 122], w2: [116, 112] }), P({ h: [80, 92], n: [86, 106], p: [104, 150], k1: [132, 124], f1: [154, 138], k2: [132, 124], f2: [154, 138], e1: [86, 128], w1: [72, 140], e2: [86, 128], w2: [72, 140] })],
+  jack: [P({}), P({ k1: [84, 140], f1: [70, 178], k2: [116, 140], f2: [130, 178], e1: [80, 48], w1: [88, 22], e2: [120, 48], w2: [112, 22] })],
+  genou: [P({ k1: [90, 108], f1: [94, 140], e1: [86, 70], w1: [96, 56], e2: [114, 86], w2: [116, 110] }), P({ k2: [110, 108], f2: [106, 140], e2: [114, 70], w2: [104, 56], e1: [86, 86], w1: [84, 110] })],
+  box: [P({ p: [100, 110], k1: [92, 144], k2: [108, 144], e1: [92, 86], w1: [100, 64], e2: [114, 84], w2: [108, 70] }), P({ p: [100, 110], k1: [92, 144], k2: [108, 144], e1: [86, 84], w1: [92, 70], e2: [108, 70], w2: [104, 36] })],
+  stretch: [P({ e1: [86, 46], w1: [94, 20], e2: [114, 46], w2: [106, 20] }), P({ h: [92, 40], n: [96, 54], e1: [78, 46], w1: [82, 20], e2: [104, 44], w2: [94, 20] })],
+ };
+})();
+const avKind = nom => { const s = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+ const R = [[/mountain|climber/, 'climber'], [/pompe|push/, 'pompe'], [/planche|plank|renegade|gainage|commando|ours|bear/, 'plank'], [/pont|bridge|thrust|kickback|donkey/, 'bridge'],
+  [/twist|crunch|abdo|sit.?up|v.?up|hollow|velo|bicycle|ciseau|releve de jambe|dead bug/, 'twist'], [/fente|lunge|bulgare|step.?up|montee|curtsy|reverence/, 'lunge'],
+  [/squat|thruster|chaise|sumo|swing|deadlift|souleve|good morning/, 'squat'], [/jack|jumping|patineur|skater|burpee|saut|corde/, 'jack'],
+  [/uppercut|boxe|punch|crochet|jab|coup de poing/, 'box'], [/etirement|respiration|mobilite|cercle|ouverture|chat|cobra|posture|yoga|rotation|enfant/, 'stretch'], [/genou|marche|course|high.?knee|talon|sprint/, 'genou']];
+ for (const [re, k] of R) if (re.test(s)) return k; return 'genou'; };
+function avatarSVG(nom, taille = 200, statique = false){
+ const k = avKind(nom), [A] = AV_P[k], L = (a, b) => `<line x1="${A[a][0]}" y1="${A[a][1]}" x2="${A[b][0]}" y2="${A[b][1]}" data-a="${a}" data-b="${b}"/>`;
+ return `<svg class="av-demo" data-k="${k}" ${statique ? '' : 'data-anim="1"'} viewBox="0 0 200 200" width="${taille}" height="${taille}" role="img" aria-label="Démonstration : ${esc(nom)}"><line x1="10" y1="${k === 'plank' || k === 'pompe' || k === 'climber' ? 162 : k === 'bridge' || k === 'twist' ? 166 : 180}" x2="190" y2="${k === 'plank' || k === 'pompe' || k === 'climber' ? 162 : k === 'bridge' || k === 'twist' ? 166 : 180}" stroke="#D8C6BB" stroke-width="3" stroke-linecap="round"/><g stroke="#93665F" stroke-width="9" stroke-linecap="round" fill="none">${L('n', 'p')}${L('p', 'k1')}${L('k1', 'f1')}${L('p', 'k2')}${L('k2', 'f2')}${L('n', 'e1')}${L('e1', 'w1')}${L('n', 'e2')}${L('e2', 'w2')}</g><circle cx="${A.h[0]}" cy="${A.h[1]}" r="13" fill="#2E2726"/></svg>`;
+}
+let avRAF = null;
+function animerAvatars(){
+ cancelAnimationFrame(avRAF); const t0 = performance.now();
+ const tick = t => { const L = document.querySelectorAll('svg.av-demo[data-anim]'); if (!L.length) return;
+  L.forEach(svg => { const [A, B] = AV_P[svg.dataset.k], per = svg.dataset.k === 'plank' || svg.dataset.k === 'stretch' ? 2600 : 1300, x = (1 - Math.cos((t - t0) / per * 2 * Math.PI)) / 2;
+   const P = j => [A[j][0] + (B[j][0] - A[j][0]) * x, A[j][1] + (B[j][1] - A[j][1]) * x];
+   svg.querySelectorAll('g line').forEach(l => { const a = P(l.dataset.a), b = P(l.dataset.b); l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]); });
+   const h = P('h'), c = svg.querySelector('circle'); c.setAttribute('cx', h[0]); c.setAttribute('cy', h[1]); });
+  avRAF = requestAnimationFrame(tick); };
+ avRAF = requestAnimationFrame(tick);
+}
+const dureeEx = d => { const s = String(d || '').toLowerCase(); let m;
+ if ((m = s.match(/(\d+)\s*[×x]\s*(\d+)\s*s/))) return { tabata: +m[1], travail: +m[2] };
+ if ((m = s.match(/(\d+(?:[.,]\d+)?)\s*min/))) return { sec: Math.round(parseFloat(m[1].replace(',', '.')) * 60), cote: /par c[oô]t|par jambe|par bras|chaque sens/.test(s) };
+ if ((m = s.match(/(\d+)\s*s\b/))) return { sec: +m[1], cote: /par c[oô]t|par jambe|par bras|chaque sens/.test(s) };
+ return null; };
+function etapesSeance(x){
+ const E = [], reposC = (() => { const m = String(x.consigne || '').match(/(\d+)\s*s(?:econdes)?\s*de\s*repos/i); return m ? +m[1] : null; })();
+ (x.blocs || []).forEach(b => { const T = String(b.titre || ''), ex = b.exercices || [];
+  let m;
+  if ((m = T.match(/AMRAP[^\d]*(\d+)\s*min/i))) { E.push({ type: 'amrap', bloc: T, sec: +m[1] * 60, ex }); return; }
+  if ((m = T.match(/EMOM[^\d]*(\d+)\s*min/i))) { for (let i = 0; i < +m[1]; i++) { const e = ex[i % ex.length]; E.push({ type: 'ex', bloc: T, tour: `Minute ${i + 1}/${m[1]}`, e, sec: 60, emom: true }); } return; }
+  const tt = T.match(/(\d+)\s*tours?/i) || (/circuit/i.test(T) && String(x.consigne || '').match(/(\d+)\s*tours?/i)), tours = tt ? +tt[1] : 1;
+  for (let r = 1; r <= tours; r++) ex.forEach((e, i) => { const d = dureeEx(e.detail), tourTxt = tours > 1 ? `Tour ${r}/${tours}` : '';
+   if (d && d.tabata) { for (let k = 1; k <= d.tabata; k++) { E.push({ type: 'ex', bloc: T, tour: `${tourTxt ? tourTxt + ' · ' : ''}Série ${k}/${d.tabata}`, e, sec: d.travail }); if (k < d.tabata) E.push({ type: 'repos', bloc: T, sec: 10, next: e }); } }
+   else if (d) E.push({ type: 'ex', bloc: T, tour: tourTxt, e, sec: d.cote ? d.sec * 2 : d.sec, cote: d.cote });
+   else E.push({ type: 'reps', bloc: T, tour: tourTxt, e });
+   const dernier = r === tours && i === ex.length - 1, nx = ex[(i + 1) % ex.length];
+   if (!dernier) E.push({ type: 'repos', bloc: T, sec: reposC ?? (tours > 1 ? 15 : 8), next: nx }); });
+ });
+ return E;
+}
+let pState = null;
+function bip(f = 880, d = .12){ try { const C = pState?.ac || (pState && (pState.ac = new (window.AudioContext || window.webkitAudioContext)())); if (!C) return; const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; g.gain.value = .25; o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + d); } catch (e) {} }
+function lancerSeance(x){
+ const E = etapesSeance(x); if (!E.length) return toast('Pas d\'exercice dans cette séance.');
+ pState = { E, i: -1, x, pause: false, fin: 0, reste: 0, t: null, ac: null, wl: null };
+ try { pState.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+ try { navigator.wakeLock?.request('screen').then(w => pState && (pState.wl = w)).catch(() => {}); } catch (e) {}
+ let ov = document.getElementById('player'); if (!ov) { ov = document.createElement('div'); ov.id = 'player'; document.body.appendChild(ov); }
+ ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Séance guidée'); ov.hidden = false;
+ document.body.style.overflow = 'hidden';
+ pState.prep = true; pState.reste = 5; pState.fin = Date.now() + 5000; rendrePlayer(); boucle();
+}
+function fermerPlayer(fini){ if (!pState) return; clearInterval(pState.t); cancelAnimationFrame(avRAF); try { pState.wl?.release(); } catch (e) {} try { pState.ac?.close(); } catch (e) {}
+ pState = null; const ov = document.getElementById('player'); if (ov) { ov.hidden = true; ov.innerHTML = ''; } document.body.style.overflow = '';
+ if (fini) { if (typeof fete === 'function') fete('🔥 Séance terminée, bravo !'); else toast('Séance terminée, bravo !'); } }
+function etapeSuivante(d = 1){ const S = pState; if (!S) return; S.prep = false; S.i += d; if (S.i < 0) S.i = 0;
+ if (S.i >= S.E.length) return fermerPlayer(true);
+ const e = S.E[S.i]; S.reste = e.sec || 0; S.fin = Date.now() + S.reste * 1000; S.moitie = false; bip(e.type === 'repos' ? 520 : 990, .18); try { navigator.vibrate && navigator.vibrate(120); } catch (er) {} rendrePlayer(); }
+function boucle(){ const S = pState; clearInterval(S.t);
+ S.t = setInterval(() => { if (!pState || S.pause) return; const e = S.E[S.i];
+  if (!S.prep && e && e.type === 'reps') return;
+  const r = Math.max(0, Math.ceil((S.fin - Date.now()) / 1000)); if (r !== S.reste) { S.reste = r; if (r > 0 && r <= 3) bip(660, .08);
+   if (e && e.cote && !S.moitie && r <= e.sec / 2) { S.moitie = true; bip(780, .25); toast('Change de côté ↔️'); }
+   const el = document.getElementById('pTime'); if (el) el.textContent = r >= 60 ? Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0') : r;
+   const ring = document.getElementById('pRing'); if (ring) { const tot = S.prep ? 5 : (e?.sec || 1); ring.style.strokeDashoffset = String(565 * (1 - r / tot)); } }
+  if (r <= 0) etapeSuivante(1); }, 200);
+}
+function rendrePlayer(){ const S = pState, ov = document.getElementById('player'); if (!S || !ov) return;
+ const e = S.prep ? S.E[0] : S.E[S.i], suiv = S.prep ? null : S.E.slice(S.i + 1).find(z => z.type !== 'repos');
+ const ex = e.type === 'repos' ? e.next : e.e, nom = e.type === 'amrap' ? e.bloc : ex?.nom || '';
+ const prog = S.prep ? 0 : Math.round(S.i / S.E.length * 100), timed = S.prep || e.type !== 'reps';
+ const titre = S.prep ? 'Prépare-toi' : e.type === 'repos' ? 'Repos' : e.type === 'amrap' ? 'AMRAP : le plus de tours possible' : nom;
+ ov.innerHTML = `<div class="pl-top"><button class="pl-x" data-pl="x" aria-label="Arrêter la séance">✕</button><div class="pl-bar"><i style="width:${prog}%"></i></div><span class="pl-n">${S.prep ? '' : (S.i + 1) + '/' + S.E.length}</span></div>
+ <p class="pl-bloc">${esc(S.prep ? nomSeance(S.x.titre) : e.bloc || '')}${!S.prep && e.tour ? ' · ' + esc(e.tour) : ''}</p>
+ <div class="pl-av ${e.type === 'repos' || S.prep ? 'next' : ''}">${e.type === 'amrap' ? `<div class="pl-list">${e.ex.map(z => `<div>${avatarSVG(z.nom, 64)}<span><b>${esc(z.nom)}</b><small>${esc(z.detail || '')}</small></span></div>`).join('')}</div>` : avatarSVG(nom, 210)}</div>
+ <h2 class="pl-t">${esc(titre)}</h2>
+ <p class="pl-d">${S.prep ? 'On commence par : <b>' + esc(nom) + '</b>' : e.type === 'repos' ? 'Ensuite : <b>' + esc(nom) + '</b>' : e.type === 'amrap' ? 'Enchaîne le circuit jusqu\'à la fin du chrono' : esc(ex?.detail || '') + (e.cote ? ' · change de côté au bip' : '')}</p>
+ ${timed ? `<div class="pl-ring"><svg viewBox="0 0 200 200" width="170" height="170"><circle cx="100" cy="100" r="90" stroke="#EADBD3" stroke-width="10" fill="none"/><circle id="pRing" cx="100" cy="100" r="90" stroke="${e.type === 'repos' || S.prep ? '#8FB08A' : '#93665F'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><span id="pTime">${S.reste >= 60 ? Math.floor(S.reste / 60) + ':' + String(S.reste % 60).padStart(2, '0') : S.reste}</span></div>`
+  : `<div class="pl-reps">${esc(/^\d+$/.test(String(ex?.detail || '').trim()) ? ex.detail + ' répétitions' : ex?.detail || '')}</div><button class="btn pl-ok" data-pl="ok">✓ C'est fait, suivant</button>`}
+ <div class="pl-ctrl"><button data-pl="prev" aria-label="Exercice précédent" ${S.i <= 0 ? 'disabled' : ''}>⏮</button>${timed ? `<button class="pl-main" data-pl="pause" aria-label="${S.pause ? 'Reprendre' : 'Pause'}">${S.pause ? '▶' : '⏸'}</button>` : ''}<button data-pl="next" aria-label="Passer">⏭</button></div>
+ ${!S.prep && suiv && e.type !== 'repos' ? `<p class="pl-nx">Ensuite : ${esc(suiv.type === 'amrap' ? suiv.bloc : suiv.e?.nom || '')}</p>` : ''}
+ ${ex?.perso && ex?.lien ? `<a class="pl-vid" href="${esc(ex.lien)}" target="_blank" rel="noopener">▶ Vidéo de Marjorie</a>` : ''}`;
+ animerAvatars();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b || !pState) return; const a = b.dataset.pl, S = pState;
+ if (a === 'x') { if (confirm('Arrêter la séance ?')) fermerPlayer(false); return; }
+ if (a === 'ok' || a === 'next') return etapeSuivante(S.prep ? 1 : 1);
+ if (a === 'prev') return etapeSuivante(-1);
+ if (a === 'pause') { if (S.pause) { S.pause = false; S.fin = Date.now() + S.reste * 1000; } else S.pause = true; rendrePlayer(); }
+});
+
 async function seanceMaisonView(id){
  const { data: x } = await sb.from('seances_maison').select('*').eq('id', id).maybeSingle();
  if (!x) { app.innerHTML = '<a class="back" href="#entrainement">‹ Entraînement</a><div class="card"><p>Séance introuvable.</p></div>'; return; }
  const c = CATS.find(k => k[0] === x.categorie) || [x.categorie, 'Entraînement'];
  app.innerHTML = `<a class="back" href="#entrainement/${esc(x.categorie)}">‹ ${esc(c[1])}</a><div class="ptitle"><small>${x.lieu === 'salle' ? 'EN SALLE' : 'À LA MAISON'} · ${esc(x.duree || '')}</small><h1>${esc(nomSeance(x.titre))}</h1></div>
- <section class="card" style="text-align:center"><div style="font-size:13px;color:var(--muted,#76696A)">⏱️ ${esc(x.duree || '')} top chrono · ${nbEx(x)} exercices</div><div id="chrono" style="font-size:44px;font-weight:800;letter-spacing:1px;margin:6px 0">${String(parseInt(x.duree) || 20).padStart(2, '0')}:00</div><button class="btn" type="button" id="chGo">▶ Lancer le chrono</button> <button class="btn ghost" type="button" id="chRaz">Remettre à zéro</button></section>
+ <section class="card" style="text-align:center"><div style="font-size:13px;color:var(--muted,#76696A)">⏱️ ${esc(x.duree || '')} · ${nbEx(x)} exercices</div><p style="margin:8px 0 12px">L'appli te guide exercice par exercice : le nom, le mouvement montré par l'avatar, et un compte à rebours pour chacun, avec un bip pour changer.</p><button class="btn" type="button" id="plGo" style="width:100%">▶ Lancer la séance</button><div id="chrono" hidden></div></section>
  <section class="card"><p style="margin:0 0 6px"><b>Niveau :</b> ${esc(x.niveau || '—')}</p><p style="margin:0 0 6px"><b>Matériel :</b> ${esc(x.materiel || 'Aucun')}</p>${x.consigne ? `<p class="note" style="margin:8px 0 0">${esc(x.consigne)}</p>` : ''}</section>
- ${(x.blocs || []).map(b => `<section class="card"><h2 style="margin:0 0 8px">${esc(b.titre)}</h2>${(b.exercices || []).map(e => `<div class="kv"><span><b>${esc(e.nom)}</b><br><span class="note">${esc(e.detail || '')}</span></span>${e.lien ? `<a class="btn ${e.perso ? '' : 'ghost '}small" href="${esc(e.lien)}" target="_blank" rel="noopener">${e.perso ? '▶ Vidéo Marjorie' : '▶ Voir'}</a>` : ''}</div>`).join('')}</section>`).join('')}
- <p class="note" style="text-align:center">Le bouton « ▶ Voir » ouvre des vidéos de démonstration du mouvement. Les vidéos de Marjorie arrivent bientôt ✨</p>`;
+ ${(x.blocs || []).map(b => `<section class="card"><h2 style="margin:0 0 8px">${esc(b.titre)}</h2>${(b.exercices || []).map(e => `<div class="kv" style="align-items:center"><span style="display:flex;align-items:center;gap:10px">${avatarSVG(e.nom, 52, true)}<span><b>${esc(e.nom)}</b><br><span class="note">${esc(e.detail || '')}</span></span></span>${e.perso && e.lien ? `<a class="btn small" href="${esc(e.lien)}" target="_blank" rel="noopener">▶ Vidéo Marjorie</a>` : ''}</div>`).join('')}</section>`).join('')}
+ <p class="note" style="text-align:center">L'avatar montre chaque mouvement. Les vidéos de Marjorie arrivent bientôt ✨</p>`;
+ $('#plGo').onclick = () => lancerSeance(x);
  const total = (parseInt(x.duree) || 20) * 60; let reste = total, fin = 0;
  const aff = () => { const el = $('#chrono'); if (!el) { clearInterval(chronoT); return; } el.textContent = String(Math.floor(reste / 60)).padStart(2, '0') + ':' + String(reste % 60).padStart(2, '0'); };
  clearInterval(chronoT); chronoT = null;
- $('#chGo').onclick = () => { if (chronoT) { clearInterval(chronoT); chronoT = null; reste = Math.max(0, Math.round((fin - Date.now()) / 1000)); $('#chGo').textContent = '▶ Reprendre'; return; }
+ if ($('#chGo')) $('#chGo').onclick = () => { if (chronoT) { clearInterval(chronoT); chronoT = null; reste = Math.max(0, Math.round((fin - Date.now()) / 1000)); $('#chGo').textContent = '▶ Reprendre'; return; }
   fin = Date.now() + reste * 1000; $('#chGo').textContent = '⏸ Pause';
   chronoT = setInterval(() => { reste = Math.max(0, Math.round((fin - Date.now()) / 1000)); aff(); if (!reste) { clearInterval(chronoT); chronoT = null; $('#chGo').textContent = '▶ Lancer le chrono'; reste = total; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} if (typeof fete === 'function') fete('🔥 Séance terminée, bravo !'); else toast('Séance terminée, bravo !'); } }, 500); };
- $('#chRaz').onclick = () => { clearInterval(chronoT); chronoT = null; reste = total; aff(); $('#chGo').textContent = '▶ Lancer le chrono'; };
+ if ($('#chRaz')) $('#chRaz').onclick = () => { clearInterval(chronoT); chronoT = null; reste = total; aff(); $('#chGo').textContent = '▶ Lancer le chrono'; };
 }
 function lire(v){
  if (!v) return;
