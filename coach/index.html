@@ -659,12 +659,12 @@ const persoAt=(d,h)=>persos().find(p=>p.date===d&&p.debut<=h&&h<p.fin)||persos()
 function persoForm(p,pre){
  const isNew=!p;p=p||{date:selDay,debut:'12:00',fin:'14:00',titre:'',...(pre||{})};
  openForm(isNew?'Bloquer un créneau':'Créneau bloqué',
-  f('Motif (visible par toi seule)',inp('titre',p.titre,'text','placeholder="Ex. : médecin, rendez-vous perso…"'),true)+
+  f('Motif (visible par toi seule)',inp('titre',p.titre,'text','placeholder="Ex. : rendez-vous perso, médecin, kiné…"'),true)+
   f('Date',inp('date',p.date,'date'))+f('De',inp('debut',p.debut,'time','step="900"'))+f('À',inp('fin',p.fin,'time','step="900"'))+
   `<p class="note full">Ce créneau sera fermé automatiquement à la réservation pour les clientes (Cal.com).</p>`,
   o=>{if(!o.date||!o.debut||!o.fin){toast('Indique la date et les heures');return false}
    if(o.fin<=o.debut){toast("L'heure de fin doit être après le début");return false}
-   put({...(isNew?{id:'perso-'+uid(),k:'perso'}:p),date:o.date,debut:o.debut,fin:o.fin,titre:o.titre||'Perso'});
+   put({...(isNew?{id:'perso-'+uid(),k:'perso'}:p),date:o.date,debut:o.debut,fin:o.fin,titre:(o.titre||'').trim()||'Bloqué'});
    selDay=o.date;toast(isNew?'Créneau bloqué · fermé aussi sur Cal.com':'Créneau mis à jour');},
   isNew?null:()=>del(p.id));
 }
@@ -926,7 +926,7 @@ document.addEventListener('click',e=>{
  if(a==='cap-week'){const d=b.dataset.d,h=b.dataset.h,v=Math.max(0,Math.min(30,+b.dataset.v||0)),k=wdOf(d)+'|'+h,sl={...cfg()};if(v)sl[k]=v;else delete sl[k];setSlots(sl);const idk='ouv-'+d+'-'+h.replace(':','');if(items.get(idk))del(idk);
   toast(v?'Tous les '+parse(d).toLocaleDateString('fr-FR',{weekday:'long'})+'s à '+h+' · '+v+' place'+(v>1?'s':''):'Créneau retiré');return setTimeout(()=>slotSheet(d,h),250)}
  if(a==='blk-1h'){const d=b.dataset.d,h=b.dataset.h,f2=pad(Math.min(23,(+h.slice(0,2))+1))+':'+h.slice(3,5),nb=all('rdv').filter(x=>x.date===d&&x.heure===h&&x.statut!=='annule').length;
-  put({id:'perso-'+uid(),k:'perso',date:d,debut:h,fin:f2,titre:'Bloqué'});toast(nb?'Créneau bloqué · attention, '+nb+' réservation'+(nb>1?'s':'')+' déjà dessus':'Créneau bloqué · fermé aussi sur Cal.com');return setTimeout(()=>slotSheet(d,h),250)}
+  if(nb)toast('Attention, '+nb+' réservation'+(nb>1?'s':'')+' déjà sur ce créneau');persoForm(null,{date:d,debut:h,fin:f2,titre:''});return setTimeout(()=>{const t=document.querySelector('[name="titre"]');if(t)t.focus()},120)}
  if(a==='blk-more'){const d=b.dataset.d,h=b.dataset.h;return persoForm(null,{date:d,debut:h,fin:b.dataset.fin||pad(Math.min(23,(+h.slice(0,2))+2))+':'+h.slice(3,5),titre:b.dataset.fin?'Journée bloquée':''})}
  if(a==='new-perso')return persoForm(null);
  if(a==='edit-perso')return persoForm(items.get(b.dataset.id));
