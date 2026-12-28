@@ -672,6 +672,7 @@ function rdvForm(r,preset={}){
  const isNew=!r;r=r||{date:selDay,heure:'09:00',duree:60,statut:'prevu',marque:brand==='all'?'':brand,lieu:'Elite Studio',...preset};
  const S=svcs();
  openForm(isNew?'Nouveau rendez-vous':'Rendez-vous',
+  (!isNew&&(r.statut||'prevu')==='prevu'&&r.client&&items.get(r.client)?`<div class="f full" style="margin-top:-8px"><button type="button" class="ghost" style="width:100%;color:#B3261E;font-weight:700" data-act="cx-ask" data-id="${esc(r.id)}">❌ Annuler la séance et prévenir ${esc(first(cName(r.client)))}</button></div>`:'')+
   (!isNew&&r.client&&items.get(r.client)?`<div class="f full" style="margin-top:-8px"><button type="button" class="ghost" style="width:100%;color:#B3261E" data-act="${isBL(items.get(r.client))?'bl-mail':'bl-ask'}" data-id="${esc(r.client)}">${isBL(items.get(r.client))?'⛔ Blacklistée · envoyer l’e-mail':'⛔ Lapin / blacklister '+esc(first(cName(r.client)))}</button></div>`:'')+
   (!isNew&&musOf(r.client)?`<div class="f full" style="margin-top:-8px">${musBlock([r.client],'Sa musique pour cette séance')}</div>`:'')+
   f('Cliente',sel('client',clientOpts(),r.client),true)+
@@ -723,6 +724,35 @@ function blAsk(id){const c=items.get(id);if(!c)return;const td=today(),fut=all('
  openRaw('Blacklister '+first(c.nom),`<p style="margin:0 0 10px"><b>${esc(c.nom)}</b> sera bloquée définitivement :</p><ul style="margin:0 0 12px;padding-left:20px;line-height:1.6"><li>son appli Elite Studio sera fermée</li><li>elle ne pourra plus t'écrire par l'appli</li><li>ses réservations Cal.com seront refusées et tu seras prévenue</li><li>elle ne pourra pas s'inscrire aux événements</li><li>elle sera retirée de tes envois WhatsApp</li>${fut.length?`<li>ses <b>${fut.length} séance${fut.length>1?'s':''} à venir</b> seront annulées dans ton agenda</li>`:''}</ul>
  <p class="note">Tu pourras la retirer de la blacklist plus tard depuis sa fiche.</p>
  <button class="cta" style="width:100%;background:#B3261E" data-act="bl-do" data-id="${esc(id)}">⛔ Blacklister définitivement</button>`)}
+
+/* Annulation d'une séance par la coach, avec message à la cliente */
+function cxSheet(rid){const r=items.get(rid);if(!r)return;const c=items.get(r.client)||{};
+ const h=(r.heure||'').replace(':00','h').replace(':','h'),quand=`${fDay(r.date)}${h?' à '+h:''}`;
+ const txt=`Coucou ${first(c.nom)} 🤍\n\nJe suis désolée, ta séance du ${quand} est annulée. Je te propose de la reprogrammer : dis-moi le créneau qui t'arrange ou réserve directement dans l'appli.\n\n${r.viaPack?'Ta séance a bien été recréditée sur ton pack.\n\n':''}Merci pour ta compréhension et à très vite,\nMarjorie – Elite Studio`;
+ showSheet(`<h2 style="margin:0 0 6px">❌ Annuler la séance</h2><p class="note" style="margin:0 0 12px"><b>${esc(cName(r.client))}</b> · ${esc(quand)}${r.viaPack?' · la séance sera recréditée sur son pack':''}</p>
+ <label for="cxT" style="font-weight:700">Message pour elle</label><textarea id="cxT" rows="8" style="width:100%">${esc(txt)}</textarea>
+ <label class="chk"><input type="checkbox" id="cxApp" checked> 📱 Message dans son appli (si elle a un compte)</label>
+ ${c.email&&/@/.test(c.email)?'<label class="chk"><input type="checkbox" id="cxMail" checked> ✉️ E-mail à '+esc(c.email)+'</label>':''}
+ <button class="cta" style="width:100%;margin-top:10px;background:#B3261E" data-act="cx-do" data-id="${esc(rid)}">Annuler la séance et envoyer</button>
+ ${c.tel?`<p class="note" style="margin:10px 0 0">Tu préfères WhatsApp ? <a id="cxWa" href="#" target="_blank" rel="noopener">Ouvrir WhatsApp avec ce message</a> (annule quand même avec le bouton rouge)</p>`:''}
+ <button class="ghost" style="width:100%;margin-top:8px" data-act="cx-no">Garder la séance</button>`);
+ const wa=$('#cxWa');if(wa){const up=()=>wa.href='https://wa.me/'+intl(c.tel)+'?text='+encodeURIComponent($('#cxT').value);up();$('#cxT').addEventListener('input',up)}
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="cx-"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act;
+ if(a==='cx-no')return closeSheet();
+ if(a==='cx-ask')return setTimeout(()=>cxSheet(b.dataset.id),50);
+ if(a!=='cx-do')return;const r=items.get(b.dataset.id);if(!r)return;const c=items.get(r.client)||{},txt=($('#cxT')?.value||'').trim(),sbx=window.__sb;
+ b.disabled=true;b.textContent='Annulation…';
+ setRdv(r,'annule');const res=['Séance annulée'];
+ try{const em=(c.email||'').toLowerCase().trim();
+  // l'enlever aussi de « Mes prochaines séances » et de son agenda
+  await sbx.from('seances').update({statut:'annule'}).eq('id',r.id);
+  if(em){const [Y,M,D]=r.date.split('-').map(Number),[H,Mi]=(r.heure||'00:00').split(':').map(Number);const t0=new Date(Y,M-1,D,H,Mi);await sbx.from('seances').update({statut:'annule'}).ilike('email',em).gte('debut',new Date(t0-60000).toISOString()).lte('debut',new Date(+t0+60000).toISOString())}
+  if(txt&&$('#cxApp')?.checked&&em){const{data:P}=await sbx.from('profils').select('id').ilike('email',em).limit(1);if(P?.length){const{error}=await sbx.from('messages').insert({user_id:P[0].id,de:'coach',texte:txt});if(!error)res.push('message envoyé dans son appli')}else res.push('pas de compte appli')}
+  if(txt&&$('#cxMail')?.checked){const{data:{session}}=await sbx.auth.getSession();const rr=await fetch(window.ELITE.url+'/functions/v1/mail-coach',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.ELITE.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({client:r.client,sujet:'Ta séance du '+fDay(r.date)+' est annulée · Elite Studio',texte:txt})});const j=await rr.json().catch(()=>({}));res.push(j.ok?'e-mail envoyé':'e-mail non parti')}
+ }catch(err){res.push('envoi incomplet')}
+ toast(res.join(' · '));closeSheet();render();
+},true);
 function blMail(id){const c=items.get(id);if(!c)return;if(!(c.email&&/@/.test(c.email))){toast('Pas d’e-mail sur sa fiche');return}
  const td=today(),R=all('rdv').filter(r=>r.client===id&&r.date<=td).sort((a,b)=>(b.date+(b.heure||'')).localeCompare(a.date+(a.heure||'')));const r=R[0];
  const quand=r?`le ${fDay(r.date)}${r.heure?' à '+r.heure.replace(':00','h').replace(':','h'):''}`:'récemment';
