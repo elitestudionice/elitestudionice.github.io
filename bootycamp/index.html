@@ -64,7 +64,7 @@ async function vue(){
   <div class="chips"><label><input type="radio" name="ap" value="1" checked>Je viens à l'apéro</label><label><input type="radio" name="ap" value="0">Pas pour moi</label></div>
   <div class="f"><label for="nb">Nous serons (toi comprise)</label><select id="nb">${[1, 2, 3, 4, 5, 6].map(n => `<option>${n}</option>`).join('')}</select></div></div>
  <button class="btn" type="submit">Je m'inscris ✨</button><p class="note" style="text-align:center">Tes coordonnées servent uniquement à organiser l'événement.</p></form>`;
- document.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { document.getElementById('fi').style.display = document.querySelector('[name=acc]:checked').value === '1' ? '' : 'none'; });
+ document.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { document.getElementById('fi').style.display = document.querySelector('[name=acc]:checked').value === '1' ? '' : 'none'; { const n = document.getElementById('nb'); if (document.querySelector('[name=acc]:checked').value === '1' && n && +n.value < 2) n.value = '2'; } });
  document.getElementById('f').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target), cr = F.get('cr');
   if (cr === null) return alert("Choisis ta session (ou « Juste l'apéritif »).");
   const acc = cr ? +F.get('acc') : 0, ap = F.get('ap') === '1';

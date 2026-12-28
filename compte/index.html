@@ -1070,7 +1070,7 @@ async function evenementView(){
  ${m ? '<button class="btn ghost" type="button" id="eAnn" style="width:100%;margin-top:8px">Annuler mon inscription</button>' : ''}</form>`}
  <p class="note" style="text-align:center;margin-top:12px">Elite Studio · 2 rue Lascaris, Nice · Marjorie & Sarah</p>`;
  if (fini) return;
- app.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { $('#fInv').style.display = $('[name=acc]:checked').value === '1' ? '' : 'none'; });
+ app.querySelectorAll('[name=acc]').forEach(r => r.onchange = () => { $('#fInv').style.display = $('[name=acc]:checked').value === '1' ? '' : 'none'; { const n = $('#eNb'); if ($('[name=acc]:checked').value === '1' && n && +n.value < 2) n.value = '2'; } });
  $('#fE').onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target); const cr = F.get('cr');
   if (cr === null) return toast('Choisis ta session (ou « Juste l\'apéritif »).');
   const acc = cr ? +F.get('acc') : 0, ap = F.get('ap') === '1';
