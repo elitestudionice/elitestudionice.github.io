@@ -334,6 +334,19 @@ if (!CFG.url || !CFG.key) {
 }
 const sb = createClient(CFG.url, CFG.key, {auth:{persistSession:true, detectSessionInUrl:true, flowType:'pkce', lock: async (n, t, fn) => await fn()}});
 let user = null, profil = null;
+/* ---------- Accord au masculin pour les clients (profil.sexe = 'homme') ---------- */
+const MASC = [[/être seule sur le créneau/g, 'être seul sur le créneau'], [/n'est encore inscrite/g, "n'est encore inscrit"], [/🔒 seule/g, '🔒 seul'], [/pour toi seule/g, 'pour toi seul'],
+ [/tu seras fière/g, 'tu seras fier'], [/Sois fière de toi/g, 'Sois fier de toi'], [/Mes amies/g, 'Mes amis'], [/me suis dépassée/g, 'me suis dépassé'], [/m'ont rendue plus forte/g, "m'ont rendu plus fort"],
+ [/Être plus douce avec moi-même/g, 'Être plus doux avec moi-même'], [/Tu es inscrite/g, 'Tu es inscrit'], [/, seule\b/g, ', seul'], [/Je viens seule/g, 'Je viens seul'], [/Contente que ça aille mieux/g, 'Content que ça aille mieux'],
+ [/([Jj]e suis|[Tt]u es) reconnaissante/g, '$1 reconnaissant'], [/Bienvenue\b/g, 'Bienvenue'], [/\bclientes\b/g, 'clients'], [/\bune cliente\b/g, 'un client']];
+const estHomme = () => profil?.sexe === 'homme';
+const masc = s => MASC.reduce((t, [r, v]) => t.replace(r, v), s);
+const accorder = root => { if (!estHomme() || !root) return;
+ const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = masc(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+ if (root.querySelectorAll) root.querySelectorAll('[placeholder],[aria-label]').forEach(e => ['placeholder', 'aria-label'].forEach(a => { const v = e.getAttribute(a); if (v) { const m = masc(v); if (m !== v) e.setAttribute(a, m); } })); };
+new MutationObserver(ms => { if (!estHomme()) return; for (const m of ms) { if (m.type === 'characterData') { const v = masc(m.target.nodeValue); if (v !== m.target.nodeValue) m.target.nodeValue = v; } else m.addedNodes.forEach(x => x.nodeType === 3 ? (x.nodeValue = masc(x.nodeValue)) : accorder(x)); } })
+ .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+
 
 /* ---------- Connexion ---------- */
 function loginView(email = '', sent = false){
@@ -2168,7 +2181,7 @@ app.addEventListener('click', async e => {
  const so = e.target.closest('[data-solo]');
  if (so) {
   const on = so.dataset.on === '1';
-  if (on && !confirm("Passer cette séance en solo ? Le créneau sera pour toi seule : personne d'autre ne pourra s'y inscrire.")) return;
+  if (on && !confirm((estHomme() ? masc : x => x)("Passer cette séance en solo ? Le créneau sera pour toi seule : personne d'autre ne pourra s'y inscrire."))) return;
   so.disabled = true;
   try {
    const { data: { session } } = await sb.auth.getSession();
