@@ -44,23 +44,34 @@ input[type=range]{width:55%;accent-color:var(--acc)}
 .ctrl button{border:0;border-radius:999px;padding:12px 22px;background:#241c1a;font-weight:700;cursor:pointer;min-height:46px}
 .ctrl button.stop{background:#3a2420}
 .nuit #pTexte,.nuit #pPhase,.nuit .ctrl,.nuit .prog,.nuit #pTitre{opacity:.28;transition:opacity 4s}
+.h2{font-size:20px;margin:22px 0 10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.cat h3{margin:0 0 2px;font-size:18px}.cat p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.vids{display:grid;gap:8px;margin-bottom:10px}
+.vid{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:6px;border:0;width:100%;text-align:left;cursor:pointer}
+.vid img{width:96px;height:54px;object-fit:cover;border-radius:10px;flex:none}.vid b{font-size:15px;display:block}.vid small{color:var(--mute)}
+.vid .x{margin-left:auto;background:none;border:0;color:var(--mute);font-size:18px;padding:6px 10px;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts a,.acts button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:0;background:#3a2b26;color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;font-size:14px}
+#yt{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}#yt[hidden]{display:none}
+#yt iframe{flex:1;width:100%;border:0}#yt button{margin:10px auto calc(12px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:12px 22px;background:#241c1a;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
 <header class="top"><img src="../../logo.jpg" alt=""><div><b>Méditation</b><small>Elite Studio · coach</small></div><a class="back" href="../">← Coach</a></header>
 <main class="wrap">
  <h1>Respire, ralentis <span class="test">TEST</span></h1>
- <p class="sub">Une voix te guide, avec un son doux en fond. Choisis ce dont tu as besoin.</p>
+ <p class="sub">De vraies voix sur YouTube, et des respirations guidées par la bulle, sans voix.</p>
+ <div id="videos"></div>
+ <h2 class="h2">Respirer avec la bulle</h2>
  <div class="grid" id="liste"></div>
  <section class="reglages" aria-label="Réglages">
   <label>Son de fond <select id="fond"><option value="vagues">🌊 Vagues</option><option value="pluie">🌧️ Pluie douce</option><option value="aucun">Silence</option></select></label>
   <label>Volume du son <input id="volFond" type="range" min="0" max="1" step="0.05" value="0.45"></label>
-  <label>Volume de la voix <input id="volVoix" type="range" min="0" max="1" step="0.05" value="0.9"></label>
-  <label>Voix <select id="voix"></select></label>
  </section>
- <p class="astuce">Pour dormir : baisse la luminosité, active « Ne pas déranger » et laisse l'écran allumé, posé à côté de toi. L'écran s'assombrit tout seul et le son de fond continue 20 minutes après la fin, puis s'éteint doucement.</p>
+ <p class="astuce">Pour dormir : baisse la luminosité, active « Ne pas déranger » et laisse l'écran allumé, posé à côté de toi.</p>
 </main>
 
+<div id="yt" hidden><iframe id="ytf" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Vidéo"></iframe><button id="ytClose">✕ Fermer</button></div>
 <div id="player" hidden role="dialog" aria-label="Séance de méditation">
  <div id="pTitre"></div>
  <div class="orbe" id="orbe" aria-hidden="true"></div>
@@ -76,67 +87,11 @@ const $ = s => document.querySelector(s);
 // ---------- Séances ----------
 // d = dire (texte) · p = pause après (s) · r = respiration {i,h,o,h2,n}
 const SEANCES = [
- { id: 'dormir', ico: '🌙', titre: 'Dormir', sous: 'Relaxation guidée du corps · 12 min', nuit: true, etapes: [
-  { d: "Installe-toi confortablement, allongée sur le dos ou sur le côté. Laisse ton téléphone à côté de toi. Tu n'as plus rien à faire, plus rien à réussir.", p: 4 },
-  { d: "Ferme doucement les yeux. Et prends une grande inspiration par le nez…", p: 4 },
-  { d: "…puis souffle lentement par la bouche, comme si tu soufflais sur une bougie sans l'éteindre.", p: 5 },
-  { d: "On va respirer ensemble quelques fois, plus lentement que d'habitude.", p: 2 },
-  { r: { i: 4, h: 0, o: 6, n: 5 } },
-  { d: "Maintenant, laisse ta respiration redevenir naturelle. Tu ne la contrôles plus. Elle se fait toute seule.", p: 6 },
-  { d: "Porte ton attention sur ton visage. Ton front se détend… l'espace entre tes sourcils s'élargit… tes paupières deviennent lourdes.", p: 8 },
-  { d: "Ta mâchoire se desserre. Laisse un petit espace entre tes dents. Ta langue repose, détendue.", p: 8 },
-  { d: "Tes épaules descendent, loin de tes oreilles. Elles s'enfoncent dans le matelas.", p: 8 },
-  { d: "Tes bras deviennent lourds… tes coudes… tes mains… jusqu'au bout de tes doigts. Comme s'ils étaient remplis de sable chaud.", p: 10 },
-  { d: "Ta poitrine se soulève et redescend, doucement. À chaque expiration, ton corps devient un peu plus lourd.", p: 10 },
-  { d: "Ton ventre est souple, relâché. Tu n'as rien à retenir.", p: 8 },
-  { d: "Ton dos se pose entièrement. Chaque vertèbre trouve sa place, et se dépose.", p: 10 },
-  { d: "Tes hanches se relâchent… tes cuisses deviennent lourdes… tes genoux… tes mollets…", p: 10 },
-  { d: "…et enfin tes pieds. Tes chevilles, tes talons, tes orteils. Tout ton corps est lourd, chaud et détendu.", p: 12 },
-  { d: "Si des pensées arrivent, c'est normal. Tu les regardes passer comme des nuages, sans les retenir. Puis tu reviens à ta respiration.", p: 14 },
-  { d: "Imagine maintenant un endroit où tu te sens en sécurité. Une plage au coucher du soleil, une chambre douce, un lieu à toi.", p: 10 },
-  { d: "Entends le bruit des vagues qui va et vient, au rythme de ton souffle. Chaque vague t'emmène un peu plus loin dans le sommeil.", p: 16 },
-  { d: "Ta journée est terminée. Tu as fait de ton mieux. Tu as le droit de te reposer maintenant.", p: 14 },
-  { d: "Continue de respirer lentement… de plus en plus lentement… et laisse-toi glisser dans le sommeil.", p: 20 },
-  { d: "Bonne nuit.", p: 4 }
- ] },
- { id: '478', ico: '🌬️', titre: 'Respiration 4-7-8', sous: "Pour calmer le mental quand le sommeil ne vient pas · 5 min", nuit: true, etapes: [
-  { d: "La respiration 4-7-8 calme le système nerveux. Tu inspires par le nez sur 4 temps, tu retiens ton souffle sur 7, et tu expires lentement par la bouche sur 8.", p: 3 },
-  { d: "Suis simplement la bulle. Elle grandit quand tu inspires, et se dégonfle quand tu expires.", p: 2 },
-  { r: { i: 4, h: 7, o: 8, n: 8 } },
-  { d: "Reprends une respiration naturelle. Sens le calme qui s'installe dans ton corps.", p: 10 },
-  { d: "Tu peux recommencer autant de fois que tu en as besoin. Bonne nuit.", p: 3 }
- ] },
- { id: 'coherence', ico: '💓', titre: 'Cohérence cardiaque', sous: "Anti-stress · 5 min · 6 respirations par minute", nuit: false, etapes: [
-  { d: "La cohérence cardiaque : 5 secondes d'inspiration, 5 secondes d'expiration, pendant 5 minutes. Idéal le matin, avant une séance, ou dans un moment de stress.", p: 2 },
-  { r: { i: 5, h: 0, o: 5, n: 30 } },
-  { d: "C'est terminé. Prends un instant pour sentir comment tu te sens, maintenant.", p: 4 }
- ] },
- { id: 'journee', ico: '☀️', titre: 'Bonne journée', sous: 'Réveil en douceur et intention du jour · 6 min', nuit: false, etapes: [
-  { d: "Bonjour. Avant de commencer ta journée, offre-toi quelques minutes pour toi. Assieds-toi confortablement, le dos droit.", p: 4 },
-  { d: "Prends une grande inspiration… et souffle. Encore une fois, plus profondément.", p: 5 },
-  { r: { i: 4, h: 2, o: 4, n: 4 } },
-  { d: "Sens ton corps se réveiller. Bouge doucement tes doigts, tes épaules, ta nuque.", p: 8 },
-  { d: "Pense à une chose pour laquelle tu es reconnaissante ce matin. Même toute petite. Garde-la en tête quelques secondes.", p: 10 },
-  { d: "Maintenant, choisis ton intention du jour. Un mot, une énergie : calme, force, patience, confiance…", p: 10 },
-  { d: "Imagine ta journée se dérouler avec cette énergie. Tu avances avec assurance, tu prends soin de toi et des autres.", p: 12 },
-  { d: "Répète intérieurement : aujourd'hui, je fais de mon mieux, et c'est suffisant.", p: 8 },
-  { d: "Une dernière grande inspiration… et souffle. Tu peux ouvrir les yeux. Belle journée à toi.", p: 4 }
- ] }
+ { id: '478', ico: '🌬️', titre: 'Respiration 4-7-8', sous: "Quand le sommeil ne vient pas · inspire 4 s, retiens 7 s, expire 8 s · 5 min", nuit: true, etapes: [ { r: { i: 4, h: 7, o: 8, n: 16 } } ] },
+ { id: 'coherence', ico: '💓', titre: 'Cohérence cardiaque', sous: "Anti-stress · inspire 5 s, expire 5 s · 5 min", nuit: false, etapes: [ { r: { i: 5, h: 0, o: 5, n: 30 } } ] },
+ { id: 'lent', ico: '🌙', titre: 'Respiration lente du soir', sous: "Inspire 4 s, expire 6 s · 10 min, l'écran s'assombrit", nuit: true, etapes: [ { r: { i: 4, h: 0, o: 6, n: 60 } } ] }
 ];
-// ---------- Voix ----------
-const synth = window.speechSynthesis;
-let VOIX = [];
-function chargerVoix(){
- if (!synth) return;
- VOIX = synth.getVoices().filter(v => /^fr/i.test(v.lang));
- const pref = ['Amélie','Audrey','Marie','Aurélie','Céline','Julie','Google français','Thomas'];
- VOIX.sort((a,b) => (pref.findIndex(p => a.name.includes(p)) + 99) % 99 - (pref.findIndex(p => b.name.includes(p)) + 99) % 99 || (b.localService - a.localService));
- const s = $('#voix'), garde = localStorage.getItem('med-voix');
- s.innerHTML = VOIX.map((v,i) => `<option value="${i}">${v.name.replace(/\(.*\)/,'').trim()}</option>`).join('') || '<option>Voix du téléphone</option>';
- const k = VOIX.findIndex(v => v.name === garde); if (k >= 0) s.value = k;
-}
-if (synth) { chargerVoix(); synth.onvoiceschanged = chargerVoix; }
-$('#voix').onchange = e => { const v = VOIX[+e.target.value]; if (v) localStorage.setItem('med-voix', v.name); };
+const synth = null; const VOIX = [];
 // ---------- Son de fond (généré, aucun fichier) ----------
 let AC = null, fondG = null, fondSrc = null, lfo = null;
 function bruit(type){
@@ -188,11 +143,11 @@ const orbe = s => { const o = $('#orbe'); o.style.transitionDuration = s.d + 's'
 async function respirer(r, j){
  for (let c = 0; c < r.n; c++) {
   if (j !== jeton) return;
-  const parle = c < 2 && synth;
-  $('#pPhase').textContent = 'Inspire'; orbe({ d: r.i, k: 1 }); tinte(396); if (parle) dire('Inspire', j); else $('#pTexte').textContent = '';
+  const parle = false;
+  $('#pPhase').textContent = 'Inspire'; orbe({ d: r.i, k: 1 }); tinte(396); $('#pTexte').textContent = '';
   if (!await dort(r.i * 1000, j)) return;
-  if (r.h) { $('#pPhase').textContent = 'Retiens'; if (parle) dire('Retiens', j); if (!await dort(r.h * 1000, j)) return; }
-  $('#pPhase').textContent = 'Expire'; orbe({ d: r.o, k: .62 }); tinte(330); if (parle) dire('Expire', j);
+  if (r.h) { $('#pPhase').textContent = 'Retiens'; if (!await dort(r.h * 1000, j)) return; }
+  $('#pPhase').textContent = 'Expire'; orbe({ d: r.o, k: .62 }); tinte(330);
   if (!await dort(r.o * 1000, j)) return;
   if (r.h2) { if (!await dort(r.h2 * 1000, j)) return; }
  }
@@ -224,6 +179,30 @@ $('#pStop').onclick = fermer;
 $('#pPause').onclick = () => { pause = !pause; $('#pPause').textContent = pause ? '▶ Reprendre' : '⏸ Pause'; if (synth) pause ? synth.pause() : synth.resume(); if (AC) pause ? AC.suspend() : AC.resume(); };
 $('#player').addEventListener('click', e => { if (e.target.closest('button')) return; $('#player').classList.remove('nuit'); });
 document.addEventListener('visibilitychange', async () => { if (!document.hidden && !$('#player').hidden) { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} } });
+// ---------- Vidéos YouTube ----------
+const yq = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const CATS = [
+ { id: 'dormir', t: '🌙 Méditations pour dormir', p: 'Voix humaines, relaxation et hypnose douce pour s’endormir.', q: 'méditation guidée pour dormir voix douce français', ch: ['Propageons l’Amour', 'https://www.youtube.com/@PropageonslAmour'] },
+ { id: 'sons', t: '🌧️ Sons pour dormir', p: 'Pluie, vagues, bruit blanc : sans voix, toute la nuit.', q: 'bruit de pluie pour dormir 8 heures écran noir' },
+ { id: 'resp', t: '💓 Respiration & cohérence', p: 'Exercices guidés de respiration, 5 à 10 minutes.', q: 'cohérence cardiaque 5 minutes guidée français' },
+ { id: 'matin', t: '☀️ Méditations du matin', p: 'Réveil en douceur, gratitude, intention du jour.', q: 'méditation guidée du matin bonne journée français' }
+];
+const DEFAUT = { resp: [{ id: 'fHAiOTLnmuM', t: '10 min de respiration · cohérence 3-6-5 et respiration carrée' }] };
+let MESV; try { MESV = JSON.parse(localStorage.getItem('med-videos') || 'null') || DEFAUT; } catch (e) { MESV = DEFAUT; }
+const sauverV = () => { try { localStorage.setItem('med-videos', JSON.stringify(MESV)); } catch (e) {} };
+const idYT = u => (String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1] || (/^[\w-]{11}$/.test(u) ? u : null);
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function rendreVideos(){
+ $('#videos').innerHTML = CATS.map(c => `<section class="cat"><h3>${c.t}</h3><p>${c.p}</p><div class="vids">${(MESV[c.id] || []).map((v, i) => `<div class="vid" role="button" tabindex="0" data-play="${v.id}"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""><span><b>${escH(v.t || 'Vidéo YouTube')}</b><small>Lire ici</small></span><button class="x" data-del="${c.id}|${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>
+ <div class="acts"><a href="${yq(c.q)}" target="_blank" rel="noopener">🔎 Chercher sur YouTube</a>${c.ch ? `<a href="${c.ch[1]}" target="_blank" rel="noopener">▶ ${c.ch[0]}</a>` : ''}<button data-add="${c.id}">＋ Ajouter une vidéo</button></div></section>`).join('');
+}
+rendreVideos();
+$('#videos').addEventListener('click', e => {
+ const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); const [c, i] = d.dataset.del.split('|'); MESV[c].splice(+i, 1); sauverV(); return rendreVideos(); }
+ const a = e.target.closest('[data-add]'); if (a) { const u = prompt('Colle le lien de la vidéo YouTube :'); if (!u) return; const id = idYT(u.trim()); if (!id) return alert('Lien YouTube non reconnu.'); const t = prompt('Un petit nom pour la retrouver (facultatif) :') || 'Vidéo YouTube'; (MESV[a.dataset.add] = MESV[a.dataset.add] || []).push({ id, t }); sauverV(); return rendreVideos(); }
+ const p = e.target.closest('[data-play]'); if (p) { $('#ytf').src = 'https://www.youtube-nocookie.com/embed/' + p.dataset.play + '?autoplay=1&playsinline=1&rel=0'; $('#yt').hidden = false; }
+});
+$('#ytClose').onclick = () => { $('#ytf').src = 'about:blank'; $('#yt').hidden = true; };
 // ---------- Liste ----------
 $('#liste').innerHTML = SEANCES.map((S, i) => `<button class="card" data-i="${i}"><span class="ico">${S.ico}</span><span><b>${S.titre}</b><small>${S.sous}</small></span></button>`).join('');
 $('#liste').onclick = e => { const b = e.target.closest('[data-i]'); if (b) lancer(SEANCES[+b.dataset.i]); };
